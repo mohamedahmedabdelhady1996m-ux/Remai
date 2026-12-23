@@ -1,52 +1,82 @@
 import { useState } from 'react';
-import { Pressable, RefreshControl, View } from 'react-native';
+import { Pressable, RefreshControl, ScrollView, View } from 'react-native';
 import { router } from 'expo-router';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { LinearGradient } from 'expo-linear-gradient';
 import { ChevronLeft } from '@remai/core/src/icons';
-import { Bar, Card, DAYS, Failed, InstallHint, Loading, Page, Txt, c, money, num } from '@remai/core';
-import { useDashboard, useIsOwner, useOpenPeriod, useProducts, useSettings, type Dashboard } from '../../lib/data';
+import { Card, DAYS, Failed, Grow, InstallHint, Loading, Press, Txt, c, money, num, satin, useCount } from '@remai/core';
+import { Thumbs } from '../../components/thumbs';
+import { useDashboard, useIsOwner, useOpenPeriod, useOrders, useProducts, useSettings, type Dashboard } from '../../lib/data';
+
+const toOrders = (status: string) => router.navigate({ pathname: '/orders', params: { status } });
 
 export default function Today() {
   const q = useDashboard();
   const owner = useIsOwner();
+  const { top } = useSafeAreaInsets();
   const d = q.data;
   return (
-    <View style={{ flex: 1 }}>
-      <Bar title="المتجر النهارده" />
-      <Page refresh={<RefreshControl refreshing={q.isRefetching} onRefresh={() => void q.refetch()} tintColor={c.gold} />}>
-        {!d ? q.isError ? <Failed error={q.error} retry={() => q.refetch()} /> : <Loading /> : <>
+    <ScrollView style={{ flex: 1, backgroundColor: c.tissue }} contentContainerStyle={{ paddingBottom: 40 }} refreshControl={<RefreshControl refreshing={q.isRefetching} onRefresh={() => void q.refetch()} tintColor={c.gold} />}>
+      <View style={{ backgroundColor: c.box, paddingTop: top + 18, paddingHorizontal: 20, paddingBottom: 26, minHeight: 210, borderBottomStartRadius: 28, borderBottomEndRadius: 28 }}>
+        {d?.week ? <Week days={d.week} /> : <Txt v="title" color="#FFF">المتجر النهارده</Txt>}
+      </View>
+      {!d ? q.isError ? <Failed error={q.error} retry={() => q.refetch()} /> : <Loading /> : (
+        <View style={{ padding: 16, gap: 16 }}>
+          <Waiting n={d.by_status.new ?? 0} />
+          <View style={{ flexDirection: 'row', gap: 10 }}>
+            <Tile n={d.by_status.confirmed ?? 0} text="بيتجهّز" go={() => toOrders('confirmed')} />
+            <Tile n={d.by_status.shipped ?? 0} text="مع المندوب" go={() => toOrders('shipped')} />
+            <Tile n={d.pending_returns} text="مرتجعات" go={() => router.push('/returns')} hot />
+          </View>
           <InstallHint />
           {owner ? <Setup /> : null}
-          <Card style={{ gap: 0, paddingVertical: 4 }}>
-            <Todo n={d.by_status.new ?? 0} text="طلب جديد مستني تأكيد" go={() => router.navigate({ pathname: '/orders', params: { status: 'new' } })} hot />
-            <Todo n={d.by_status.confirmed ?? 0} text="طلب بيتجهّز" go={() => router.navigate({ pathname: '/orders', params: { status: 'confirmed' } })} />
-            <Todo n={d.by_status.shipped ?? 0} text="طلب مع المندوب" go={() => router.navigate({ pathname: '/orders', params: { status: 'shipped' } })} />
-            <Todo n={d.pending_returns} text="مرتجع مستني مراجعة" go={() => router.push('/returns')} hot last />
-          </Card>
-          {d.week ? <Week days={d.week} /> : null}
           {d.low_stock.length ? (
             <Card>
               <Txt v="heading">قرّب يخلص</Txt>
               {d.low_stock.map((v) => (
-                <Pressable key={`${v.id}${v.size}${v.color}`} accessibilityRole="link" onPress={() => router.push(`/product/${v.id}`)} style={{ flexDirection: 'row', minHeight: 36, alignItems: 'center' }}>
+                <Pressable key={`${v.id}${v.size}${v.color}`} accessibilityRole="link" onPress={() => router.push(`/product/${v.id}`)} style={{ flexDirection: 'row', minHeight: 40, alignItems: 'center' }}>
                   <Txt style={{ flex: 1 }} numberOfLines={1}>{v.name}{[v.color, v.size].filter(Boolean).map((x) => `، ${x}`).join('')}</Txt>
                   <Txt v="strong" color={v.stock ? c.goldInk : c.rose}>{v.stock ? `فاضل ${v.stock}` : 'خلص'}</Txt>
                 </Pressable>
               ))}
             </Card>
           ) : null}
-          {d.top.length ? <Card><Txt v="heading">الأكثر طلباً في آخر 30 يوم</Txt>{d.top.map((t) => <View key={t.name} style={{ flexDirection: 'row' }}><Txt style={{ flex: 1 }}>{t.name}</Txt><Txt v="strong">{num(t.qty)} قطعة</Txt></View>)}</Card> : null}
-        </>}
-      </Page>
-    </View>
+          {d.top.length ? <Top rows={d.top} /> : null}
+        </View>
+      )}
+    </ScrollView>
   );
 }
 
-function Todo({ n, text, go, hot, last }: { n: number; text: string; go: () => void; hot?: boolean; last?: boolean }) {
+/** The one thing to do first: orders nobody has answered yet. */
+function Waiting({ n }: { n: number }) {
+  const orders = useOrders('new', '').data?.pages[0] ?? [];
+  if (!n) return <Card style={{ alignItems: 'center', paddingVertical: 22 }}><Txt v="heading">مفيش طلبات مستنية</Txt><Txt color={c.muted}>أي طلب جديد هيظهر هنا أول ما يوصل.</Txt></Card>;
   return (
-    <Pressable accessibilityRole="link" onPress={go} style={{ flexDirection: 'row', alignItems: 'center', minHeight: 60, gap: 14, borderBottomWidth: last ? 0 : 1, borderColor: c.line }}>
-      <Txt v="number" color={n && hot ? c.rose : n ? c.ink : '#C9B9BB'} style={{ minWidth: 34, textAlign: 'center' }}>{n}</Txt>
-      <Txt style={{ flex: 1 }} color={n ? c.ink : c.muted}>{text}</Txt><ChevronLeft size={18} color={c.muted} />
-    </Pressable>
+    <Press accessibilityRole="link" accessibilityLabel={`${n} طلب جديد مستني تأكيد`} onPress={() => toOrders('new')} style={{ borderRadius: 20, overflow: 'hidden', boxShadow: '0 10px 26px rgba(150,95,25,0.28)' }}>
+      <LinearGradient colors={['#F9E3AE', '#EBC57C', '#D9A552']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ padding: 18, gap: 12 }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
+          <Txt v="hero" color={c.box} style={{ fontSize: 50, lineHeight: 66 }}>{num(n)}</Txt>
+          <View style={{ flex: 1 }}>
+            <Txt v="heading" color={c.box}>{n === 1 ? 'طلب جديد مستني تأكيدك' : 'طلبات جديدة مستنية تأكيدك'}</Txt>
+            <Txt numberOfLines={1} color="#3C2708">{orders.slice(0, 3).map((o) => o.customer_name).join('، ')}</Txt>
+          </View>
+        </View>
+        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+          <Thumbs items={orders.flatMap((o) => o.shop_order_items)} max={5} size={50} edge="#EBC57C" />
+          <ChevronLeft size={24} color={c.box} />
+        </View>
+      </LinearGradient>
+    </Press>
+  );
+}
+
+function Tile({ n, text, go, hot }: { n: number; text: string; go: () => void; hot?: boolean }) {
+  return (
+    <Press accessibilityRole="link" accessibilityLabel={`${n} ${text}`} onPress={go} style={{ flex: 1, backgroundColor: c.paper, borderRadius: 16, paddingVertical: 12, alignItems: 'center' }}>
+      <Txt v="number" color={!n ? '#BFAEB1' : hot ? c.rose : c.ink}>{num(n)}</Txt>
+      <Txt v="small" color={c.ink}>{text}</Txt>
+    </Press>
   );
 }
 
@@ -55,18 +85,38 @@ function Week({ days }: { days: NonNullable<Dashboard['week']> }) {
   const top = Math.max(...days.map((d) => d.total), 1);
   const name = (iso: string) => DAYS[new Date(`${iso}T12:00:00`).getDay()];
   const d = days[at];
+  const total = useCount(d.total);
   return (
-    <Card>
-      <Txt v="heading">طلبات الأسبوع</Txt>
-      <View><Txt v="number">{money(d.total)}</Txt><Txt color={c.muted}>{at === days.length - 1 ? 'النهارده' : name(d.day)}، {d.orders} طلب</Txt></View>
-      <View style={{ flexDirection: 'row', gap: 6, height: 132 }}>
+    <View style={{ gap: 18 }}>
+      <View>
+        <Txt v="heading" color="#FFF">{at === days.length - 1 ? 'طلبات النهارده' : `طلبات ${name(d.day)}`}</Txt>
+        <Txt v="number" color={c.goldLight} style={{ fontSize: 40, lineHeight: 54 }}>{money(total)}</Txt>
+        <Txt color="#CDBFC2">{d.orders ? `${num(d.orders)} طلب` : 'لسه مفيش طلبات'}</Txt>
+      </View>
+      <View style={{ flexDirection: 'row', gap: 8, height: 118 }}>
         {days.map((x, i) => (
-          <Pressable key={x.day} accessibilityRole="button" accessibilityLabel={`${name(x.day)}: ${money(x.total)}`} onPress={() => setAt(i)} style={{ flex: 1, justifyContent: 'flex-end', alignItems: 'center', gap: 4 }}>
-            <View style={{ width: '72%', height: Math.max(3, (x.total / top) * 100), borderTopStartRadius: 6, borderTopEndRadius: 6, backgroundColor: i === at ? c.gold : '#E9D2B0' }} />
-            <Txt v="small" color={i === at ? c.ink : c.muted} style={{ fontSize: 11 }} numberOfLines={1}>{name(x.day).replace('ال', '')}</Txt>
+          <Pressable key={x.day} accessibilityRole="button" accessibilityState={{ selected: i === at }} accessibilityLabel={`${name(x.day)}: ${money(x.total)}`} onPress={() => setAt(i)} style={{ flex: 1, justifyContent: 'flex-end', alignItems: 'center', gap: 5 }}>
+            <Grow i={i} style={{ width: '78%', height: Math.max(4, (x.total / top) * 88), borderTopStartRadius: 7, borderTopEndRadius: 7, overflow: 'hidden', backgroundColor: '#5A4322' }}>
+              {i === at ? <LinearGradient colors={satin} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={{ flex: 1 }} /> : null}
+            </Grow>
+            <Txt v="small" color={i === at ? c.goldLight : '#B5A6AA'} style={{ fontSize: 11 }} numberOfLines={1}>{name(x.day).replace('ال', '')}</Txt>
           </Pressable>
         ))}
       </View>
+    </View>
+  );
+}
+
+function Top({ rows }: { rows: Dashboard['top'] }) {
+  return (
+    <Card style={{ gap: 12 }}>
+      <Txt v="heading">الأكثر طلباً في آخر 30 يوم</Txt>
+      {rows.map((t, i) => (
+        <View key={t.name} style={{ gap: 5 }}>
+          <View style={{ flexDirection: 'row' }}><Txt style={{ flex: 1 }} numberOfLines={1}>{t.name}</Txt><Txt v="strong">{num(t.qty)} قطعة</Txt></View>
+          <Grow across i={i} style={{ height: 5, borderRadius: 3, backgroundColor: c.gold, width: `${(t.qty / rows[0].qty) * 100}%`, alignSelf: 'flex-start' }} />
+        </View>
+      ))}
     </Card>
   );
 }

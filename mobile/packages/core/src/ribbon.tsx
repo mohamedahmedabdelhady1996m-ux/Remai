@@ -1,4 +1,6 @@
+import { useEffect } from 'react';
 import { View } from 'react-native';
+import Animated, { Easing, useAnimatedProps, useReducedMotion, useSharedValue, withDelay, withTiming } from 'react-native-reanimated';
 import Svg, { Defs, LinearGradient, Path, Stop } from 'react-native-svg';
 import { c, font } from './theme';
 import { Txt } from './ui';
@@ -7,6 +9,8 @@ import type { OrderStatus } from './types';
 const STEPS: OrderStatus[] = ['new', 'confirmed', 'shipped', 'delivered'];
 const NAMES = ['استلمنا طلبك', 'بنجهّزه', 'مع المندوب', 'وصلك'];
 const STOPS = [6, 104, 202, 300]; // where each step sits along the ribbon
+
+const APath = Animated.createAnimatedComponent(Path);
 
 /** The bow from the logo. */
 function Bow({ tied }: { tied: boolean }) {
@@ -23,6 +27,10 @@ function Bow({ tied }: { tied: boolean }) {
 /** An order as a ribbon: it unrolls with each step and is tied into the bow on delivery. */
 export function RibbonProgress({ status }: { status: OrderStatus }) {
   const at = STEPS.indexOf(status);
+  const still = useReducedMotion();
+  const run = useSharedValue(0);
+  useEffect(() => { run.value = still ? at : withDelay(250, withTiming(at, { duration: 700 + at * 260, easing: Easing.inOut(Easing.cubic) })); }, [at, run, still]);
+  const drawn = useAnimatedProps(() => ({ strokeDashoffset: 330 - Math.max(run.value * 105, 1) }));
   if (at < 0) return null;
   const wave = 'M6 24C40 12 70 12 104 24S168 36 202 24 266 12 300 24';
   return (
@@ -32,7 +40,7 @@ export function RibbonProgress({ status }: { status: OrderStatus }) {
         <Svg width="100%" height={58} viewBox="-26 0 358 58">
           <Defs><LinearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><Stop offset="0" stopColor={c.goldLight} /><Stop offset="0.5" stopColor={c.gold} /><Stop offset="1" stopColor="#8E5A1E" /></LinearGradient></Defs>
           <Path d={wave} stroke={c.line} strokeWidth={3} fill="none" strokeLinecap="round" />
-          <Path d={wave} stroke={c.gold} strokeWidth={6} fill="none" strokeLinecap="round" strokeDasharray={`${Math.max(at * 102, 1)} 900`} />
+          <APath animatedProps={drawn} d={wave} stroke={c.gold} strokeWidth={7} fill="none" strokeLinecap="round" strokeDasharray="330 900" />
           {STOPS.slice(0, 3).map((x, i) => (
             <Path key={x} d={`M${x - 6} 24a6 6 0 1 0 12 0 6 6 0 1 0-12 0z`} fill={i <= at ? c.box : c.paper} stroke={i <= at ? c.gold : c.line} strokeWidth={2} />
           ))}

@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 import { View } from 'react-native';
 import { Stack, router } from 'expo-router';
-import { AppRoot, Button, Empty, Failed, Loading, c, notify, queryClient, supabase } from '@remai/core';
+import { AppRoot, Button, DEMO, Empty, Failed, Loading, c, notify, queryClient, supabase } from '@remai/core';
 import { SignIn } from '../components/sign-in';
 import { useRole } from '../lib/data';
 
@@ -11,7 +11,7 @@ function Gate() {
   const { session, role, error, retry } = useRole();
   const inside = !!role;
   useEffect(() => { // new orders show up on their own
-    if (!inside) return;
+    if (!inside || DEMO) return;
     const refresh = () => { for (const k of ['orders', 'order', 'dashboard', 'returns', 'books']) queryClient.invalidateQueries({ queryKey: [k] }); };
     const ch = supabase.channel('store')
       .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'shop_orders' }, () => { notify('طلب جديد وصل'); refresh(); })
@@ -20,9 +20,10 @@ function Gate() {
       .subscribe();
     return () => { supabase.removeChannel(ch); };
   }, [inside]);
+  useEffect(() => { if (DEMO && session === null) supabase.auth.signInWithPassword({ email: 'owner@remai.example', password: 'demo' }); }, [session]);
   const out = () => { supabase.auth.signOut({ scope: 'local' }); queryClient.clear(); router.replace('/'); };
 
-  if (session === null) return <SignIn />;
+  if (session === null) return DEMO ? <Blank><Loading /></Blank> : <SignIn />;
   if (error) return <Blank><Failed error={error} retry={() => retry()} /></Blank>;
   if (role === undefined) return <Blank><Loading /></Blank>;
   if (role === null) return <Blank><Empty title="الحساب ده مش من فريق ريماي" text="اطلب من صاحب المتجر يضيف إيميلك من صفحة فريق العمل." /><Button title="ادخل بحساب تاني" onPress={out} style={{ marginHorizontal: 24 }} /></Blank>;

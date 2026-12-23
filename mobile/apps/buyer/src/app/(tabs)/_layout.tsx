@@ -1,9 +1,9 @@
 import { Tabs } from 'expo-router';
 import { House, Package, Search, ShoppingBag, UserRound, type LucideIcon } from '@remai/core/src/icons';
-import { c, font } from '@remai/core';
+import { Pop, c, font } from '@remai/core';
 import { useBagCount } from '../../lib/bag';
 
-const icon = (I: LucideIcon) => ({ color }: { color: unknown }) => <I size={23} color={color as string} strokeWidth={1.8} />;
+const icon = (I: LucideIcon) => ({ color, focused }: { color: unknown; focused: boolean }) => <Pop beat={focused}><I size={23} color={color as string} strokeWidth={focused ? 2.2 : 1.7} /></Pop>;
 
 export default function TabsLayout() {
   const n = useBagCount();

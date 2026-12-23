@@ -13,8 +13,9 @@ import { errorText, photo } from './format';
 
 // ------------------------------------------------------------------ text
 const T = StyleSheet.create({
-  title: { fontFamily: font.title, fontSize: 24, lineHeight: 36, color: c.ink },
-  heading: { fontFamily: font.title, fontSize: 19, lineHeight: 30, color: c.ink },
+  hero: { fontFamily: font.title, fontSize: 42, lineHeight: 62, color: '#FFF' },
+  title: { fontFamily: font.title, fontSize: 27, lineHeight: 42, color: c.ink },
+  heading: { fontFamily: font.title, fontSize: 21, lineHeight: 33, color: c.ink },
   body: { fontFamily: font.body, fontSize: 15, lineHeight: 24, color: c.ink },
   strong: { fontFamily: font.bold, fontSize: 15, lineHeight: 24, color: c.ink },
   small: { fontFamily: font.body, fontSize: 13, lineHeight: 20, color: c.muted },
@@ -39,7 +40,7 @@ export function Button({ title, kind = 'primary', icon: Icon, busy, disabled, st
   const fg = { primary: c.goldLight, gold: c.box, outline: c.ink, plain: c.goldInk, danger: c.rose }[kind];
   return (
     <Pressable accessibilityRole="button" accessibilityState={{ disabled: !!off, busy: !!busy }} disabled={off} {...p}
-      style={({ pressed }) => [s.btn, s[kind], { opacity: disabled && !busy ? 0.4 : pressed ? 0.75 : 1 }, style]}>
+      style={({ pressed }) => [s.btn, s[kind], { opacity: disabled && !busy ? 0.4 : 1, transform: [{ scale: pressed ? 0.97 : 1 }] }, style]}>
       {busy ? <ActivityIndicator color={fg} /> : <>
         {Icon ? <Icon size={19} color={fg} /> : null}
         <Text style={{ fontFamily: font.bold, fontSize: 16, lineHeight: 24, color: fg, textAlign: 'center' }}>{title}</Text>
@@ -126,7 +127,7 @@ export function Bar({ title, back, right }: { title?: ReactNode; back?: boolean;
       <View style={s.bar}>
         {back ? <IconButton icon={ChevronRight} label="رجوع" color={c.goldLight} size={26} onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} /> : null}
         <View style={{ flex: 1, paddingHorizontal: back ? 0 : 8 }}>
-          {typeof title === 'string' ? <Text accessibilityRole="header" numberOfLines={1} style={{ fontFamily: font.title, fontSize: 20, lineHeight: 32, color: '#FFF' }}>{title}</Text> : title}
+          {typeof title === 'string' ? <Text accessibilityRole="header" numberOfLines={1} style={{ fontFamily: font.title, fontSize: 23, lineHeight: 38, color: '#FFF' }}>{title}</Text> : title}
         </View>
         {right}
       </View>

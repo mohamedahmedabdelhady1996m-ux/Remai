@@ -3,16 +3,26 @@ import { AppState, Platform } from 'react-native';
 import { createClient, type Session } from '@supabase/supabase-js';
 import { QueryClient, focusManager } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
-import { SUPABASE_KEY, SUPABASE_URL } from './config';
+import { DEMO, SUPABASE_KEY, SUPABASE_URL } from './config';
 import { sessionStorage } from './storage';
 
+// Spelled out in full so that real builds drop the preview store entirely.
+const preview = process.env.EXPO_PUBLIC_DEMO === '1' ? (require('./demo') as typeof import('./demo')) : null;
+
 export const supabase = createClient(SUPABASE_URL, SUPABASE_KEY, {
-  auth: { storage: sessionStorage, persistSession: true, autoRefreshToken: true, detectSessionInUrl: false },
+  auth: {
+    storage: sessionStorage, persistSession: true, autoRefreshToken: true, detectSessionInUrl: false,
+    ...(DEMO && typeof location !== 'undefined' ? { storageKey: `demo-${location.pathname.split('/')[1]}` } : null),
+  },
+  ...(preview ? { global: { fetch: preview.demoFetch } } : null),
 });
 
 export const queryClient = new QueryClient({
   defaultOptions: { queries: { staleTime: 30_000, retry: 1 } },
 });
+
+// The other preview app changed the shared store.
+if (DEMO && typeof window !== 'undefined') window.addEventListener('storage', () => queryClient.invalidateQueries());
 
 if (Platform.OS !== 'web') {
   AppState.addEventListener('change', (s) => {

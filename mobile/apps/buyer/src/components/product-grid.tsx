@@ -13,7 +13,7 @@ export function ProductGrid({ query, header, empty }: { query: ReturnType<typeof
     <FlatList
       data={list} keyExtractor={(p) => p.id} numColumns={2} style={{ backgroundColor: c.tissue }}
       renderItem={({ item }) => <ProductCard p={item} width={width} />}
-      columnWrapperStyle={{ gap: 12, paddingHorizontal: 16 }} contentContainerStyle={{ gap: 20, paddingBottom: 32 }}
+      columnWrapperStyle={{ gap: 12, paddingHorizontal: 16 }} contentContainerStyle={{ gap: 26, paddingBottom: 40 }}
       ListHeaderComponent={header} initialNumToRender={6} windowSize={7} keyboardShouldPersistTaps="handled"
       ListEmptyComponent={query.isError ? <Failed error={query.error} retry={() => query.refetch()} /> : query.isPending ? <Loading /> : empty}
       ListFooterComponent={query.isFetchingNextPage ? <Loading /> : undefined}

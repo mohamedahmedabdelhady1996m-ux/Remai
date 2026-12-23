@@ -60,7 +60,7 @@ export default function OrderScreen() {
             <View key={i.id} style={{ flexDirection: 'row', gap: 12 }}>
               <Photo path={i.image} small style={{ width: 60, height: 76, borderRadius: 8 }} />
               <View style={{ flex: 1 }}>
-                <Txt v="strong">{i.name}</Txt><Txt>{[i.color, i.size, `${i.qty} × ${num(i.unit_price)}`].filter(Boolean).join('، ')}</Txt>
+                <Txt v="strong">{i.name}</Txt><Txt>{[i.color, i.size, `\u200f${i.qty} × ${num(i.unit_price)}`].filter(Boolean).join('، ')}</Txt>
                 {o.shop_returns.filter((r) => r.item_id === i.id).map((r) => <Tag key={r.id} title={`مرتجع ${r.qty}: ${RETURN_NAME[r.status]}`} tone={r.status === 'approved' ? 'green' : 'gold'} />)}
               </View>
             </View>

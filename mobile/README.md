@@ -37,3 +37,7 @@ PGHOST=localhost PGUSER=postgres PGPASSWORD=... npm run test:db
 - التكلفة والأرباح والحسابات للـ owner بس، حتى الموظف مش بيشوفها.
 - بعد `close_accounts` مفيش حاجة في الفترة المقفولة بتتغيّر.
 - الخطة المجانية مفيهاش نسخ احتياطي تلقائي.
+
+## Clickable preview
+
+`mobile/demo/build.sh` builds both apps with sample products and no database (`EXPO_PUBLIC_DEMO=1`) into `mobile/demo/dist`: the buyer app at `/shop/`, the owner app at `/owner/`. The pretend store is `packages/core/src/demo.ts`; it is left out of real builds. Photos in `demo/photos` are from Unsplash or AI-made and are for the preview only.

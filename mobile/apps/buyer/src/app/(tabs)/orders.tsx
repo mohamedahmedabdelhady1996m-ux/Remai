@@ -21,7 +21,7 @@ export default function Orders() {
                   <Txt v="strong">{money(o.total)}</Txt>
                 </View>
                 {o.status === 'cancelled' || o.status === 'returned' ? <Tag title={STATUS_NAME[o.status]} tone="rose" /> : o.status !== 'delivered' ? <RibbonProgress status={o.status} /> : <Tag title="اتسلّم" tone="green" />}
-                <View style={{ flexDirection: 'row', gap: 6 }}>{o.shop_order_items.slice(0, 5).map((i) => <Photo key={i.id} path={i.image} small style={{ width: 48, height: 60, borderRadius: 8 }} />)}</View>
+                <View style={{ flexDirection: 'row', gap: 6 }}>{o.shop_order_items.slice(0, 5).map((i) => <Photo key={i.id} path={i.image} small style={{ width: 62, height: 80, borderRadius: 12 }} />)}</View>
               </Card>
             </Pressable>
           ))}

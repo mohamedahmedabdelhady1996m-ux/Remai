@@ -4,7 +4,7 @@ import { Redirect, router } from 'expo-router';
 import { useQueryClient } from '@tanstack/react-query';
 import * as Crypto from 'expo-crypto';
 import { ChevronDown } from '@remai/core/src/icons';
-import { Bar, Button, Card, Field, Line, Loading, Page, Sheet, Txt, c, call, errorText, latinDigits, money, notify, notifyError, num, supabase, type Zone } from '@remai/core';
+import { Bar, Button, Card, Field, Line, Loading, Page, Photo, Sheet, Txt, c, font, call, errorText, latinDigits, money, notify, notifyError, num, supabase, type Zone } from '@remai/core';
 import { useBag } from '../lib/bag';
 import { readBag, totals } from '../lib/checkout';
 import { ensureUser, useProductsById, useSettings, useZones } from '../lib/data';
@@ -86,12 +86,23 @@ export default function Checkout() {
       <Bar back title="إتمام الطلب" />
       <Page footer={<>
         <Line strong label={zone ? 'هتدفعي عند الاستلام' : 'الإجمالي قبل الشحن'} value={money(t.total)} />
-        <Button title="أكّدي الطلب" busy={busy} disabled={!bag.ok || !settings.data.is_open} onPress={submit} />
+        <Button title="أكّدي الطلب" style={{ borderRadius: 28 }} busy={busy} disabled={!bag.ok || !settings.data.is_open} onPress={submit} />
         {!settings.data.is_open ? <Txt v="small" color={c.rose}>المتجر مقفول مؤقتاً ومش بيستقبل طلبات.</Txt> : null}
         {!bag.ok ? <Txt v="small" color={c.rose}>فيه قطع محتاجة تعديل في السلة.</Txt> : null}
       </>}>
+        <View style={{ backgroundColor: c.box, marginHorizontal: -16, marginTop: -16, paddingHorizontal: 20, paddingBottom: 22, gap: 14 }}>
+          <View style={{ flexDirection: 'row', gap: 10 }}>
+            {bag.rows.slice(0, 4).map((r) => (
+              <View key={r.variantId}><Photo path={r.product?.images[0]} small style={{ width: 66, height: 86, borderRadius: 14 }} />
+                {r.qty > 1 ? <View style={{ position: 'absolute', top: -5, left: -5, minWidth: 22, height: 22, borderRadius: 11, backgroundColor: c.goldLight, alignItems: 'center', justifyContent: 'center' }}><Txt style={{ fontFamily: font.bold, fontSize: 12, lineHeight: 18 }}>{r.qty}</Txt></View> : null}
+              </View>
+            ))}
+            {bag.rows.length > 4 ? <View style={{ width: 66, height: 86, borderRadius: 14, borderWidth: 1, borderColor: c.gold, alignItems: 'center', justifyContent: 'center' }}><Txt v="strong" color={c.goldLight}>{bag.rows.length - 4}+</Txt></View> : null}
+          </View>
+          <Txt color="#E9D9D4">مش هتدفعي حاجة دلوقتي. هنكلمك نأكّد، وتدفعي للمندوب لما تستلمي.</Txt>
+        </View>
         <Card style={{ gap: 14 }}>
-          <Txt v="heading">التوصيل</Txt>
+          <Txt v="heading">نوصّلك فين؟</Txt>
           <Field label="الاسم" value={form.name} onChangeText={set('name')} autoComplete="name" maxLength={80} error={tried ? bad.name : null} />
           <Field label="رقم الموبايل" value={form.phone} onChangeText={set('phone')} keyboardType="phone-pad" autoComplete="tel" maxLength={16} error={tried ? bad.phone : null} hint="المندوب هيكلمك عليه." />
           <View style={{ gap: 6 }}>

@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+# Builds the clickable preview: both apps on one address, with sample products and no database.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+out="$PWD/demo/dist"
+mkdir -p "$out"
+export EXPO_PUBLIC_DEMO=1 EXPO_NO_TELEMETRY=1 CI=1
+one() {
+  (cd "apps/$1" && DEMO_BASE="/$2" npx expo export -p web --output-dir "$out/$2" --clear)
+  sed -i -E "s#(href|content)=\"/(manifest|icon)#\1=\"/$2/\2#g" "$out/$2/index.html"
+  sed -i "s#\"/#\"/$2/#g" "$out/$2/manifest.webmanifest"
+}
+one buyer shop
+one owner owner
+cp -r demo/photos "$out/"
+cp demo/index.html demo/campaign.jpg "$out/"
