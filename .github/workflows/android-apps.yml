@@ -19,6 +19,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 60
     strategy:
+      fail-fast: false
       matrix:
         app: [buyer, owner]
     defaults:
@@ -48,6 +49,8 @@ jobs:
             echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/remai.keystore"
             SIGN=(-Pandroid.injected.signing.store.file="$RUNNER_TEMP/remai.keystore" -Pandroid.injected.signing.store.password="$KEYSTORE_PASSWORD" -Pandroid.injected.signing.key.alias="$KEY_ALIAS" -Pandroid.injected.signing.key.password="$KEYSTORE_PASSWORD")
           fi
+          # The Gradle plugin portal sometimes drops a request; settle the plugins before the long build.
+          for try in 1 2 3; do ./gradlew help --no-daemon -q && break; sleep 20; done
           ./gradlew assembleRelease --no-daemon -PreactNativeArchitectures=armeabi-v7a,arm64-v8a "${SIGN[@]}"
           cp app/build/outputs/apk/release/app-release.apk "$RUNNER_TEMP/remai-${{ matrix.app }}.apk"
       - name: Publish the test build
