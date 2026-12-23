@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { Platform, StyleSheet, View, useWindowDimensions } from 'react-native';
-import { router } from 'expo-router';
+import { router, usePathname } from 'expo-router';
 import Animated, { Easing, FadeInUp, FadeOutUp, interpolate, runOnJS, useAnimatedStyle, useReducedMotion, useSharedValue, withTiming } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { create } from 'zustand';
@@ -26,6 +26,8 @@ const close = () => { clearTimeout(timer); useFly.setState({ added: null }); };
 export function FlyLayer() {
   const { fly, added } = useFly();
   const { top } = useSafeAreaInsets();
+  const path = usePathname();
+  useEffect(close, [path]); // it belongs to the page it was added on
   return (
     <View pointerEvents="box-none" style={[StyleSheet.absoluteFill, { zIndex: 20 }]}>
       {fly ? <Flying key={fly.at} a={fly} /> : null}
