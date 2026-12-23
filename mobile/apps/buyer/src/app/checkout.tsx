@@ -7,7 +7,7 @@ import { ChevronDown } from '@remai/core/src/icons';
 import { Bar, Button, Card, Field, Line, Loading, Page, Photo, Sheet, Txt, c, font, call, errorText, latinDigits, money, notify, notifyError, num, supabase, type Zone } from '@remai/core';
 import { useBag } from '../lib/bag';
 import { readBag, totals } from '../lib/checkout';
-import { ensureUser, useProductsById, useSettings, useZones } from '../lib/data';
+import { ensureUser, orderQuery, useProductsById, useSettings, useZones } from '../lib/data';
 
 export default function Checkout() {
   const qc = useQueryClient();
@@ -69,6 +69,8 @@ export default function Checkout() {
         p_name: form.name, p_phone: phone, p_zone_id: zoneId, p_address: form.address, p_note: form.note,
         p_coupon: coupon, p_expected_total: t.total,
       });
+      const { data } = await supabase.auth.getSession();
+      await qc.prefetchQuery(orderQuery(id, data.session?.user.id)); // so the box closes over the order, not over a spinner
       placed.current = true;
       clear();
       for (const k of ['orders', 'products', 'product', 'featured']) qc.invalidateQueries({ queryKey: [k] });

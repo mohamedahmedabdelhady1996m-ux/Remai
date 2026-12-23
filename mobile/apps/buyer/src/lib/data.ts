@@ -43,10 +43,11 @@ export function useOrders() {
   return useQuery({ queryKey: ['orders', uid], enabled: !!uid, staleTime: 5_000,
     queryFn: () => ask<Order[]>(supabase.from('shop_orders').select(ORDER_FIELDS).eq('user_id', uid!).order('id', { ascending: false }).limit(50)) });
 }
+export const orderQuery = (id: number, uid?: string) => ({ queryKey: ['order', id, uid], staleTime: 5_000,
+  queryFn: () => ask<Order>(supabase.from('shop_orders').select(ORDER_FIELDS).eq('id', id).single()) });
 export function useOrder(id: number) {
   const uid = useSession()?.user.id;
-  return useQuery({ queryKey: ['order', id, uid], enabled: !!uid, staleTime: 5_000, refetchInterval: 60_000,
-    queryFn: () => ask<Order>(supabase.from('shop_orders').select(ORDER_FIELDS).eq('id', id).single()) });
+  return useQuery({ ...orderQuery(id, uid), enabled: !!uid, refetchInterval: 60_000 });
 }
 
 /** Shopping needs no account: a guest identity is created the first time one is needed. */

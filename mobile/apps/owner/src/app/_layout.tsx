@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { View } from 'react-native';
+import { Platform, View } from 'react-native';
 import { Stack, router } from 'expo-router';
 import { AppRoot, Button, DEMO, Empty, Failed, Loading, c, notify, queryClient, supabase } from '@remai/core';
 import { SignIn } from '../components/sign-in';
@@ -21,6 +21,9 @@ function Gate() {
     return () => { supabase.removeChannel(ch); };
   }, [inside]);
   useEffect(() => { if (DEMO && session === null) supabase.auth.signInWithPassword({ email: 'owner@remai.example', password: 'demo' }); }, [session]);
+  useEffect(() => { // on the web, pages load on demand: fetch the daily ones early
+    if (Platform.OS === 'web' && inside) Promise.all([import('./(tabs)/orders'), import('./order/[id]'), import('./(tabs)/products'), import('./(tabs)/accounts')]).catch(() => {});
+  }, [inside]);
   const out = () => { supabase.auth.signOut({ scope: 'local' }); queryClient.clear(); router.replace('/'); };
 
   if (session === null) return DEMO ? <Blank><Loading /></Blank> : <SignIn />;
