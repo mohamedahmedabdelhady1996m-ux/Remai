@@ -1,0 +1,58 @@
+name: Android apps
+
+# Builds both APKs on GitHub's free runners and puts them on the "apk-test" release for direct download.
+on:
+  push:
+    branches: [mobile-apps, main]
+    paths: ['mobile/**', '.github/workflows/android-apps.yml']
+  workflow_dispatch:
+
+concurrency:
+  group: android-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: write
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      matrix:
+        app: [buyer, owner]
+    defaults:
+      run:
+        working-directory: mobile
+    env:
+      EXPO_NO_TELEMETRY: '1'
+      KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: mobile/package-lock.json }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 17 }
+      - run: npm ci
+      - run: npm run typecheck
+      - name: Create the Android project
+        run: cd apps/${{ matrix.app }} && npx expo prebuild --platform android --no-install
+      - name: Build
+        env:
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+        run: |
+          cd apps/${{ matrix.app }}/android
+          SIGN=()
+          if [ -n "$KEYSTORE_BASE64" ]; then
+            echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/remai.keystore"
+            SIGN=(-Pandroid.injected.signing.store.file="$RUNNER_TEMP/remai.keystore" -Pandroid.injected.signing.store.password="$KEYSTORE_PASSWORD" -Pandroid.injected.signing.key.alias="$KEY_ALIAS" -Pandroid.injected.signing.key.password="$KEYSTORE_PASSWORD")
+          fi
+          ./gradlew assembleRelease --no-daemon -PreactNativeArchitectures=armeabi-v7a,arm64-v8a "${SIGN[@]}"
+          cp app/build/outputs/apk/release/app-release.apk "$RUNNER_TEMP/remai-${{ matrix.app }}.apk"
+      - name: Publish the test build
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view apk-test >/dev/null 2>&1 || gh release create apk-test --prerelease --target "$GITHUB_SHA" --title "Remai test build" --notes "Test build of the Remai buyer and owner apps for Android." || true
+          gh release upload apk-test "$RUNNER_TEMP/remai-${{ matrix.app }}.apk" --clobber

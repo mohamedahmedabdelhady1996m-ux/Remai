@@ -1,0 +1,15 @@
+{
+  "name": "remai-mobile",
+  "private": true,
+  "workspaces": ["apps/*", "packages/*"],
+  "scripts": {
+    "buyer": "npm start -w @remai/buyer",
+    "owner": "npm start -w @remai/owner",
+    "typecheck": "tsc -p apps/buyer --noEmit && tsc -p apps/owner --noEmit",
+    "test:db": "supabase/tests/run.sh"
+  },
+  "devDependencies": {
+    "@types/react": "~19.3.0",
+    "typescript": "~6.0.3"
+  }
+}

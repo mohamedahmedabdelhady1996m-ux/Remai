@@ -1,0 +1,29 @@
+{
+  "expo": {
+    "name": "ريماي إدارة",
+    "slug": "remai-owner",
+    "scheme": "remai-owner",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "backgroundColor": "#000000",
+    "ios": { "bundleIdentifier": "com.remai.owner", "supportsTablet": false, "infoPlist": { "CFBundleDevelopmentRegion": "ar", "ITSAppUsesNonExemptEncryption": false } },
+    "android": {
+      "package": "com.remai.owner",
+      "versionCode": 1,
+      "allowBackup": false,
+      "adaptiveIcon": { "foregroundImage": "./assets/adaptive.png", "backgroundColor": "#D6A052" }
+    },
+    "web": { "output": "single", "favicon": "./assets/favicon.png" },
+    "plugins": [
+      "expo-router",
+      "expo-font",
+      "expo-secure-store",
+      ["expo-image-picker", { "photosPermission": "بنحتاج الصور علشان تضيف صور المنتجات.", "cameraPermission": "بنحتاج الكاميرا علشان تصوّر المنتجات.", "microphonePermission": false }],
+      ["expo-localization", { "supportsRTL": true, "forcesRTL": true }],
+      ["expo-splash-screen", { "backgroundColor": "#000000", "image": "./assets/splash.png", "imageWidth": 240 }]
+    ],
+    "experiments": { "typedRoutes": false, "reactCompiler": true }
+  }
+}

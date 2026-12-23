@@ -1,0 +1,4 @@
+// The publishable key is meant to ship inside the app; access is decided by the database rules.
+export const SUPABASE_URL = process.env.EXPO_PUBLIC_SUPABASE_URL ?? 'https://rejfxlxwcdvcqpdknrik.supabase.co';
+export const SUPABASE_KEY = process.env.EXPO_PUBLIC_SUPABASE_KEY ?? 'sb_publishable_Fhcz_dpZveGCR8e_HRMRJA_dHQ4rMMC';
+export const PHOTO_BUCKET = 'product-photos';

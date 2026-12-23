@@ -1,0 +1,48 @@
+import 'react-native-url-polyfill/auto';
+import { AppState, Platform } from 'react-native';
+import { createClient, type Session } from '@supabase/supabase-js';
+import { QueryClient, focusManager } from '@tanstack/react-query';
+import { useEffect, useState } from 'react';
+import { SUPABASE_KEY, SUPABASE_URL } from './config';
+import { sessionStorage } from './storage';
+
+export const supabase = createClient(SUPABASE_URL, SUPABASE_KEY, {
+  auth: { storage: sessionStorage, persistSession: true, autoRefreshToken: true, detectSessionInUrl: false },
+});
+
+export const queryClient = new QueryClient({
+  defaultOptions: { queries: { staleTime: 30_000, retry: 1 } },
+});
+
+if (Platform.OS !== 'web') {
+  AppState.addEventListener('change', (s) => {
+    focusManager.setFocused(s === 'active');
+    if (s === 'active') supabase.auth.startAutoRefresh();
+    else supabase.auth.stopAutoRefresh();
+  });
+}
+
+/** Unwraps a Supabase answer: gives the data or throws the error. */
+export async function ask<T>(q: PromiseLike<{ data: unknown; error: unknown }>): Promise<T> {
+  const { data, error } = await q;
+  if (error) throw error;
+  return data as T;
+}
+
+/** Calls a database function that returns nothing or a single value. */
+export async function call<T = void>(fn: string, args: Record<string, unknown> = {}): Promise<T> {
+  const { data, error } = await supabase.rpc(fn, args);
+  if (error) throw error;
+  return data as T;
+}
+
+/** undefined while loading, null when signed out. */
+export function useSession() {
+  const [session, set] = useState<Session | null | undefined>(undefined);
+  useEffect(() => {
+    supabase.auth.getSession().then(({ data }) => set(data.session));
+    const { data } = supabase.auth.onAuthStateChange((_e, s) => set(s));
+    return () => data.subscription.unsubscribe();
+  }, []);
+  return session;
+}
