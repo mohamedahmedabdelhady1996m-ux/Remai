@@ -9,11 +9,9 @@
   Cache-Control: public, max-age=31536000, immutable
 /fonts/*
   Cache-Control: public, max-age=31536000, immutable
-/*.bin
+/logo-*
   Cache-Control: public, max-age=31536000, immutable
 /silk-*
-  Cache-Control: public, max-age=31536000, immutable
-/shade.webp
   Cache-Control: public, max-age=31536000, immutable
 /entrance.js
   Cache-Control: public, max-age=31536000, immutable

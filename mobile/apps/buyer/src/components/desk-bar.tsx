@@ -16,7 +16,7 @@ export function DeskBar() {
   if (veil) return null;
   return (
     <View accessibilityRole="header" pointerEvents={bare ? 'box-none' : 'auto'} style={{ position: 'absolute', top: 0, left: 0, right: 0, height: BAR, zIndex: 15, flexDirection: 'row', alignItems: 'center', paddingHorizontal: '4%', gap: 40, backgroundColor: bare ? 'transparent' : c.tissue, borderBottomWidth: 1, borderColor: bare ? 'transparent' : c.line }}>
-      <Pressable accessibilityRole="link" accessibilityLabel="ريماي، الرئيسية" onPress={() => router.navigate('/')}><Image source={require('../../assets/mark-small.webp')} tintColor={c.goldInk} contentFit="contain" style={{ width: 74, height: 56 }} /></Pressable>
+      <Pressable accessibilityRole="link" accessibilityLabel="ريماي، الرئيسية" onPress={() => router.navigate('/')}><Image {...({ dataSet: { mark: '' } } as object)} source={require('../../assets/mark-small.webp')} contentFit="contain" style={{ width: 74, height: 56 }} /></Pressable>
       <View style={{ flexDirection: 'row', gap: 34 }}>
         {LINKS.map(([to, name]) => {
           const on = to === '/' ? path === '/' : path.startsWith(to);

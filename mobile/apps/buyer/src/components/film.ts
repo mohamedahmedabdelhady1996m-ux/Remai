@@ -2,7 +2,7 @@
 type Scene = { go: () => void; leave: () => void; stop: () => void };
 type Player = {
   still: boolean; entrance: { go: (a: { onOpen: () => void; onGone: () => void }) => void } | null;
-  /** Plays the gold mark over silk from `from`, waits at `pause` until `leave`, with the mark `up` from the middle and `far` times as far. */
-  scene: (box: HTMLElement, o: { from?: number; pause?: number; up?: number; far?: number; tick: (t: number, ended: boolean) => void; ready: () => void; fail: () => void }) => Scene;
+  /** Draws silk closed over `box` with the gold mark standing on it, until `leave` opens it again. */
+  scene: (box: HTMLElement, o: { mode: 'wrap'; ready: () => void; open: () => void; end: () => void; fail: () => void }) => Scene;
 };
 export const player = (window as unknown as { remai: Player }).remai;
