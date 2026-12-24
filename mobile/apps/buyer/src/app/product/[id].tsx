@@ -14,6 +14,7 @@ import { useCatalog, useCategories, useProduct, useProducts, useSettings } from 
 import { Backdrop } from '../../components/backdrop';
 import { useWide } from '../../lib/wide';
 import { ambient } from '../../lib/ambient';
+import { useTone } from '../../lib/tone';
 import { goBack, openProduct } from '../../lib/morph';
 import { Lens } from '../../components/lens';
 import { useTakeLook } from '../../components/look-sheet';
@@ -52,6 +53,8 @@ function Details({ p }: { p: Product }) {
   const shots = p.images;
   useEffect(() => { if (shots[0]) ambient(photoUrl(shots[0], true)); }, [shots]);
   const [lens, setLens] = useState(false);
+  const tone = useTone(shots[0] ? photoUrl(shots[0], true) : undefined); // the page is the colour of the room in the photograph
+  const melt = web ? ({ transitionProperty: 'background-color', transitionDuration: '700ms' } as object) : null;
   const catalog = useCatalog().data, shelves = useCategories().data;
   const extras = useMemo(() => (catalog && shelves ? completeLook(p, catalog, shelves, 2) : []), [p, catalog, shelves]);
 
@@ -62,7 +65,7 @@ function Details({ p }: { p: Product }) {
   // stays and the page slides over it, which the browser does by itself without a frame lost.
   const photo = useAnimatedStyle(() => (web ? {} : { transform: [{ translateY: interpolate(y.value, [-200, 0, H], [-100, 0, H * 0.36], 'clamp') }, { scale: interpolate(y.value, [-200, 0], [1.3, 1], 'clamp') }] }));
 
-  // Once the photo has gone, a deep wine bar carries the name behind the round buttons.
+  // Once the photo has gone, a deep bar carries the name behind the round buttons.
   const bar = useAnimatedStyle(() => ({ opacity: interpolate(y.value, [H - 130, H - 60], [0, 1], 'clamp') }));
 
   const addToBag = () => {
@@ -81,10 +84,11 @@ function Details({ p }: { p: Product }) {
               {lens ? <Lens path={shots[at]} w={w} h={H} start={0.38} /> : null}
             </Animated.View>
           </Animated.View>
-          <LinearGradient pointerEvents="none" colors={['rgba(43,7,24,0.3)', 'rgba(43,7,24,0)']} style={{ position: 'absolute', top: 0, left: 0, right: 0, height: 120 }} />
+          <LinearGradient pointerEvents="none" colors={['rgba(10,7,5,0.3)', 'rgba(10,7,5,0)']} style={{ position: 'absolute', top: 0, left: 0, right: 0, height: 120 }} />
+          {wide ? null : <LinearGradient pointerEvents="none" colors={[tone.clear, tone.deep] as [string, string]} style={{ position: 'absolute', bottom: 0, left: 0, right: 0, height: 150 }} />}
           {shots.length ? (
-            <Press accessibilityRole="button" accessibilityLabel={lens ? 'شيلي العدسة' : 'قرّبي على القماش'} onPress={() => { tick(); setLens(!lens); }} style={{ position: 'absolute', left: 16, bottom: 16, minHeight: 44, borderRadius: 22, backgroundColor: 'rgba(255,255,255,0.92)', flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 16 }}>
-              {lens ? <X size={19} color="#1D1214" /> : <ZoomIn size={19} color="#1D1214" />}<Txt color="#1D1214" style={{ fontFamily: font.medium }}>{lens ? 'تمام' : 'قرّبي'}</Txt>
+            <Press accessibilityRole="button" accessibilityLabel={lens ? 'شيلي العدسة' : 'قرّبي على القماش'} onPress={() => { tick(); setLens(!lens); }} style={{ position: 'absolute', left: 22, bottom: 22, minHeight: 44, borderRadius: 22, backgroundColor: 'rgba(247,239,227,0.94)', flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 16 }}>
+              {lens ? <X size={19} color="#1C130A" /> : <ZoomIn size={19} color="#1C130A" />}<Txt color="#1C130A" style={{ fontFamily: font.medium }}>{lens ? 'تمام' : 'قرّبي'}</Txt>
             </Press>
           ) : null}
         </View>
@@ -92,7 +96,7 @@ function Details({ p }: { p: Product }) {
   const thumbs = (
     <>
           {shots.length > 1 ? (
-            <View style={wide ? { flexDirection: 'row', gap: 12 } : { position: 'absolute', top: -80, right: 16, flexDirection: 'row', gap: 8 }}>
+            <View style={wide ? { flexDirection: 'row', gap: 12 } : { position: 'absolute', top: -76, right: 22, flexDirection: 'row', gap: 8 }}>
               {shots.map((im, i) => (
                 <Press key={im} accessibilityRole="button" accessibilityLabel={`صورة ${i + 1}`} accessibilityState={{ selected: i === at }} onPress={() => { setLens(false); setAt(i); }} style={{ borderRadius: 4, borderWidth: 1.5, borderColor: '#FFF', overflow: 'hidden', opacity: i === at ? 1 : 0.72 }}>
                   <Photo path={im} small style={{ width: wide ? 72 : 45, height: wide ? 96 : 60 }} />
@@ -117,7 +121,7 @@ function Details({ p }: { p: Product }) {
                 const on = x === color; const off = !has(x, '');
                 return (
                   <Press key={x} accessibilityRole="button" accessibilityLabel={x} accessibilityState={{ selected: on, disabled: off }} disabled={off} onPress={() => chooseColor(x)}
-                    style={{ flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 46, paddingHorizontal: SWATCH[x] ? 8 : 16, paddingLeft: 16, borderRadius: 23, borderWidth: 1, borderColor: on ? c.ink : c.line, opacity: off ? 0.35 : 1 }}>
+                    style={{ flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 46, paddingHorizontal: SWATCH[x] ? 8 : 16, paddingLeft: 16, borderRadius: 23, borderWidth: 1, borderColor: on ? c.goldInk : 'rgba(247,239,227,0.22)', opacity: off ? 0.35 : 1 }}>
                     {SWATCH[x] ? <View style={{ width: 30, height: 30, borderRadius: 15, backgroundColor: SWATCH[x], borderWidth: 1, borderColor: 'rgba(255,255,255,0.38)' }} /> : null}
                     <Txt style={{ fontFamily: on ? font.medium : font.body }}>{x}</Txt>
                   </Press>
@@ -131,7 +135,7 @@ function Details({ p }: { p: Product }) {
                 const on = x === size; const off = !has(color, x);
                 return (
                   <Press key={x} depth={0.88} accessibilityRole="button" accessibilityLabel={x} accessibilityState={{ selected: on, disabled: off }} disabled={off} onPress={() => { tick(); setSize(x); setQty(1); keep(p, x); }}
-                    style={{ minWidth: 56, height: 52, paddingHorizontal: 14, borderRadius: 26, alignItems: 'center', justifyContent: 'center', backgroundColor: on ? c.ink : off ? c.tissue : c.paper, borderWidth: 1, borderColor: on ? c.ink : c.line }}>
+                    style={{ minWidth: 56, height: 52, paddingHorizontal: 14, borderRadius: 26, alignItems: 'center', justifyContent: 'center', backgroundColor: on ? c.ink : 'transparent', borderWidth: 1, borderColor: on ? c.ink : 'rgba(247,239,227,0.22)' }}>
                     <Txt color={on ? c.tissue : off ? c.muted : c.ink} style={{ fontFamily: on ? font.medium : font.body, textDecorationLine: off ? 'line-through' : 'none' }}>{x}</Txt>
                   </Press>
                 );
@@ -161,7 +165,7 @@ function Details({ p }: { p: Product }) {
     </>
   );
   const buy = (
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 16, backgroundColor: wide ? 'transparent' : c.paper, paddingHorizontal: wide ? 0 : 20, paddingTop: 12, paddingBottom: 12 + bottom, borderTopWidth: 1, borderColor: c.line }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 16, backgroundColor: wide ? 'transparent' : tone.deep, paddingHorizontal: wide ? 0 : 20, paddingTop: 12, paddingBottom: 12 + bottom, borderTopWidth: 1, borderColor: 'rgba(247,239,227,0.14)', ...melt }}>
         <View><Txt v="small">الإجمالي</Txt><Txt v="strong" style={{ fontSize: 18 }}>{money(p.price * qty)}</Txt></View>
         <Button title={sold ? 'خلصت' : 'ضيفيها للسلة'} icon={sold ? undefined : ShoppingBag} disabled={sold} onPress={addToBag} style={{ flex: 1, borderRadius: 28 }} />
       </View>
@@ -187,16 +191,16 @@ function Details({ p }: { p: Product }) {
     </View>
   );
   return (
-    <View style={{ flex: 1, backgroundColor: c.paper }}>
+    <View style={{ flex: 1, backgroundColor: tone.deep, ...melt }}>
       <Animated.ScrollView onScroll={onScroll} scrollEventThrottle={16} contentContainerStyle={{ paddingBottom: 28 }}>
         {picture}
-        <View style={{ backgroundColor: c.paper, padding: 22, gap: 24, zIndex: 1 }}>
+        <View style={{ backgroundColor: tone.deep, padding: 22, paddingTop: 6, gap: 26, zIndex: 1, ...melt }}>
           {thumbs}
           {details}
         </View>
       </Animated.ScrollView>
 
-      <Animated.View pointerEvents="none" style={[{ position: 'absolute', top: 0, left: 0, right: 0, height: top + 60, backgroundColor: c.box, paddingTop: top + 10, paddingRight: 62, paddingLeft: 160 }, bar]}>
+      <Animated.View pointerEvents="none" style={[{ position: 'absolute', top: 0, left: 0, right: 0, height: top + 60, backgroundColor: tone.deep, paddingTop: top + 10, paddingRight: 62, paddingLeft: 160 }, bar]}>
         <Txt v="heading" color="#FFF" numberOfLines={1} style={{ lineHeight: 40 }}>{p.name}</Txt>
       </Animated.View>
       <View pointerEvents="box-none" style={{ position: 'absolute', top: top + 8, left: 12, right: 12, flexDirection: 'row', alignItems: 'center', gap: 8 }}>

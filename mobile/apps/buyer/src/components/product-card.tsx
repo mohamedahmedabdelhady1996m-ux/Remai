@@ -16,7 +16,7 @@ export function Price({ p, big, light }: { p: Product; big?: boolean; light?: bo
   return (
     <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 8, flexWrap: 'wrap' }}>
       <Txt style={big ? { fontFamily: font.title, fontSize: 22, lineHeight: 34 } : undefined} color={now}>{money(p.price)}</Txt>
-      {p.compare_at_price ? <Txt v="small" color={light ? '#D8C9C4' : c.muted} style={{ textDecorationLine: 'line-through', fontSize: big ? 16 : 13 }}>{num(p.compare_at_price)}</Txt> : null}
+      {p.compare_at_price ? <Txt v="small" color={light ? '#CFC2B0' : c.muted} style={{ textDecorationLine: 'line-through', fontSize: big ? 16 : 13 }}>{num(p.compare_at_price)}</Txt> : null}
     </View>
   );
 }
@@ -42,7 +42,7 @@ export function FeatureCard({ p, width, height = Math.round(width * 1.18) }: { p
           <View {...({ dataSet: { drift: '' } } as object)} style={{ position: 'absolute', left: 0, right: 0, top: -height * 0.07, height: height * 1.14 }}>
             <Photo path={p.images[0]} contentPosition="top" style={{ width, height: height * 1.14, opacity: gone ? 0.5 : 1 }} recyclingKey={p.id} />
           </View>
-          <LinearGradient colors={['rgba(23,6,13,0)', 'rgba(23,6,13,0.82)']} style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: height * 0.46 }} />
+          <LinearGradient colors={['rgba(10,7,5,0)', 'rgba(10,7,5,0.82)']} style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: height * 0.46 }} />
           <View style={{ position: 'absolute', left: 20, right: 20, bottom: 18, gap: 2 }}>
             <Txt v="hero" numberOfLines={2} style={width > 580 ? { fontSize: 54, lineHeight: 76, paddingBottom: 12, marginBottom: -8 } : { fontSize: 34, lineHeight: 48, paddingBottom: 7, marginBottom: -5 }}>{p.name}</Txt>
             <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 12 }}><Price p={p} big light />{gone || off > 0 ? <Txt color="#FFF">{gone ? 'خلصت' : `وفّري ${off}%`}</Txt> : null}</View>

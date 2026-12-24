@@ -19,6 +19,8 @@ export const c = {
   accent: '#8E1238',
   button: '#8E1238',
   onButton: '#FFFFFF',
+  /** Polished metal for the main button, corner to corner. Empty: one flat colour. */
+  foil: [] as string[],
 };
 
 /** Light across a satin ribbon, edge to edge. */
@@ -30,4 +32,4 @@ export const font = {
   body: 'Alexandria_400Regular',
   medium: 'Alexandria_500Medium',
   bold: 'Alexandria_700Bold',
-} as const;
+};

@@ -1,6 +1,6 @@
 /** In a window between a phone and a computer the look she is on fills the whole room: its own light and colours, out of focus, behind the app. */
 let box: HTMLElement | null = null, now = '';
-const shade = document.createElement('div'); shade.style.cssText = 'position:absolute;inset:0;margin:0 auto;width:560px;box-shadow:0 0 90px 10px rgba(40,2,16,.55)';
+const shade = document.createElement('div'); shade.style.cssText = 'position:absolute;inset:0;margin:0 auto;width:560px;box-shadow:0 0 90px 10px rgba(6,4,2,.55)';
 export function ambient(uri?: string) {
   if (!uri || uri === now || innerWidth < 700 || innerWidth >= 900) return; now = uri;
   if (!box) { box = document.createElement('div'); box.style.cssText = 'position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none'; document.body.prepend(box); document.body.style.background = 'none'; }

@@ -21,7 +21,7 @@ export function EmptyScene({ name, title, text, pick }: { name: string; title: s
       {p ? <View {...({ dataSet: { near: '' } } as object)} style={{ position: 'absolute', top: 0, bottom: 0, left, width: w, overflow: 'hidden' }}><Photo path={p.images[0]} contentPosition="top" style={{ width: '100%', height: '100%' }} /></View> : null}
       <View style={{ position: 'absolute', top: top, bottom: 0, left: left + w + W * 0.06, right: '6%', justifyContent: 'center', gap: 14 }}>
         <Txt v="hero" accessibilityRole="header" style={{ fontSize: Math.min(84, W * 0.05), lineHeight: Math.min(84, W * 0.05) * 1.36 }}>{title}</Txt>
-        <Txt color="#F3E2DC" style={{ fontSize: 20, lineHeight: 36 }}>{text}</Txt>
+        <Txt color="#E9DECE" style={{ fontSize: 20, lineHeight: 36 }}>{text}</Txt>
         <Button title="اتفرجي على المتجر" onPress={() => router.navigate('/shop')} style={{ marginTop: 26, alignSelf: 'flex-start', minWidth: 300, minHeight: 60, borderRadius: 30 }} />
       </View>
     </View>
@@ -29,12 +29,12 @@ export function EmptyScene({ name, title, text, pick }: { name: string; title: s
   return (
     <View style={{ flex: 1, backgroundColor: c.tissue, overflow: 'hidden' }}>
       {p ? <View {...({ dataSet: { near: '' } } as object)} style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }}><Photo path={p.images[0]} contentPosition="top" style={{ width: '100%', height: '100%' }} /></View> : null}
-      <LinearGradient colors={['rgba(23,6,13,0.62)', 'rgba(23,6,13,0)']} style={{ position: 'absolute', top: 0, left: 0, right: 0, height: 130 }} />
-      <LinearGradient colors={['rgba(23,6,13,0)', 'rgba(23,6,13,0.9)']} style={{ position: 'absolute', bottom: 0, left: 0, right: 0, height: '58%' }} />
+      <LinearGradient colors={['rgba(10,7,5,0.62)', 'rgba(10,7,5,0)']} style={{ position: 'absolute', top: 0, left: 0, right: 0, height: 130 }} />
+      <LinearGradient colors={['rgba(10,7,5,0)', 'rgba(10,7,5,0.9)']} style={{ position: 'absolute', bottom: 0, left: 0, right: 0, height: '58%' }} />
       <Txt v="title" accessibilityRole="header" color="#FFF" style={{ marginTop: top + 8, marginHorizontal: 20 }}>{name}</Txt>
       <View style={{ flex: 1, justifyContent: 'flex-end', padding: 24, gap: 6 }}>
         <Txt v="hero">{title}</Txt>
-        <Txt color="#F3E2DC" style={{ fontSize: 16, lineHeight: 28 }}>{text}</Txt>
+        <Txt color="#E9DECE" style={{ fontSize: 16, lineHeight: 28 }}>{text}</Txt>
         <Button title="اتفرجي على المتجر" onPress={() => router.navigate('/shop')} style={{ marginTop: 14 }} />
       </View>
     </View>

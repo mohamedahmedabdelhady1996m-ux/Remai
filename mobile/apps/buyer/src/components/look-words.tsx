@@ -31,16 +31,16 @@ export function DeskWords({ p, extras, go, onOpen, W }: { p: Product; extras: Pr
             {extras.map((x) => (
               <Press key={x.id} accessibilityRole="link" accessibilityLabel={`${x.name}، ${money(x.price)}`} onPress={(e) => openProduct(x.id, e.currentTarget)} style={{ width: 132, gap: 8 }}>
                 <View {...({ dataSet: { photo: '' } } as object)} style={{ borderRadius: 4, overflow: 'hidden' }}><Photo path={x.images[0]} small style={{ width: 132, height: 168 }} /></View>
-                <View><Txt color="#FFF" numberOfLines={1}>{x.name}</Txt><Txt color="#E9D3CF">{money(x.price)}</Txt></View>
+                <View><Txt color="#FFF" numberOfLines={1}>{x.name}</Txt><Txt color="#D9CCBA">{money(x.price)}</Txt></View>
               </Press>
             ))}
           </View>
         </Rise>
       ) : null}
       <Rise go={go} i={3}>
-        <Press accessibilityRole="button" onPress={look.go} style={{ width: '100%', maxWidth: 420, minHeight: 62, borderRadius: 31, backgroundColor: '#FFF', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 28 }}>
-          <Txt color="#1D1214" style={{ fontFamily: font.medium, fontSize: 17 }}>{extras.length ? 'خدي الطلّة كاملة' : 'ضيفيها للسلة'}</Txt>
-          <Txt color="#1D1214" style={{ fontFamily: font.title, fontSize: 17 }}>{money(total)}</Txt>
+        <Press accessibilityRole="button" onPress={look.go} style={{ width: '100%', maxWidth: 420, minHeight: 62, borderRadius: 31, backgroundColor: c.ink, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 28 }}>
+          <Txt color="#1C130A" style={{ fontFamily: font.medium, fontSize: 17 }}>{extras.length ? 'خدي الطلّة كاملة' : 'ضيفيها للسلة'}</Txt>
+          <Txt color="#1C130A" style={{ fontFamily: font.title, fontSize: 17 }}>{money(total)}</Txt>
         </Press>
       </Rise>
       {look.sheet}
@@ -54,13 +54,13 @@ export function LookWords({ p, extras, go, hint, onOpen }: { p: Product; extras:
     <View style={{ paddingHorizontal: 22, gap: 18 }} pointerEvents="box-none">
       <Pressable accessibilityRole="link" accessibilityLabel={`${p.name}، ${money(p.price)}`} onPress={onOpen}>
         <Rise go={go} i={0}><Txt v="hero" numberOfLines={2} style={{ fontSize: p.name.length > 15 ? 36 : 42, lineHeight: p.name.length > 15 ? 52 : 60, paddingBottom: 9, marginBottom: -6 }}>{p.name}</Txt></Rise>
-        <Rise go={go} i={1}><Txt color="#FFF" style={{ fontFamily: font.title, fontSize: 17, lineHeight: 28 }}>{money(p.price)}</Txt></Rise>
+        <Rise go={go} i={1}><Txt color={c.goldLight} style={{ fontFamily: font.title, fontSize: 19, lineHeight: 30 }}>{money(p.price)}</Txt></Rise>
       </Pressable>
       <Rise go={go} i={2}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
-          <Press accessibilityRole="button" onPress={look.go} style={{ flex: 1, minHeight: 56, borderRadius: 28, backgroundColor: '#FFF', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 22 }}>
-            <Txt color="#1D1214" style={{ fontFamily: font.medium, fontSize: 15 }}>{extras.length ? 'خدي الطلّة كاملة' : 'ضيفيها للسلة'}</Txt>
-            <Txt color="#1D1214" style={{ fontFamily: font.title, fontSize: 15 }}>{money(total)}</Txt>
+          <Press accessibilityRole="button" onPress={look.go} style={{ flex: 1, minHeight: 56, borderRadius: 28, backgroundColor: c.ink, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 22 }}>
+            <Txt color="#1C130A" style={{ fontFamily: font.medium, fontSize: 15 }}>{extras.length ? 'خدي الطلّة كاملة' : 'ضيفيها للسلة'}</Txt>
+            <Txt color="#1C130A" style={{ fontFamily: font.title, fontSize: 15 }}>{money(total)}</Txt>
           </Press>
           {extras.length ? (
             <Press accessibilityRole="button" accessibilityLabel={`شوفي قطع الطلّة: ${extras.map((x) => x.name).join('، ')}`} onPress={look.choose} style={{ flexDirection: 'row' }}>
@@ -69,7 +69,7 @@ export function LookWords({ p, extras, go, hint, onOpen }: { p: Product; extras:
           ) : null}
         </View>
       </Rise>
-      {hint ? <View style={{ alignItems: 'center', marginTop: -4, marginBottom: -8 }}><ChevronUp size={18} color="#FFF" strokeWidth={1.4} /><Txt v="small" color="#FFF">اسحبي الحرير لفوق</Txt></View> : null}
+      {hint ? <View style={{ alignItems: 'center', marginTop: -4, marginBottom: -8 }}><ChevronUp size={18} color="#FFF" strokeWidth={1.4} /><Txt v="small" color="#FFF">اسحبي لفوق</Txt></View> : null}
       {look.sheet}
     </View>
   );

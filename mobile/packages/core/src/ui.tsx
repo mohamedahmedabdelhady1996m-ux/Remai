@@ -4,6 +4,7 @@ import {
   type PressableProps, type StyleProp, type TextInputProps, type TextProps, type TextStyle, type ViewStyle,
 } from 'react-native';
 import { Image, type ImageProps } from 'expo-image';
+import { LinearGradient } from 'expo-linear-gradient';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ChevronRight, X, type LucideIcon } from './icons';
 import { router } from 'expo-router';
@@ -38,9 +39,11 @@ export function Button({ title, kind = 'primary', icon: Icon, busy, disabled, st
   Omit<PressableProps, 'style' | 'children'> & { title: string; kind?: Kind; icon?: LucideIcon; busy?: boolean; style?: StyleProp<ViewStyle> }) {
   const off = disabled || busy;
   const fg = { primary: c.onButton, gold: '#35091A', light: '#1D1214', outline: c.ink, plain: c.goldInk, danger: c.rose }[kind];
+  const foil = kind === 'primary' && c.foil.length > 1 ? (c.foil as [string, string]) : null;
   return (
     <Pressable accessibilityRole="button" accessibilityState={{ disabled: !!off, busy: !!busy }} disabled={off} {...p}
       style={({ pressed }) => [s.btn, s[kind], { opacity: disabled && !busy ? 0.4 : 1, transform: [{ scale: pressed ? 0.97 : 1 }] }, style]}>
+      {foil ? <LinearGradient colors={foil} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} /> : null}
       {busy ? <ActivityIndicator color={fg} /> : <>
         {Icon ? <Icon size={19} color={fg} /> : null}
         <Text style={{ fontFamily: font.medium, fontSize: 15.5, lineHeight: 24, color: fg, textAlign: 'center' }}>{title}</Text>
@@ -223,7 +226,7 @@ export function Host() {
 }
 
 const s = StyleSheet.create({
-  btn: { minHeight: 54, borderRadius: 27, paddingHorizontal: 20, paddingVertical: 12, flexDirection: 'row', gap: 8, alignItems: 'center', justifyContent: 'center' },
+  btn: { overflow: 'hidden', minHeight: 54, borderRadius: 27, paddingHorizontal: 20, paddingVertical: 12, flexDirection: 'row', gap: 8, alignItems: 'center', justifyContent: 'center' },
   primary: { backgroundColor: c.button },
   gold: { backgroundColor: c.goldLight },
   light: { backgroundColor: '#FFF' },
@@ -235,7 +238,7 @@ const s = StyleSheet.create({
   chipOn: { backgroundColor: c.button, borderColor: c.button },
   input: { minHeight: 50, borderRadius: 4, borderWidth: 1, borderColor: c.line, backgroundColor: c.paper, paddingHorizontal: 14, paddingVertical: 11, fontFamily: font.body, fontSize: 16, color: c.ink, ...(Platform.OS === 'web' ? ({ outlineStyle: 'none' } as unknown as TextStyle) : null) },
   toggle: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 48 },
-  track: { width: 52, height: 30, borderRadius: 15, backgroundColor: '#CDBDBE', padding: 3 },
+  track: { width: 52, height: 30, borderRadius: 15, backgroundColor: c.onButton === '#FFFFFF' ? '#CDBDBE' : c.line, padding: 3 },
   knob: { width: 24, height: 24, borderRadius: 12, backgroundColor: c.paper },
   stepper: { alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', borderWidth: 1, borderColor: c.line, borderRadius: 22, backgroundColor: c.paper },
   step: { width: 44, height: 42, alignItems: 'center', justifyContent: 'center' },

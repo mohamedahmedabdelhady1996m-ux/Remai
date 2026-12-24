@@ -17,10 +17,10 @@ export function Backdrop({ uri, frame }: { uri?: string; frame?: { left: number;
     return () => { live = false; };
   }, [uri]);
   return (
-    <div style={{ position: 'absolute', inset: 0, overflow: 'hidden', pointerEvents: 'none', background: '#17060d' }}>
+    <div style={{ position: 'absolute', inset: 0, overflow: 'hidden', pointerEvents: 'none', background: '#0c0a09' }}>
       <div ref={box} style={{ position: 'absolute', inset: 0 }} />
-      <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(90deg,rgba(23,6,13,.1),rgba(23,6,13,.5) 75%)' }} />
-      {frame ? <div style={{ position: 'absolute', top: -60, bottom: -60, left: frame.left, width: frame.w, boxShadow: '0 0 110px 10px rgba(12,0,6,.6)' }} /> : null}
+      <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(90deg,rgba(10,7,5,.1),rgba(10,7,5,.5) 75%)' }} />
+      {frame ? <div style={{ position: 'absolute', top: -60, bottom: -60, left: frame.left, width: frame.w, boxShadow: '0 0 110px 10px rgba(4,2,1,.6)' }} /> : null}
     </div>
   );
 }
