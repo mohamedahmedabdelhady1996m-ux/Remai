@@ -36,8 +36,11 @@ jobs:
           gradle assembleRelease --no-daemon --warning-mode none
           cp app/build/outputs/apk/buyer/release/app-buyer-release.apk "$RUNNER_TEMP/remai-buyer.apk"
           cp app/build/outputs/apk/owner/release/app-owner-release.apk "$RUNNER_TEMP/remai-owner.apk"
-      - uses: actions/upload-artifact@v4
-        with: { name: apks, path: '${{ runner.temp }}/remai-*.apk', compression-level: 0 }
+      - name: Publish
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          gh release view apk-design >/dev/null 2>&1 || gh release create apk-design --prerelease --target "$GITHUB_SHA" --title "Remai, new design (test)" --notes "Test build of the new design for Android."
+          gh release upload apk-design "$RUNNER_TEMP"/remai-buyer.apk "$RUNNER_TEMP"/remai-owner.apk --clobber
       - name: Try the buyer app on an emulator
         id: emulator
         continue-on-error: true
@@ -49,11 +52,7 @@ jobs:
           profile: pixel_6
           disable-animations: false
           script: bash mobile/shell/try.sh "$RUNNER_TEMP"
-      - uses: actions/upload-artifact@v4
+      - name: Keep the pictures
         if: always()
-        with: { name: screens, path: '${{ runner.temp }}/screens', if-no-files-found: ignore }
-      - name: Publish
         env: { GH_TOKEN: '${{ github.token }}' }
-        run: |
-          gh release view apk-design >/dev/null 2>&1 || gh release create apk-design --prerelease --target "$GITHUB_SHA" --title "Remai, new design (test)" --notes "Test build of the new design for Android."
-          gh release upload apk-design "$RUNNER_TEMP"/remai-buyer.apk "$RUNNER_TEMP"/remai-owner.apk --clobber
+        run: cd "$RUNNER_TEMP" && [ -d screens ] && tar czf screens.tgz screens && gh release upload apk-design screens.tgz --clobber --repo "$GITHUB_REPOSITORY"
