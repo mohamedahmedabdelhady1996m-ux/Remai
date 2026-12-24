@@ -12,9 +12,9 @@ export const stillness = () => matchMedia('(prefers-reduced-motion: reduce)').ma
 /** `tick` gets the film's time in seconds after each frame, and whether it has ended. Returns a function that removes it. */
 export function film(box: HTMLElement, src: string, { from = 0, tick, fail }: { from?: number; tick: (t: number, ended: boolean) => void; fail: () => void }) {
   const video = document.createElement('video'), canvas = document.createElement('canvas');
-  let live = true, raf = 0, drawn = false;
+  let live = true, raf = 0, drawn = false, url = '';
   const gl = canvas.getContext('webgl', { alpha: true, premultipliedAlpha: true, antialias: false });
-  const stop = () => { live = false; clearTimeout(late); cancelAnimationFrame(raf); video.pause(); video.removeAttribute('src'); video.load(); canvas.remove(); gl?.getExtension('WEBGL_lose_context')?.loseContext(); };
+  const stop = () => { live = false; clearTimeout(late); cancelAnimationFrame(raf); video.pause(); video.removeAttribute('src'); video.load(); if (url) URL.revokeObjectURL(url); canvas.remove(); gl?.getExtension('WEBGL_lose_context')?.loseContext(); };
   const give = () => { if (live && !drawn) { stop(); fail(); } };
   const late = setTimeout(give, LATE);
   if (!gl) { setTimeout(give); return stop; }
@@ -29,7 +29,7 @@ export function film(box: HTMLElement, src: string, { from = 0, tick, fail }: { 
   canvas.width = r.width * d; canvas.height = r.height * d; gl.viewport(0, 0, canvas.width, canvas.height);
   gl.uniform2f(gl.getUniformLocation(g, 'F'), here > RATIO ? 1 : here / RATIO, here > RATIO ? RATIO / here : 1);
 
-  Object.assign(video, { muted: true, playsInline: true, preload: 'auto', src });
+  Object.assign(video, { muted: true, playsInline: true, preload: 'auto' });
   video.setAttribute('playsinline', ''); video.setAttribute('muted', '');
   if (from) video.addEventListener('loadedmetadata', () => { video.currentTime = from; }, { once: true });
   const frame = () => {
@@ -40,6 +40,7 @@ export function film(box: HTMLElement, src: string, { from = 0, tick, fail }: { 
   };
   raf = requestAnimationFrame(frame);
   video.addEventListener('error', give);
-  video.play().catch(give); // a phone in low-power mode refuses films
+  // Fetched whole first: iPhones refuse films from hosts that don't serve byte ranges, and Cloudflare Pages doesn't.
+  fetch(src).then((r) => (r.ok ? r.blob() : Promise.reject(r.status))).then((b) => { if (!live) return; url = URL.createObjectURL(b); video.src = url; return video.play(); }).catch(give); // a phone in low-power mode refuses films too
   return stop;
 }
