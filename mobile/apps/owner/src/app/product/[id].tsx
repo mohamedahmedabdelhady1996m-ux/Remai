@@ -3,9 +3,9 @@ import { ActivityIndicator, Pressable, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useQuery } from '@tanstack/react-query';
 import { Camera, ImagePlus, Trash2, X } from '@remai/core/src/icons';
-import { Bar, Button, Card, Chip, ChipRow, DEPARTMENTS, Failed, Field, IconButton, Loading, PRODUCT_FIELDS, Page, Photo, Sheet, Toggle, Txt, ask, c, call, money, notify, notifyError, supabase, toNumber, type Category, type Product } from '@remai/core';
+import { Bar, Button, Card, Chip, ChipRow, DEPARTMENTS, Failed, Field, IconButton, Loading, PRODUCT_FIELDS, Page, Photo, Sheet, Toggle, Txt, ask, c, call, confirm, money, notify, notifyError, supabase, toNumber, type Category, type Product } from '@remai/core';
 import { useAction, useCategories, useIsOwner } from '../../lib/data';
-import { pickPhotos, uploadPhoto } from '../../lib/photos';
+import { dropPhotos, pickPhotos, uploadPhoto } from '../../lib/photos';
 
 export default function ProductScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -84,6 +84,11 @@ function Form({ p, cost, cats, owner }: { p?: Product; cost: number | null; cats
     if (ok) router.back();
   };
 
+  const remove = async () => {
+    if (!p || !(await confirm({ title: `تمسح ${p.name}؟`, text: 'هيختفي من المتجر نهائي بصوره ومخزونه. الطلبات القديمة والحسابات مش بتتأثر.', yes: 'امسح المنتج', danger: true }))) return;
+    if (await run(async () => dropPhotos(await call<string[]>('delete_product', { p_product: p.id })), 'المنتج اتمسح')) router.back();
+  };
+
   return (
     <Page footer={<Button title="احفظ المنتج" busy={busy} disabled={uploading > 0} onPress={save} />}>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
@@ -134,6 +139,7 @@ function Form({ p, cost, cats, owner }: { p?: Product; cost: number | null; cats
         <Toggle label="ظاهر في المتجر" hint="اقفله لو عايز توقف بيعه من غير ما تمسحه." value={active} onChange={setActive} />
         <Toggle label="في اختيارات ريماي" hint="بيظهر في أول الصفحة الرئيسية." value={featured} onChange={setFeatured} />
       </Card>
+      {p && owner ? <Button kind="danger" icon={Trash2} title="امسح المنتج" disabled={busy} onPress={remove} /> : null}
       <Sheet open={source} onClose={() => setSource(false)} title="ضيف صور">
         <Button icon={ImagePlus} title="من الصور" onPress={() => addPhotos('library')} />
         <Button kind="outline" icon={Camera} title="صوّر دلوقتي" onPress={() => addPhotos('camera')} />

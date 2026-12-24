@@ -2,11 +2,11 @@ import { Linking, Pressable, ScrollView, View, useWindowDimensions } from 'react
 import { router } from 'expo-router';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Gem, Handbag, Shirt, SprayCan } from '@remai/core/src/icons';
-import { Button, DEPARTMENTS, Empty, GiftTag, InstallHint, Photo, Press, Txt, c, money, notifyError, satin, waLink, type Department, type Product } from '@remai/core';
+import { Button, Empty, GiftTag, InstallHint, Photo, Press, Txt, c, money, notifyError, satin, waLink, type Department, type Product } from '@remai/core';
 import { Cover } from '../../components/cover';
 import { Price, ProductCard } from '../../components/product-card';
 import { ProductGrid, useCardWidth } from '../../components/product-grid';
-import { useCategories, useFeatured, useProducts, useSettings } from '../../lib/data';
+import { useDepartments, useFeatured, useProducts, useSettings } from '../../lib/data';
 
 const ICONS = { clothing: Shirt, accessories: Gem, shoes_bags: Handbag, beauty: SprayCan };
 const openShop = (p: Record<string, string>) => router.navigate({ pathname: '/shop', params: { ...p, t: String(Date.now()) } });
@@ -16,9 +16,8 @@ export default function Home() {
   const featured = useFeatured().data ?? [];
   const latest = useProducts({});
   const offers = useProducts({ offers: true }).data?.pages[0]?.slice(0, 8) ?? [];
-  const cats = useCategories().data ?? [];
+  const doors = useDepartments();
   const fresh = latest.data?.pages[0] ?? [];
-  const faceOf = (d: Department) => fresh.find((p) => p.images.length && cats.find((x) => x.id === p.category_id)?.department === d)?.images[0];
   const note = settings && !settings.is_open ? 'المتجر مقفول مؤقتاً. تقدري تتفرجي وتجهّزي سلتك.'
     : settings?.announcement || (settings?.free_shipping_over ? `الشحن مجاني للطلبات من ${money(settings.free_shipping_over)}` : '');
 
@@ -26,7 +25,7 @@ export default function Home() {
     <View style={{ gap: 34 }}>
       <View style={{ backgroundColor: c.box }}>
         <Cover picks={featured} shop={() => openShop({})} />
-        <Departments faceOf={faceOf} />
+        <Departments list={doors} />
         {note ? <LinearGradient colors={satin} start={{ x: 0, y: 0 }} end={{ x: 0, y: 1 }} style={{ paddingVertical: 10, paddingHorizontal: 16 }}><Txt v="strong" color={c.box} style={{ textAlign: 'center' }}>{note}</Txt></LinearGradient> : null}
       </View>
       <View style={{ marginHorizontal: 16, marginVertical: -8 }}><InstallHint /></View>
@@ -44,13 +43,14 @@ export default function Home() {
   return <ProductGrid query={latest} header={header} empty={<Empty title="أول تشكيلة في الطريق" text="بنجهّز المنتجات دلوقتي. ارجعي قريب." />} />;
 }
 
-/** Clothing leads; the other three stack beside it. Each door shows the newest piece behind it. */
-function Departments({ faceOf }: { faceOf: (d: Department) => string | undefined }) {
-  const [first, ...rest] = DEPARTMENTS;
+/** The first one leads and the rest stack beside it; one or two get a shorter row. Each door shows the newest piece behind it. */
+function Departments({ list }: { list: ReturnType<typeof useDepartments> }) {
+  if (!list.length) return null;
+  const [first, ...rest] = list;
   return (
-    <View style={{ flexDirection: 'row', gap: 8, height: 336, paddingHorizontal: 12, paddingTop: 6, paddingBottom: 20 }}>
-      <Door d={first.key} name={first.name} face={faceOf(first.key)} big />
-      <View style={{ flex: 1, gap: 8 }}>{rest.map((x) => <Door key={x.key} d={x.key} name={x.name} face={faceOf(x.key)} />)}</View>
+    <View style={{ flexDirection: 'row', gap: 8, height: list.length > 2 ? 336 : 236, paddingHorizontal: 12, paddingTop: 6, paddingBottom: 20 }}>
+      <Door d={first.key} name={first.name} face={first.face} big />
+      {rest.length ? <View style={{ flex: rest.length > 1 ? 1 : 1.25, gap: 8 }}>{rest.map((x) => <Door key={x.key} d={x.key} name={x.name} face={x.face} big={rest.length === 1} />)}</View> : null}
     </View>
   );
 }

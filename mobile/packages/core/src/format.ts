@@ -1,4 +1,4 @@
-import { DEMO, PHOTO_BUCKET, SUPABASE_URL } from './config';
+import { DEMO, PHOTO_BUCKET, SAMPLE_PHOTOS, SUPABASE_URL } from './config';
 
 const LRM = '\u200e'; // keeps signs and codes readable inside Arabic text
 
@@ -42,6 +42,7 @@ export function dayTime(iso: string) {
 export function photo(path: string, small = false) {
   if (/^(https?|file|blob|data|content):/.test(path)) return path;
   const file = small ? path.replace(/(\.\w+)$/, '_s$1') : path;
+  if (file.startsWith('sample/')) return `${SAMPLE_PHOTOS}/${file.slice(7)}`;
   return DEMO ? `/photos/${file}` : `${SUPABASE_URL}/storage/v1/object/public/${PHOTO_BUCKET}/${file}`;
 }
 

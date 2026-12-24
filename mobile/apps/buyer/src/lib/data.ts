@@ -1,5 +1,5 @@
 import { keepPreviousData, useInfiniteQuery, useQuery } from '@tanstack/react-query';
-import { ORDER_FIELDS, PRODUCT_FIELDS, ask, normalizeAr, supabase, useSession,
+import { DEPARTMENTS, ORDER_FIELDS, PRODUCT_FIELDS, ask, normalizeAr, supabase, useSession,
   type Category, type Department, type Order, type Product, type Settings, type Zone } from '@remai/core';
 
 const SLOW = 10 * 60_000; // setup data that rarely changes
@@ -7,7 +7,19 @@ const PAGE = 20;
 
 export const useSettings = () => useQuery({ queryKey: ['settings'], staleTime: 60_000, queryFn: () => ask<Settings>(supabase.from('store_settings').select('*').single()) });
 export const useZones = () => useQuery({ queryKey: ['zones'], staleTime: SLOW, queryFn: () => ask<Zone[]>(supabase.from('shipping_zones').select('*').eq('active', true).order('id')) });
-export const useCategories = () => useQuery({ queryKey: ['categories'], staleTime: SLOW, queryFn: () => ask<Category[]>(supabase.from('product_categories').select('*').eq('active', true).order('sort')) });
+/** Only the categories with something on sale, each with its newest product. An empty one is never shown to a customer. */
+export type Shelf = Category & { store_products: Pick<Product, 'images' | 'created_at'>[] };
+export const useCategories = () => useQuery({ queryKey: ['categories'], staleTime: 60_000, queryFn: () => ask<Shelf[]>(
+  supabase.from('product_categories').select('*,store_products!inner(images,created_at)').eq('active', true).eq('store_products.active', true).order('sort')
+    .order('created_at', { referencedTable: 'store_products', ascending: false }).limit(1, { referencedTable: 'store_products' })) });
+/** The departments to show, each with the photo of its newest product. */
+export function useDepartments() {
+  const cats = useCategories().data ?? [];
+  return DEPARTMENTS.flatMap((d) => {
+    const newest = cats.filter((x) => x.department === d.key).flatMap((x) => x.store_products).sort((a, b) => (a.created_at < b.created_at ? 1 : -1));
+    return newest.length ? [{ ...d, face: newest.find((p) => p.images.length)?.images[0] }] : [];
+  });
+}
 
 export type Filter = { department?: Department; category?: number; q?: string; offers?: boolean; sort?: 'new' | 'low' | 'high' };
 export function useProducts(f: Filter, enabled = true) {

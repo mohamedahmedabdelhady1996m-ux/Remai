@@ -44,10 +44,20 @@ PGHOST=localhost PGUSER=postgres PGPASSWORD=... npm run test:db
 
 ## Hosting: Cloudflare Pages
 
-Three Pages projects, each a plain folder of files. `public/_headers` and `public/_redirects` in each app set the headers and send every address to the app. Try one locally with `npx wrangler pages dev <folder>`.
+Three Pages projects connected to this repository: every push to `mobile-apps` builds and publishes them. Root directory `mobile`, output a plain folder of files. `public/_headers` and `public/_redirects` in each app set the headers and send every address to the app. Try one locally with `npx wrangler pages dev <folder>`.
 
 | Project | Build (from `mobile/`) | Folder |
 | --- | --- | --- |
 | Buyer | `cd apps/buyer && npx expo export -p web` | `apps/buyer/dist` |
 | Owner | `cd apps/owner && npx expo export -p web` | `apps/owner/dist` |
 | Preview | `demo/build.sh` | `demo/dist` |
+
+| Project | Address |
+| --- | --- |
+| Buyer | https://remai-store.pages.dev |
+| Owner | https://remai-owner.pages.dev |
+| Preview | https://remai-demo.pages.dev |
+
+## Sample products
+
+`supabase/samples.sql` fills an empty store with sample products (`store_products.sample`), run once by hand. The owner clears them from the products page; editing one makes it a real product. Their photos come from the preview site (`SAMPLE_PHOTOS` in `packages/core/src/config.ts`).

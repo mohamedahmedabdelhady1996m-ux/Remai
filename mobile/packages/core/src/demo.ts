@@ -3,7 +3,7 @@
  * buyer app shows up in the owner app. Left out of real builds. */
 type Row = Record<string, any>;
 type DB = Record<string, Row[]>;
-const KEY = 'remai-demo-5';
+const KEY = 'remai-demo-6';
 const H = 3_600_000;
 const ago = (h: number) => new Date(Date.now() - h * H).toISOString();
 const round = (n: number) => Math.round(n * 100) / 100;
@@ -57,7 +57,7 @@ function seed(): DB {
   const products: Row[] = [], variants: Row[] = [], costs: Row[] = [];
   PRODUCTS.forEach(([name, category, price, before, cost, photos, colors, sizes, stock, featured, description], i) => {
     const id = `00000000-0000-4000-8000-${String(i + 1).padStart(12, '0')}`;
-    products.push({ id, category_id: cats.find((c) => c.name === category)!.id, name, description, price, compare_at_price: before, images: photos.map((x) => `${x}.jpg`), featured, active: true, created_at: ago(i * 5 + 1), search: norm(`${name} ${description}`) });
+    products.push({ id, category_id: cats.find((c) => c.name === category)!.id, name, description, price, compare_at_price: before, images: photos.map((x) => `${x}.jpg`), featured, active: true, sample: true, created_at: ago(i * 5 + 1), search: norm(`${name} ${description}`) });
     costs.push({ product_id: id, cost });
     let sort = 0;
     for (const color of colors.length ? colors : ['']) (sizes.length ? sizes : ['']).forEach((size, k) => { variants.push({ id: `00000000-0000-4000-9000-${String((i + 1) * 100 + sort).padStart(12, '0')}`, product_id: id, size, color, stock: stock[k], sort, active: true }); sort++; });
@@ -117,6 +117,12 @@ const stockBack = (d: DB, variantId: string, qty: number) => { const v = d.produ
 const nextId = (rows: Row[]) => Math.max(0, ...rows.map((r) => Number(r.id) || 0)) + 1;
 const order = (d: DB, id: number) => d.shop_orders.find((o) => o.id === id)!;
 
+function removeProducts(d: DB, ids: string[]) {
+  d.store_products = d.store_products.filter((p) => !ids.includes(p.id));
+  for (const t of ['product_variants', 'product_costs']) d[t] = d[t].filter((x) => !ids.includes(x.product_id));
+  return [];
+}
+
 const RPC: Record<string, (d: DB, a: Row, uid: string) => unknown> = {
   check_coupon: (d, a) => discountOf(d, a.p_code, a.p_subtotal),
   place_order: (d, a, uid) => {
@@ -165,7 +171,7 @@ const RPC: Record<string, (d: DB, a: Row, uid: string) => unknown> = {
   },
   save_product: (d, a) => {
     const id = a.p_product.id || crypto.randomUUID(), old = d.store_products.find((x) => x.id === id);
-    const row = { active: true, featured: false, images: [], compare_at_price: null, ...a.p_product, id, created_at: old?.created_at ?? ago(0), search: norm(`${a.p_product.name} ${a.p_product.description ?? ''}`) };
+    const row = { active: true, featured: false, images: [], compare_at_price: null, ...a.p_product, id, sample: false, created_at: old?.created_at ?? ago(0), search: norm(`${a.p_product.name} ${a.p_product.description ?? ''}`) };
     if (old) Object.assign(old, row); else d.store_products.push(row);
     const kept = a.p_variants.map((v: Row, sort: number) => {
       const size = v.size ?? '', color = v.color ?? '', was = d.product_variants.find((x) => x.product_id === id && x.size === size && x.color === color);
@@ -177,6 +183,8 @@ const RPC: Record<string, (d: DB, a: Row, uid: string) => unknown> = {
     if (a.p_cost !== null) d.product_costs.push({ product_id: id, cost: a.p_cost });
     return id;
   },
+  delete_product: (d, a) => removeProducts(d, [a.p_product]),
+  delete_sample_products: (d) => removeProducts(d, d.store_products.filter((p) => p.sample).map((p) => p.id)),
   list_staff: () => [{ user_id: 'demo-owner', email: 'owner@remai.example', role: 'owner' }],
   set_staff: () => { throw fail('NO_SUCH_USER'); },
   finance_report: (d, a) => books(d, new Date(a.p_from).toISOString(), new Date(a.p_to).toISOString()),
@@ -234,7 +242,7 @@ export const demoFetch: typeof fetch = async (input, init) => {
   }
   const table = (d[name] ??= []);
   let rows = table;
-  for (const [k, v] of url.searchParams) if (!['select', 'order', 'limit', 'offset', 'on_conflict', 'columns'].includes(k)) rows = rows.filter((r) => matches(r, k, v));
+  for (const [k, v] of url.searchParams) if (!['select', 'order', 'limit', 'offset', 'on_conflict', 'columns'].includes(k) && !k.includes('.')) rows = rows.filter((r) => matches(r, k, v));
   if (method === 'PATCH') { rows.forEach((r) => Object.assign(r, body)); save(d); return json([]); }
   if (method === 'DELETE') { d[name] = table.filter((r) => !rows.includes(r)); save(d); return json([]); }
   if (method === 'POST') {
@@ -251,6 +259,9 @@ export const demoFetch: typeof fetch = async (input, init) => {
   }
   const from = Number(url.searchParams.get('offset') ?? 0);
   rows = rows.slice(from, from + Number(url.searchParams.get('limit') ?? 1000));
+  if (name === 'product_categories' && url.searchParams.get('select')?.includes('store_products')) {
+    rows = rows.map((c) => ({ ...c, store_products: d.store_products.filter((p) => p.active && p.category_id === c.id).sort((a, b) => (a.created_at < b.created_at ? 1 : -1)).slice(0, 1) })).filter((c) => c.store_products.length);
+  }
   if (name === 'store_products') rows = rows.map((p) => ({ ...p, product_variants: d.product_variants.filter((v) => v.product_id === p.id) }));
   if (name === 'shop_orders') rows = rows.map((o) => ({ ...o, shop_order_items: d.shop_order_items.filter((i) => i.order_id === o.id), shop_returns: d.shop_returns.filter((r) => r.order_id === o.id) }));
   if (name === 'shop_returns') rows = rows.map((r) => ({ ...r, shop_order_items: d.shop_order_items.find((i) => i.id === r.item_id), shop_orders: order(d, r.order_id) }));

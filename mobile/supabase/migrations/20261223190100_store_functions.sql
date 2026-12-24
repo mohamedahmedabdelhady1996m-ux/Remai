@@ -1,6 +1,9 @@
 -- Every change to orders, stock, returns and accounts goes through these functions.
 -- Prices, discounts, shipping and stock are always worked out here, never taken from the phone.
 
+-- Products put in to show the store at work. The owner can remove them all at once; editing one makes it real.
+alter table public.store_products add column if not exists sample boolean not null default false;
+
 -- Money movements share this lock; closing the accounts takes it exclusively,
 -- so no sale or expense can slip in between the count and the closing.
 create or replace function private.lock_books(exclusive boolean default false) returns void
@@ -270,6 +273,7 @@ begin
     images = array(select jsonb_array_elements_text(coalesce(p_product->'images', '[]'))),
     featured = coalesce((p_product->>'featured')::boolean, false),
     active = coalesce((p_product->>'active')::boolean, true),
+    sample = false,
     updated_at = now()
   where id = pid;
   if not found then raise exception 'NOT_FOUND'; end if;
@@ -290,6 +294,26 @@ begin
   end if;
   return pid;
 end $$;
+
+-- Removes products for good. Past orders keep their own copy of the name, price and photo.
+-- Answers with the photos nothing uses any more, for the app to clear from storage.
+create or replace function private.remove_products(p_ids uuid[]) returns text[]
+language plpgsql security definer set search_path = '' as $$
+declare photos text[];
+begin
+  if not private.is_owner() then raise exception 'NOT_ALLOWED'; end if;
+  with gone as (delete from public.store_products where id = any(p_ids) returning images)
+  select coalesce(array_agg(distinct x), '{}') into photos from gone, unnest(gone.images) x;
+  return array(select x from unnest(photos) x
+    where not exists (select 1 from public.shop_order_items i where i.image = x)
+      and not exists (select 1 from public.store_products p where x = any(p.images)));
+end $$;
+create or replace function public.delete_product(p_product uuid) returns text[]
+language sql security definer set search_path = '' as $$ select private.remove_products(array[p_product]) $$;
+create or replace function public.delete_sample_products() returns text[]
+language sql security definer set search_path = '' as $$
+  select private.remove_products(array(select id from public.store_products where sample))
+$$;
 
 create or replace function public.list_staff() returns table (user_id uuid, email text, role text)
 language sql stable security definer set search_path = '' as $$
@@ -414,12 +438,12 @@ declare f regprocedure;
 begin
   for f in select p.oid::regprocedure from pg_proc p where p.pronamespace = 'public'::regnamespace and p.proname in (
     'check_coupon','place_order','cancel_my_order','request_return','delete_my_account','set_order_status','receive_cash','resolve_return',
-    'save_product','list_staff','set_staff','finance_report','open_period','close_accounts','dashboard') loop
+    'save_product','delete_product','delete_sample_products','list_staff','set_staff','finance_report','open_period','close_accounts','dashboard') loop
     execute format('revoke all on function %s from public, anon', f);
     execute format('grant execute on function %s to authenticated', f);
   end loop;
   for f in select p.oid::regprocedure from pg_proc p where p.pronamespace = 'private'::regnamespace and p.proname in (
-    'lock_books','books_closed_until','coupon_discount','restock_order','books','guard_cash_entry') loop
+    'lock_books','books_closed_until','coupon_discount','restock_order','books','guard_cash_entry','remove_products') loop
     execute format('revoke all on function %s from public, anon, authenticated', f);
   end loop;
 end $$;

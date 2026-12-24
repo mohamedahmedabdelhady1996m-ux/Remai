@@ -14,6 +14,12 @@ export async function pickPhotos(from: 'library' | 'camera', max: number): Promi
   return r.canceled ? [] : r.assets.slice(0, max);
 }
 
+/** Clears the photos of deleted products. The product is already gone, so a photo left behind only takes space. */
+export async function dropPhotos(paths: string[]) {
+  const own = paths.filter((p) => /^[\w-]+\.jpg$/.test(p)).flatMap((p) => [p, p.replace('.jpg', '_s.jpg')]);
+  if (own.length) await supabase.storage.from(PHOTO_BUCKET).remove(own).catch(() => {});
+}
+
 /** Shrinks to a page-size and a list-size copy before upload: a 5 MB photo becomes about 0.2 MB. */
 export async function uploadPhoto(a: ImagePicker.ImagePickerAsset): Promise<string> {
   const id = Crypto.randomUUID();

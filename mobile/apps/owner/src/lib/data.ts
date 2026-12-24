@@ -33,6 +33,11 @@ export const useDashboard = () => useQuery({ queryKey: ['dashboard'], queryFn: (
 export const useSettings = () => useQuery({ queryKey: ['settings'], queryFn: () => ask<Settings>(supabase.from('store_settings').select('*').single()) });
 export const useZones = () => useQuery({ queryKey: ['zones'], queryFn: () => ask<Zone[]>(supabase.from('shipping_zones').select('*').order('id')) });
 export const useCategories = () => useQuery({ queryKey: ['categories'], queryFn: () => ask<Category[]>(supabase.from('product_categories').select('*').order('sort')) });
+/** Ids of the categories customers can see now: switched on, with a product on sale. */
+export const useShownCategories = () => useQuery({ queryKey: ['categories', 'shown'], queryFn: async () => (await ask<{ id: number }[]>(
+  supabase.from('product_categories').select('id,store_products!inner(id)').eq('active', true).eq('store_products.active', true).limit(1, { referencedTable: 'store_products' }))).map((x) => x.id) });
+/** Ids of the products put in to show the store at work. */
+export const useSamples = () => useQuery({ queryKey: ['products', 'samples'], queryFn: async () => (await ask<{ id: string }[]>(supabase.from('store_products').select('id').eq('sample', true))).map((x) => x.id) });
 export const useCoupons = () => useQuery({ queryKey: ['coupons'], queryFn: () => ask<Coupon[]>(supabase.from('coupons').select('*').order('created_at', { ascending: false })) });
 
 const PAGE = 25;

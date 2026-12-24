@@ -108,6 +108,25 @@ select t.fails($$update public.account_closings set note='x'$$, 'permission deni
 insert into public.cash_entries (kind, amount, at) values ('withdrawal', 50, '2020-01-01');
 select t.ok((select (x->>'withdrawals')::numeric = 50 and (x->>'profit')::numeric = 0 from public.open_period() x), 'withdrawals move cash, not profit, and cannot be backdated');
 select t.ok(jsonb_array_length(public.dashboard()->'week') = 7, 'owner dashboard has 7 days');
+-- deleting products
+select public.save_product('{"category_id":1,"name":"تجربة","price":10,"images":["x.jpg"]}', '[{"size":"","stock":3,"stock_was":0}]', 5) as own \gset
+reset role;
+insert into public.store_products (category_id, name, price, images, sample) values (2, 'عيّنة', 20, '{sample/a.jpg}', true), (2, 'عيّنة اتعدّلت', 20, '{}', true);
+select id as edited from public.store_products where name = 'عيّنة اتعدّلت' \gset
+select t.as_user(:staff);
+select t.fails(format($$select public.delete_product('%s')$$, :'own'), 'NOT_ALLOWED', 'staff cannot delete a product');
+select t.as_user(:a);
+select t.fails($$select public.delete_sample_products()$$, 'NOT_ALLOWED', 'a customer cannot delete products');
+select t.fails($$delete from public.store_products$$, 'permission denied', 'products cannot be deleted around the function');
+select t.as_user(:owner);
+select public.save_product(format('{"id":"%s","category_id":2,"name":"بقت حقيقية","price":20}', :'edited')::jsonb, '[{"size":"","stock":1,"stock_was":0}]', null);
+select t.ok(public.delete_sample_products() = '{sample/a.jpg}', 'cleared samples name their photos');
+select t.ok(not exists (select 1 from public.store_products where sample) and exists (select 1 from public.store_products where id = :'edited') and exists (select 1 from public.store_products where id = :'pid'), 'only untouched samples are cleared');
+select t.ok(public.delete_product(:'own') = '{x.jpg}', 'a deleted product names its photos');
+select t.ok(not exists (select 1 from public.product_variants where product_id = :'own'), 'a deleted product takes its stock with it');
+select count(*) as items from public.shop_order_items \gset
+select public.delete_product(:'pid');
+select t.ok((select count(*) = :items and bool_or(product_id is null) from public.shop_order_items) and (select total=1410 from public.shop_orders where id=:o1), 'past orders survive a deleted product');
 select t.as_user(:a);
 select public.delete_my_account();
 select t.as_user(:owner);

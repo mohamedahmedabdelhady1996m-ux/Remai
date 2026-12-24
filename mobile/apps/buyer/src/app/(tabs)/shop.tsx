@@ -3,9 +3,9 @@ import { TextInput, View } from 'react-native';
 import { useLocalSearchParams } from 'expo-router';
 import { Search, X } from '@remai/core/src/icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Chip, ChipRow, DEPARTMENTS, Empty, IconButton, c, font, type Department } from '@remai/core';
+import { Chip, ChipRow, Empty, IconButton, c, font, type Department } from '@remai/core';
 import { ProductGrid } from '../../components/product-grid';
-import { useCategories, useProducts, type Filter } from '../../lib/data';
+import { useCategories, useDepartments, useProducts, type Filter } from '../../lib/data';
 
 export default function Shop() {
   const { top } = useSafeAreaInsets();
@@ -13,6 +13,8 @@ export default function Shop() {
   const [f, setF] = useState<Filter>({ sort: 'new' });
   const [text, setText] = useState('');
   const cats = useCategories().data ?? [];
+  const departments = useDepartments();
+  const offers = useProducts({ offers: true }).data?.pages[0]?.length;
   useEffect(() => { // arriving from a button on the home page
     if (params.t) { setText(''); setF({ sort: 'new', department: params.department, offers: params.offers === '1' }); }
   }, [params.t, params.department, params.offers]);
@@ -35,8 +37,8 @@ export default function Shop() {
           <View style={{ gap: 10, paddingTop: 14 }}>
             <ChipRow>
               <Chip title="الكل" on={!f.department && !f.offers} onPress={() => setF({ sort: f.sort, q: f.q })} />
-              {DEPARTMENTS.map((d) => <Chip key={d.key} title={d.name} on={f.department === d.key} onPress={() => setF({ sort: f.sort, q: f.q, department: d.key })} />)}
-              <Chip title="عروض" on={!!f.offers} onPress={() => setF({ sort: f.sort, q: f.q, offers: true })} />
+              {departments.map((d) => <Chip key={d.key} title={d.name} on={f.department === d.key} onPress={() => setF({ sort: f.sort, q: f.q, department: d.key })} />)}
+              {offers || f.offers ? <Chip title="عروض" on={!!f.offers} onPress={() => setF({ sort: f.sort, q: f.q, offers: true })} /> : null}
             </ChipRow>
             {f.department ? (
               <ChipRow>{cats.filter((x) => x.department === f.department).map((x) => (
