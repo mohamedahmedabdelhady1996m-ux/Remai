@@ -30,7 +30,7 @@ export function Entrance({ onOpen, onGone }: { onOpen: () => void; onGone: () =>
       <Animated.View style={[half, { left: 0 }, left]}><LinearGradient colors={FOLDS} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={{ flex: 1 }} /></Animated.View>
       <Animated.View style={[half, { right: 0 }, right]}><LinearGradient colors={FOLDS} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={{ flex: 1 }} /></Animated.View>
       <Animated.View style={[StyleSheet.absoluteFill, { backgroundColor: '#12020A' }, dark]} />
-      <Animated.View style={[{ position: 'absolute', left: w * 0.1, top: h * 0.43 - w * 0.3, width: w * 0.8, height: w * 0.6 }, logo]}><Image source={require('../../assets/mark.png')} contentFit="contain" style={{ flex: 1 }} /></Animated.View>
+      <Animated.View style={[{ position: 'absolute', left: w * 0.1, top: h * 0.43 - w * 0.3, width: w * 0.8, height: w * 0.6 }, logo]}><Image source={require('../../assets/mark.webp')} contentFit="contain" style={{ flex: 1 }} /></Animated.View>
     </View>
   );
 }

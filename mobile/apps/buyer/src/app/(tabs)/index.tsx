@@ -85,7 +85,7 @@ export default function Home() {
       <Animated.View pointerEvents="none" style={[{ position: 'absolute', top: 0, left: 0, right: 0, height: top + 60, backgroundColor: c.box }, bar]} />
       <View pointerEvents="none" style={{ position: 'absolute', top: 0, left: 0, right: 0, alignItems: 'center' }}>
         <View style={{ width: 118, height: top + 84, borderBottomLeftRadius: 59, borderBottomRightRadius: 59, backgroundColor: c.box, alignItems: 'center', justifyContent: 'flex-end', paddingBottom: 10 }}>
-          <Image source={require('../../../assets/mark.png')} accessibilityLabel="ريماي" contentFit="contain" style={{ width: 84, height: 63 }} />
+          <Image source={require('../../../assets/mark.webp')} accessibilityLabel="ريماي" contentFit="contain" style={{ width: 84, height: 63 }} />
         </View>
       </View>
       <View pointerEvents="box-none" style={{ position: 'absolute', top: top + 8, left: 12, right: 12, flexDirection: 'row', justifyContent: 'space-between' }}>

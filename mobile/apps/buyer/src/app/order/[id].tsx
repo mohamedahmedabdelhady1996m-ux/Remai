@@ -21,7 +21,7 @@ export default function OrderScreen() {
   const [leaving, setLeaving] = useState(false);
   const o = q.data;
   const gift = wrapped ? (
-    <GiftBox mode="wrap" logo={require('../../../assets/mark.png')} leaving={leaving} onGone={() => { setWrapped(false); router.setParams({ fresh: undefined }); }}>
+    <GiftBox mode="wrap" logo={require('../../../assets/mark.webp')} leaving={leaving} onGone={() => { setWrapped(false); router.setParams({ fresh: undefined }); }}>
       <View style={{ flex: 1, paddingHorizontal: 28, paddingBottom: 34, justifyContent: 'space-between' }}>
         <View style={{ gap: 6 }}>
           <Txt v="hero" style={{ textAlign: 'center' }}>طلبك اتلفّ بشريطه</Txt>

@@ -16,7 +16,7 @@ export function SignIn() {
   return (
     <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1, backgroundColor: c.box }}>
       <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ flexGrow: 1, justifyContent: 'center', padding: 24, gap: 28 }}>
-        <Image source={require('../../assets/mark.png')} accessibilityLabel="ريماي" style={{ width: 190, height: 144, alignSelf: 'center' }} contentFit="contain" />
+        <Image source={require('../../assets/mark.webp')} accessibilityLabel="ريماي" style={{ width: 190, height: 144, alignSelf: 'center' }} contentFit="contain" />
         <View style={{ backgroundColor: c.paper, borderRadius: 20, padding: 20, gap: 14 }}>
           <Txt v="title">إدارة ريماي</Txt>
           <Field label="الإيميل" value={email} onChangeText={setEmail} keyboardType="email-address" autoCapitalize="none" autoCorrect={false} autoComplete="email" />

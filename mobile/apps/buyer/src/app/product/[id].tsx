@@ -70,7 +70,7 @@ function Details({ p }: { p: Product }) {
   // The photo lags behind the page as it scrolls away, and stretches when pulled down.
   const photo = useAnimatedStyle(() => ({ transform: [{ translateY: interpolate(y.value, [-200, 0, H], [-100, 0, H * 0.36], 'clamp') }, { scale: interpolate(y.value, [-200, 0], [1.3, 1], 'clamp') }] }));
 
-  // Once the photo has gone, a black bar carries the name behind the round buttons.
+  // Once the photo has gone, a dark bar carries the name behind the round buttons.
   const bar = useAnimatedStyle(() => ({ opacity: interpolate(y.value, [H - 130, H - 60], [0, 1], 'clamp') }));
 
   const addToBag = () => {
