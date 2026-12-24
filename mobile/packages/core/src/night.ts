@@ -1,6 +1,6 @@
-import { c, font } from '@remai/core/src/theme';
+import { c, font } from './theme';
 
-/** The store after dark: onyx, ivory and champagne gold, so the photographs are what shines. The owner's app stays by day. */
+/** The store after dark: onyx, ivory and champagne gold, so the photographs are what shines. Each app imports it before anything else. */
 Object.assign(c, {
   box: '#16110D', tissue: '#0C0A09', page: 'transparent', paper: '#181310', ink: '#F7EFE3', muted: '#AA9D8C', line: '#2E2720', goldLight: '#F0D9A8', gold: '#C79A56',
   goldInk: '#E6C285', rose: '#EE8296', velvet: '#8A2C3C', accent: '#E9C88E', roseTint: '#2C1A1C',

@@ -10,10 +10,10 @@ export default function TabsLayout() {
   const fresh = useDashboard().data?.by_status.new;
   return (
     <Tabs screenOptions={{
-      headerShown: false, tabBarActiveTintColor: c.goldLight, tabBarInactiveTintColor: '#A99CA0',
-      tabBarStyle: { backgroundColor: c.box, borderTopWidth: 0, height: undefined, minHeight: 62 + bottom },
+      headerShown: false, sceneStyle: { backgroundColor: c.tissue }, tabBarActiveTintColor: c.goldLight, tabBarInactiveTintColor: '#8C8072',
+      tabBarStyle: { backgroundColor: c.tissue, borderTopWidth: 1, borderTopColor: c.line, height: undefined, minHeight: 62 + bottom },
       tabBarLabelStyle: { fontFamily: font.medium, fontSize: 12, lineHeight: 18 },
-      tabBarBadgeStyle: { backgroundColor: c.rose, color: '#FFF', fontFamily: font.bold, fontSize: 11 },
+      tabBarBadgeStyle: { backgroundColor: c.goldLight, color: '#1C130A', fontFamily: font.bold, fontSize: 11 },
     }}>
       <Tabs.Screen name="index" options={{ title: 'المتجر', tabBarIcon: icon(Store) }} />
       <Tabs.Screen name="orders" options={{ title: 'الطلبات', tabBarIcon: icon(ClipboardList), tabBarBadge: fresh || undefined }} />

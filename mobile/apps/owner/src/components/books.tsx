@@ -3,14 +3,14 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { Grow, Txt, c, money, num, satin, useCount } from '@remai/core';
 import type { Books } from '../lib/data';
 
-const SOFT = '#CDBFC2';
+const SOFT = '#AA9D8C';
 /** Profit: the figure, where the money went, then the sum line by line. */
 export function ProfitCard({ b, title }: { b: Books; title: string }) {
   const shown = useCount(b.profit);
   const income = b.sales - b.discounts + b.shipping - b.refunds;
   const parts = [
-    { key: 'cost', name: 'بضاعة', n: b.cost, color: '#B4485F' },
-    { key: 'expenses', name: 'مصاريف', n: b.expenses, color: '#8D7F84' },
+    { key: 'cost', name: 'بضاعة', n: b.cost, color: '#A5673F' },
+    { key: 'expenses', name: 'مصاريف', n: b.expenses, color: '#6E6458' },
     { key: 'profit', name: 'ربح', n: b.profit, color: '#E4B765' },
   ].filter((p) => p.n > 0);
   const row = (label: string, value: number) => <View style={{ flexDirection: 'row', gap: 12 }}><Txt color={SOFT} style={{ flex: 1 }}>{label}</Txt><Txt color="#FFF">{num(value)}</Txt></View>;

@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { KeyboardAvoidingView, Platform, ScrollView, View } from 'react-native';
 import { Image } from 'expo-image';
+import { Room } from './room';
 import { Button, Field, Txt, c, notifyError, supabase } from '@remai/core';
 
 export function SignIn() {
@@ -14,7 +15,7 @@ export function SignIn() {
     setBusy(false);
   };
   return (
-    <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1, backgroundColor: c.box }}>
+    <Room><KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1 }}>
       <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ flexGrow: 1, justifyContent: 'center', padding: 24, gap: 28 }}>
         <Image source={require('../../assets/mark.webp')} accessibilityLabel="ريماي" style={{ width: 190, height: 144, alignSelf: 'center' }} contentFit="contain" />
         <View style={{ backgroundColor: c.paper, borderRadius: 20, padding: 20, gap: 14 }}>
@@ -24,6 +25,6 @@ export function SignIn() {
           <Button title="ادخل" busy={busy} disabled={!email.trim() || !pass} onPress={go} />
         </View>
       </ScrollView>
-    </KeyboardAvoidingView>
+    </KeyboardAvoidingView></Room>
   );
 }
