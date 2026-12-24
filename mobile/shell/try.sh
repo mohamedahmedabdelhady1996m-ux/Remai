@@ -7,11 +7,14 @@ sleep 5
 adb shell settings put secure immersive_mode_confirmations confirmed
 # The studio inside Android's own browser: a debug build lets us ask it for one cut-out.
 adb install "$1/owner-debug.apk"
-adb shell am start -W -n com.remai.owner/com.remai.shell.MainActivity; sleep 8
-adb forward tcp:9222 "localabstract:webview_devtools_remote_$(adb shell pidof com.remai.owner | tr -d '\r')"
+adb shell am start -W -n com.remai.owner/com.remai.shell.MainActivity; 
+for i in $(seq 30); do port=$(adb shell cat /proc/net/unix | tr -d '\r' | grep -o 'webview_devtools_remote_[0-9]*' | head -1); [ -n "$port" ] && break; sleep 1; done
+{ echo "port: $port, app: $(adb shell pidof com.remai.owner)"; adb shell dumpsys webviewupdate | grep -i "current webview"; } | tee "$out/studio-start.txt"; sleep 6
+adb forward tcp:9222 "localabstract:$port"
 timeout 200 node "$(dirname "$0")/try-studio.mjs" 2>&1 | tee "$out/studio.txt"
 adb logcat -d | grep -iE "lowmemory|killing|crash|FATAL" | tail -30 > "$out/studio-log.txt"
 adb uninstall com.remai.owner
+git log -1 --format=%s | grep -q "studio only" && exit 0 # a quick round while working on the studio
 for x in buyer:com.remai.shop owner:com.remai.owner; do
   n="${x%%:*}"; id="${x##*:}"
   adb install -r "$1/remai-$n.apk"
@@ -19,7 +22,7 @@ for x in buyer:com.remai.shop owner:com.remai.owner; do
   adb shell screenrecord --time-limit 14 --bit-rate 8000000 /sdcard/$n.mp4 & rec=$!
   sleep 1; adb shell am start -W -n "$id/com.remai.shell.MainActivity" | tee "$out/$n-start.txt"
   for i in 1 2 3 4 5; do adb exec-out screencap -p > "$out/$n-$i.png"; sleep 3; done
-  wait $rec; adb pull /sdcard/$n.mp4 "$out/$n.mp4"
+  sleep 2; kill $rec 2>/dev/null; wait $rec; adb pull /sdcard/$n.mp4 "$out/$n.mp4"
   adb logcat -d | grep -iE "chromium|AndroidRuntime|remai" | tail -80 > "$out/$n-log.txt"
 done
 true
