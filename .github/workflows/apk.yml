@@ -57,6 +57,7 @@ jobs:
           arch: x86_64
           profile: pixel_6
           disable-animations: false
+          ram-size: 4096M
           script: bash mobile/shell/try.sh "$RUNNER_TEMP"
       - name: Keep the pictures
         if: always()
