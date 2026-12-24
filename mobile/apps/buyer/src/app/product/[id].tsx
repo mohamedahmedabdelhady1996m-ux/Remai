@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useEffect, useState } from 'react';
 import { Platform, Pressable, Share, View, useWindowDimensions } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -11,6 +11,7 @@ import { LikeButton, Price, ProductCard, inStock, saving } from '../../component
 import { useCardWidth } from '../../components/product-grid';
 import { useBag, useBagCount } from '../../lib/bag';
 import { useCatalog, useCategories, useProduct, useProducts, useSettings } from '../../lib/data';
+import { ambient } from '../../lib/ambient';
 import { goBack, openProduct } from '../../lib/morph';
 import { Lens } from '../../components/lens';
 import { useTakeLook } from '../../components/look-sheet';
@@ -47,6 +48,7 @@ function Details({ p }: { p: Product }) {
   const cw = useCardWidth();
   const H = Math.round(Math.min(w * 1.5, Math.max(win.height - 262, w))); // the name and price stay in sight on a short phone
   const shots = p.images;
+  useEffect(() => { if (shots[0]) ambient(photoUrl(shots[0], true)); }, [shots]);
   const [lens, setLens] = useState(false);
   const catalog = useCatalog().data, shelves = useCategories().data;
   const extras = useMemo(() => (catalog && shelves ? completeLook(p, catalog, shelves, 2) : []), [p, catalog, shelves]);
@@ -81,7 +83,7 @@ function Details({ p }: { p: Product }) {
           <LinearGradient pointerEvents="none" colors={['rgba(43,7,24,0.3)', 'rgba(43,7,24,0)']} style={{ position: 'absolute', top: 0, left: 0, right: 0, height: 120 }} />
           {shots.length ? (
             <Press accessibilityRole="button" accessibilityLabel={lens ? 'شيلي العدسة' : 'قرّبي على القماش'} onPress={() => { tick(); setLens(!lens); }} style={{ position: 'absolute', left: 16, bottom: 16, minHeight: 44, borderRadius: 22, backgroundColor: 'rgba(255,255,255,0.92)', flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 16 }}>
-              {lens ? <X size={19} color={c.ink} /> : <ZoomIn size={19} color={c.ink} />}<Txt style={{ fontFamily: font.medium }}>{lens ? 'تمام' : 'قرّبي'}</Txt>
+              {lens ? <X size={19} color="#1D1214" /> : <ZoomIn size={19} color="#1D1214" />}<Txt color="#1D1214" style={{ fontFamily: font.medium }}>{lens ? 'تمام' : 'قرّبي'}</Txt>
             </Press>
           ) : null}
         </View>
@@ -99,7 +101,7 @@ function Details({ p }: { p: Product }) {
             <Txt v="title" accessibilityRole="header" style={{ fontFamily: font.light, fontSize: 32, lineHeight: 48 }}>{p.name}</Txt>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
               <Price p={p} big />
-              {saving(p) > 0 ? <Txt color={c.velvet}>وفّري {money(p.compare_at_price! - p.price)}</Txt> : null}
+              {saving(p) > 0 ? <Txt color={c.accent}>وفّري {money(p.compare_at_price! - p.price)}</Txt> : null}
             </View>
           </View>
           {colors.length ? (
@@ -109,7 +111,7 @@ function Details({ p }: { p: Product }) {
                 return (
                   <Press key={x} accessibilityRole="button" accessibilityLabel={x} accessibilityState={{ selected: on, disabled: off }} disabled={off} onPress={() => chooseColor(x)}
                     style={{ flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 46, paddingHorizontal: SWATCH[x] ? 8 : 16, paddingLeft: 16, borderRadius: 23, borderWidth: 1, borderColor: on ? c.ink : c.line, opacity: off ? 0.35 : 1 }}>
-                    {SWATCH[x] ? <View style={{ width: 30, height: 30, borderRadius: 15, backgroundColor: SWATCH[x], borderWidth: 1, borderColor: 'rgba(0,0,0,0.12)' }} /> : null}
+                    {SWATCH[x] ? <View style={{ width: 30, height: 30, borderRadius: 15, backgroundColor: SWATCH[x], borderWidth: 1, borderColor: 'rgba(255,255,255,0.38)' }} /> : null}
                     <Txt style={{ fontFamily: on ? font.medium : font.body }}>{x}</Txt>
                   </Press>
                 );
@@ -123,7 +125,7 @@ function Details({ p }: { p: Product }) {
                 return (
                   <Press key={x} depth={0.88} accessibilityRole="button" accessibilityLabel={x} accessibilityState={{ selected: on, disabled: off }} disabled={off} onPress={() => { tick(); setSize(x); setQty(1); keep(p, x); }}
                     style={{ minWidth: 56, height: 52, paddingHorizontal: 14, borderRadius: 26, alignItems: 'center', justifyContent: 'center', backgroundColor: on ? c.ink : off ? c.tissue : c.paper, borderWidth: 1, borderColor: on ? c.ink : c.line }}>
-                    <Txt color={on ? '#FFF' : off ? '#B9A7AA' : c.ink} style={{ fontFamily: on ? font.medium : font.body, textDecorationLine: off ? 'line-through' : 'none' }}>{x}</Txt>
+                    <Txt color={on ? c.tissue : off ? c.muted : c.ink} style={{ fontFamily: on ? font.medium : font.body, textDecorationLine: off ? 'line-through' : 'none' }}>{x}</Txt>
                   </Press>
                 );
               })}

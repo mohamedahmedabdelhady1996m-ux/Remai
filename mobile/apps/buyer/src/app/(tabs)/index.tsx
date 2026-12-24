@@ -12,6 +12,7 @@ import { ProductCard } from '../../components/product-card';
 import { useCardWidth } from '../../components/product-grid';
 import { Silk } from '../../components/silk';
 import { useBagCount } from '../../lib/bag';
+import { ambient } from '../../lib/ambient';
 import { openProduct } from '../../lib/morph';
 import { useCurtain } from '../../lib/curtain';
 import { type Shelf, useCatalog, useCategories, useDepartments, useFeatured, useProducts, useSettings } from '../../lib/data';
@@ -41,11 +42,12 @@ export default function Home() {
     const used = new Set<string>();
     return stars.slice(0, LOOKS).map((p) => ({ p, extras: completeLook(p, catalog.data, shelves, 2, used) }));
   }, [catalog.data, featured.data, shelves]);
-  const sheets = useMemo(() => (looks ?? []).map(({ p }) => ({ uri: photo(p.images[0]), silk: silkOf(p) })), [looks]);
+  const sheets = useMemo(() => (looks ?? []).map(({ p }) => ({ uri: photo(p.images[0]), silk: silkOf(p), air: /\/look-[a-z]+\.webp$/.test(photo(p.images[0])) ? photo(p.images[0]).replace('.webp', '-map.webp') : undefined })), [looks]);
 
   const over = !!looks && at < looks.length; // a look is on screen, not the page under it
   useEffect(() => { useCurtain.setState({ photo: over }); }, [over]);
   const pull = useSharedValue(0);
+  useEffect(() => { ambient(open && looks?.length ? photo(looks[Math.min(at, looks.length - 1)].p.images[0], true) : undefined); }, [looks, at, open]);
   const [jump, setJump] = useState<{ to: number }>();
   const turned = (i: number) => startTransition(() => { setTouched(true); setAt(i); }); // the sheet in the air comes first
   const turnTo = (i: number) => { if (i === at) return; setJump({ to: i }); if (Platform.OS !== 'web') turned(i); };
@@ -78,7 +80,7 @@ export default function Home() {
         </ScrollView>
       )}
 
-      {sheets.length ? <Silk sheets={sheets} at={at} jump={jump} peek={open && !touched} onReady={() => useCurtain.setState({ ready: true })} onAt={turned} onPull={(k) => { pull.value = k; }} onTap={open_} /> : null}
+      {sheets.length ? <Silk sheets={sheets} at={at} jump={jump} alive={open} peek={open && !touched} onReady={() => useCurtain.setState({ ready: true })} onAt={turned} onPull={(k) => { pull.value = k; }} onTap={open_} /> : null}
       {look ? (
         <>
           <Animated.View pointerEvents="none" style={[{ position: 'absolute', left: 0, right: 0, bottom: 0, height: '52%' }, words]}><LinearGradient colors={['rgba(30,6,14,0)', 'rgba(30,6,14,0.34)', 'rgba(30,6,14,0.74)']} locations={[0, 0.45, 1]} style={{ flex: 1 }} /></Animated.View>
@@ -90,7 +92,7 @@ export default function Home() {
       <View pointerEvents="none" style={{ position: 'absolute', top: 0, left: 0, right: 0, height: top + 62, backgroundColor: over ? 'transparent' : c.tissue }}>{over ? <LinearGradient colors={['rgba(30,6,14,0.34)', 'rgba(30,6,14,0)']} style={{ height: top + 110 }} /> : null}</View>
       <View pointerEvents="box-none" style={{ position: 'absolute', top: top + 8, left: 12, right: 12, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
         <IconButton icon={Search} label="دوّري" size={22} color={ink} onPress={() => router.navigate('/shop')} />
-        <Pressable accessibilityRole="button" accessibilityLabel="ريماي، من الأول" onPress={() => turnTo(0)}><Image source={require('../../../assets/mark-small.webp')} tintColor={over ? '#FFF' : c.velvet} contentFit="contain" style={{ width: 62, height: 47 }} /></Pressable>
+        <Pressable accessibilityRole="button" accessibilityLabel="ريماي، من الأول" onPress={() => turnTo(0)}><Image source={require('../../../assets/mark-small.webp')} tintColor={over ? '#FFF' : c.goldInk} contentFit="contain" style={{ width: 62, height: 47 }} /></Pressable>
         <Pressable accessibilityRole="button" accessibilityLabel={`السلة، فيها ${n}`} onPress={() => router.navigate('/bag')}>
           <Pop beat={n}>
             <View style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }}><ShoppingBag size={22} color={ink} strokeWidth={1.6} /></View>
@@ -108,7 +110,7 @@ const Under = memo(function Under({ note, doors, all, shelves, offers, fresh, da
   const cw = useCardWidth();
   return (
     <>
-          {note ? <Txt style={{ textAlign: 'center', marginBottom: -22, marginHorizontal: 20 }} color={c.velvet}>{note}</Txt> : null}
+          {note ? <Txt style={{ textAlign: 'center', marginBottom: -22, marginHorizontal: 20 }} color={c.accent}>{note}</Txt> : null}
           <View style={{ marginHorizontal: 16, marginVertical: -16 }}><InstallHint /></View>
           <Doors list={doors} all={all ?? NONE} of={(p) => shelves?.find((s) => s.id === p.category_id)?.department} />
           {offers.length ? (
@@ -134,7 +136,7 @@ function Head({ title, more, onPress }: { title: string; more?: string; onPress?
   return (
     <View style={{ flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', paddingHorizontal: 18 }}>
       <Txt v="hero" color={c.ink} style={{ fontSize: 32, lineHeight: 46 }}>{title}</Txt>
-      {more ? <Pressable accessibilityRole="link" hitSlop={12} onPress={onPress}><Txt color={c.velvet} v="strong">{more}</Txt></Pressable> : null}
+      {more ? <Pressable accessibilityRole="link" hitSlop={12} onPress={onPress}><Txt color={c.accent} v="strong">{more}</Txt></Pressable> : null}
     </View>
   );
 }

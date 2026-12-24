@@ -15,7 +15,11 @@ export const c = {
   green: '#23664A',
   greenTint: '#DFF0E7',
   goldTint: '#FBF0D8',
-} as const;
+  /** Coloured words, such as a saving. */
+  accent: '#8E1238',
+  button: '#8E1238',
+  onButton: '#FFFFFF',
+};
 
 /** Light across a satin ribbon, edge to edge. */
 export const satin = ['#7C4D17', '#D9A552', '#FBE7B2', '#D3994A', '#F0CD84', '#8A591F'] as const;

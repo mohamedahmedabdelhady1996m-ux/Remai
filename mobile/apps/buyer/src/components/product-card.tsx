@@ -1,16 +1,18 @@
 import { Pressable, View } from 'react-native';
 import { Heart } from '@remai/core/src/icons';
+import { LinearGradient } from 'expo-linear-gradient';
 import { Photo, Pop, Press, Txt, c, font, money, num, tick, type Product } from '@remai/core';
 import { useBag } from '../lib/bag';
 import { openProduct } from '../lib/morph';
 
+const RISE = { dataSet: { photo: '', rise: '' } } as object;
 const PHOTO = { dataSet: { photo: '' } } as object; // what grows into the product page
 
 export const inStock = (p: Product) => p.product_variants.some((v) => v.active && v.stock > 0);
 export const saving = (p: Product) => (p.compare_at_price ? Math.round((1 - p.price / p.compare_at_price) * 100) : 0);
 
 export function Price({ p, big, light }: { p: Product; big?: boolean; light?: boolean }) {
-  const now = light ? c.goldLight : p.compare_at_price ? c.velvet : c.ink;
+  const now = light ? c.goldLight : p.compare_at_price ? c.accent : c.ink;
   return (
     <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 8, flexWrap: 'wrap' }}>
       <Txt style={big ? { fontFamily: font.title, fontSize: 22, lineHeight: 34 } : undefined} color={now}>{money(p.price)}</Txt>
@@ -30,6 +32,28 @@ export function LikeButton({ id, size = 38, dark }: { id: string; size?: number;
   );
 }
 
+/** One piece across the whole page, its name set large over the photograph. */
+export function FeatureCard({ p, width }: { p: Product; width: number }) {
+  const off = saving(p), gone = !inStock(p), height = Math.round(width * 1.18);
+  return (
+    <View style={{ width }}>
+      <Press depth={0.985} accessibilityRole="link" accessibilityLabel={`${p.name}، ${money(p.price)}${gone ? '، خلصت' : ''}`} onPress={(e) => openProduct(p.id, e.currentTarget)}>
+        <View {...PHOTO} style={{ overflow: 'hidden', width, height, backgroundColor: c.line }}>
+          <View {...({ dataSet: { drift: '' } } as object)} style={{ position: 'absolute', left: 0, right: 0, top: -height * 0.07, height: height * 1.14 }}>
+            <Photo path={p.images[0]} contentPosition="top" style={{ width, height: height * 1.14, opacity: gone ? 0.5 : 1 }} recyclingKey={p.id} />
+          </View>
+          <LinearGradient colors={['rgba(23,6,13,0)', 'rgba(23,6,13,0.82)']} style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: height * 0.46 }} />
+          <View style={{ position: 'absolute', left: 20, right: 20, bottom: 18, gap: 2 }}>
+            <Txt v="hero" numberOfLines={2} style={{ fontSize: 34, lineHeight: 48 }}>{p.name}</Txt>
+            <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 12 }}><Price p={p} big light />{gone || off > 0 ? <Txt color="#FFF">{gone ? 'خلصت' : `وفّري ${off}%`}</Txt> : null}</View>
+          </View>
+        </View>
+      </Press>
+      <View style={{ position: 'absolute', top: 14, left: 14 }}><LikeButton id={p.id} size={46} /></View>
+    </View>
+  );
+}
+
 export function ProductCard({ p, width, tall }: { p: Product; width: number; tall?: boolean }) {
   const off = saving(p);
   const gone = !inStock(p);
@@ -37,7 +61,7 @@ export function ProductCard({ p, width, tall }: { p: Product; width: number; tal
   return (
     <View style={{ width }}>
       <Press accessibilityRole="link" accessibilityLabel={`${p.name}، ${money(p.price)}${gone ? '، خلصت' : ''}`} onPress={(e) => openProduct(p.id, e.currentTarget)} style={{ gap: 8 }}>
-        <View {...PHOTO} style={{ borderRadius: 4, overflow: 'hidden', width, height, backgroundColor: c.line }}>
+        <View {...RISE} style={{ borderRadius: 4, overflow: 'hidden', width, height, backgroundColor: c.line }}>
           <Photo path={p.images[0]} small={width < 200} style={{ width, height, opacity: gone ? 0.5 : 1 }} recyclingKey={p.id} />
           {gone || off > 0 ? (
             <View style={{ position: 'absolute', bottom: 10, right: 10, backgroundColor: gone ? c.box : c.velvet, borderRadius: 3, paddingHorizontal: 9, paddingVertical: 2 }}>

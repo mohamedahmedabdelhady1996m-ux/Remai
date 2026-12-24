@@ -11,7 +11,7 @@ export default function TabsLayout() {
   const photo = useCurtain((s) => s.photo); // over a full-screen look the bar is only its icons
   return (
     <Tabs screenOptions={({ route }) => { const bare = route.name === 'index' && photo; return {
-      headerShown: false, tabBarActiveTintColor: bare ? '#FFF' : c.velvet, tabBarInactiveTintColor: bare ? 'rgba(255,255,255,0.78)' : '#8B7A7F',
+      headerShown: false, tabBarActiveTintColor: bare ? '#FFF' : c.accent, tabBarInactiveTintColor: bare ? 'rgba(255,255,255,0.78)' : '#8B7A7F',
       tabBarStyle: { backgroundColor: bare ? 'transparent' : c.tissue, borderTopWidth: bare ? 0 : 1, borderTopColor: c.line, elevation: 0, ...(route.name === 'index' ? { position: 'absolute' as const, left: 0, right: 0, bottom: 0 } : null), height: undefined, minHeight: 62 },
       tabBarLabelStyle: { fontFamily: font.body, fontSize: 11, lineHeight: 17 },
       tabBarBadgeStyle: { backgroundColor: c.rose, color: '#FFF', fontFamily: font.bold, fontSize: 11 },

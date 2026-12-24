@@ -3,8 +3,9 @@ import { Pressable, View } from 'react-native';
 import { router } from 'expo-router';
 import { LinearGradient } from 'expo-linear-gradient';
 import Animated, { FadeOutLeft, LinearTransition, useAnimatedStyle, useSharedValue, withSpring } from '@remai/core/src/anim';
-import { ShoppingBag, Trash2 } from '@remai/core/src/icons';
-import { Bar, Button, Empty, Failed, IconButton, Loading, Page, Photo, Stepper, Txt, c, font, money, satin, useCount } from '@remai/core';
+import { Trash2 } from '@remai/core/src/icons';
+import { Bar, Button, Failed, IconButton, Loading, Page, Photo, Stepper, Txt, c, font, money, satin, useCount } from '@remai/core';
+import { EmptyScene } from '../../components/empty-scene';
 import { useBag } from '../../lib/bag';
 import { readBag } from '../../lib/checkout';
 import { useProductsById, useSettings } from '../../lib/data';
@@ -13,7 +14,7 @@ export default function BagScreen() {
   const { lines, setQty, remove } = useBag();
   const q = useProductsById(lines.map((l) => l.productId), 'bag');
   const settings = useSettings().data;
-  if (!lines.length) return <View style={{ flex: 1 }}><Bar title="السلة" /><Page><Empty icon={ShoppingBag} title="السلة مستنياكي" text="القطع اللي تختاريها هتلاقيها هنا." action="اتفرجي على المتجر" onAction={() => router.navigate('/shop')} /></Page></View>;
+  if (!lines.length) return <EmptyScene name="السلة" title="السلة مستنياكي" text="القطع اللي تختاريها هتلاقيها هنا." pick={3} />;
   const { rows, subtotal, ok } = readBag(lines, q.data ?? []);
   const over = settings?.free_shipping_over ?? 0;
   return (
@@ -64,7 +65,7 @@ function FreeShipping({ have, need }: { have: number; need: number }) {
   const a = useAnimatedStyle(() => ({ width: `${Math.min(100, k.value * 100)}%` }));
   return (
     <View style={{ gap: 10, marginBottom: 8 }}>
-      <Txt color={c.velvet}>{part >= 1 ? 'الشحن علينا المرة دي' : <>فاضل <Txt v="strong" color={c.velvet}>{money(need - have)}</Txt> والشحن يبقى مجاني</>}</Txt>
+      <Txt color={c.accent}>{part >= 1 ? 'الشحن علينا المرة دي' : <>فاضل <Txt v="strong" color={c.accent}>{money(need - have)}</Txt> والشحن يبقى مجاني</>}</Txt>
       <View style={{ height: 3, borderRadius: 2, backgroundColor: c.line, overflow: 'hidden' }}><Animated.View style={[{ height: 3, borderRadius: 2, overflow: 'hidden' }, a]}><LinearGradient colors={satin} start={{ x: 0, y: 0 }} end={{ x: 0, y: 1 }} style={{ flex: 1 }} /></Animated.View></View>
     </View>
   );

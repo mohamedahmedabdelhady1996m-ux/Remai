@@ -37,7 +37,7 @@ type Kind = 'primary' | 'gold' | 'light' | 'outline' | 'plain' | 'danger';
 export function Button({ title, kind = 'primary', icon: Icon, busy, disabled, style, ...p }:
   Omit<PressableProps, 'style' | 'children'> & { title: string; kind?: Kind; icon?: LucideIcon; busy?: boolean; style?: StyleProp<ViewStyle> }) {
   const off = disabled || busy;
-  const fg = { primary: '#FFFFFF', gold: c.box, light: c.ink, outline: c.ink, plain: c.goldInk, danger: c.rose }[kind];
+  const fg = { primary: c.onButton, gold: '#35091A', light: '#1D1214', outline: c.ink, plain: c.goldInk, danger: c.rose }[kind];
   return (
     <Pressable accessibilityRole="button" accessibilityState={{ disabled: !!off, busy: !!busy }} disabled={off} {...p}
       style={({ pressed }) => [s.btn, s[kind], { opacity: disabled && !busy ? 0.4 : 1, transform: [{ scale: pressed ? 0.97 : 1 }] }, style]}>
@@ -59,7 +59,7 @@ export function Chip({ title, on, onPress, disabled }: { title: string; on?: boo
   return (
     <Pressable accessibilityRole="button" accessibilityState={{ selected: !!on, disabled: !!disabled }} onPress={onPress} disabled={disabled}
       style={[s.chip, on && s.chipOn, disabled && { opacity: 0.4 }]}>
-      <Text style={{ fontFamily: font.medium, fontSize: 14, lineHeight: 22, color: on ? '#FFF' : c.ink, textDecorationLine: disabled ? 'line-through' : 'none' }}>{title}</Text>
+      <Text style={{ fontFamily: font.medium, fontSize: 14, lineHeight: 22, color: on ? c.onButton : c.ink, textDecorationLine: disabled ? 'line-through' : 'none' }}>{title}</Text>
     </Pressable>
   );
 }
@@ -224,7 +224,7 @@ export function Host() {
 
 const s = StyleSheet.create({
   btn: { minHeight: 54, borderRadius: 27, paddingHorizontal: 20, paddingVertical: 12, flexDirection: 'row', gap: 8, alignItems: 'center', justifyContent: 'center' },
-  primary: { backgroundColor: c.velvet },
+  primary: { backgroundColor: c.button },
   gold: { backgroundColor: c.goldLight },
   light: { backgroundColor: '#FFF' },
   outline: { borderWidth: 1, borderColor: c.ink },
@@ -232,7 +232,7 @@ const s = StyleSheet.create({
   danger: { backgroundColor: c.roseTint },
   iconBtn: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
   chip: { minHeight: 40, minWidth: 44, borderRadius: 20, paddingHorizontal: 16, alignItems: 'center', justifyContent: 'center', backgroundColor: c.paper, borderWidth: 1, borderColor: c.line },
-  chipOn: { backgroundColor: c.velvet, borderColor: c.velvet },
+  chipOn: { backgroundColor: c.button, borderColor: c.button },
   input: { minHeight: 50, borderRadius: 4, borderWidth: 1, borderColor: c.line, backgroundColor: c.paper, paddingHorizontal: 14, paddingVertical: 11, fontFamily: font.body, fontSize: 16, color: c.ink, ...(Platform.OS === 'web' ? ({ outlineStyle: 'none' } as unknown as TextStyle) : null) },
   toggle: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 48 },
   track: { width: 52, height: 30, borderRadius: 15, backgroundColor: '#CDBDBE', padding: 3 },

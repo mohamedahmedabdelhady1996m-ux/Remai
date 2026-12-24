@@ -40,7 +40,7 @@ export class Cloth {
   get gone() { if (this.mode !== 'away') return false; if (this.t > 1.5) return true; for (let i = 1; i < N * 3; i += 9) if (this.p[i] < 1.12) return false; return true; }
 
   step(dt: number, time: number) {
-    if (this.mode === 'flat') return;
+    if (this.mode === 'flat' || !(dt > 0)) return;
     this.t += dt;
     // Any frame rate moves the same: what was tuned at 90 steps a second is stretched to the length of this one.
     const keep = dt / this.last, beat = dt * 90; this.last = dt;

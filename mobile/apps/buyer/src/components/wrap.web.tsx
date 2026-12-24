@@ -3,7 +3,7 @@ import { StyleSheet, View } from 'react-native';
 import { c } from '@remai/core';
 import { player } from './film';
 
-/** The order is placed: the silk from the entrance comes back and covers it. `leaving` snatches it away again. */
+/** The order is placed: a sheet of silk comes and covers it, with the mark pressed into it. `leaving` snatches it away again. */
 export function Wrap({ children, leaving, onGone }: { children: ReactNode; leaving: boolean; onGone: () => void }) {
   const holder = useRef<HTMLDivElement>(null), [said, say] = useState(false);
   useEffect(() => {
@@ -17,7 +17,7 @@ export function Wrap({ children, leaving, onGone }: { children: ReactNode; leavi
     const end = (ms: number) => { if (done) return; done = true; box.style.transition = `opacity ${ms}ms`; box.style.opacity = '0'; setTimeout(onGone, ms); };
     if (player.still || box.style.background) { end(300); return; }
     const old = box.firstElementChild;
-    return player.film(box, `${player.base}film${player.size}`, { from: 0.1, fail: () => end(300), tick: (t) => { old?.remove(); if (t > 0.85) end(380); } });
+    return player.film(box, `${player.base}away${player.size}`, { from: 0.1, fail: () => end(300), tick: (t) => { old?.remove(); if (t > 0.85) end(380); } });
   }, [leaving]);
   const on = said && !leaving;
   return (

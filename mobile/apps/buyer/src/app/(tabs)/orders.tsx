@@ -1,18 +1,18 @@
 import { Pressable, RefreshControl, View } from 'react-native';
 import { router } from 'expo-router';
-import { Package } from '@remai/core/src/icons';
-import { Bar, Card, Empty, Failed, Loading, Page, Photo, RibbonProgress, STATUS_NAME, Tag, Txt, c, day, money, useSession } from '@remai/core';
+import { EmptyScene } from '../../components/empty-scene';
+import { Bar, Card, Failed, Loading, Page, Photo, RibbonProgress, STATUS_NAME, Tag, Txt, c, day, money, useSession } from '@remai/core';
 import { useOrders } from '../../lib/data';
 
 export default function Orders() {
   const session = useSession();
   const q = useOrders();
-  const none = <Empty icon={Package} title="لسه مفيش طلبات" text="أول طلب ليكي هتتابعيه من هنا خطوة بخطوة." action="اتفرجي على المتجر" onAction={() => router.navigate('/shop')} />;
+  if (session === null || (q.data && !q.data.length)) return <EmptyScene name="طلباتي" title="لسه مفيش طلبات" text="أول طلب ليكي هتتابعيه من هنا خطوة بخطوة." pick={1} />;
   return (
     <View style={{ flex: 1 }}>
       <Bar title="طلباتي" />
       <Page refresh={<RefreshControl refreshing={q.isRefetching} onRefresh={() => void q.refetch()} tintColor={c.gold} />}>
-        {session === undefined ? <Loading /> : session === null ? none : q.isError ? <Failed error={q.error} retry={() => q.refetch()} /> : !q.data ? <Loading /> : !q.data.length ? none
+        {q.isError ? <Failed error={q.error} retry={() => q.refetch()} /> : !q.data ? <Loading /> 
           : q.data.map((o) => (
             <Pressable key={o.id} accessibilityRole="link" accessibilityLabel={`طلب ${o.id}، ${STATUS_NAME[o.status]}`} onPress={() => router.push(`/order/${o.id}`)}>
               <Card>

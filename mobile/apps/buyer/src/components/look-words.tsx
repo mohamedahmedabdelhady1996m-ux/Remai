@@ -26,8 +26,8 @@ export function LookWords({ p, extras, go, hint, onOpen }: { p: Product; extras:
       <Rise go={go} i={2}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
           <Press accessibilityRole="button" onPress={look.go} style={{ flex: 1, minHeight: 56, borderRadius: 28, backgroundColor: '#FFF', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 22 }}>
-            <Txt color={c.ink} style={{ fontFamily: font.medium, fontSize: 15 }}>{extras.length ? 'خدي الطلّة كاملة' : 'ضيفيها للسلة'}</Txt>
-            <Txt color={c.ink} style={{ fontFamily: font.title, fontSize: 15 }}>{money(total)}</Txt>
+            <Txt color="#1D1214" style={{ fontFamily: font.medium, fontSize: 15 }}>{extras.length ? 'خدي الطلّة كاملة' : 'ضيفيها للسلة'}</Txt>
+            <Txt color="#1D1214" style={{ fontFamily: font.title, fontSize: 15 }}>{money(total)}</Txt>
           </Press>
           {extras.length ? (
             <Press accessibilityRole="button" accessibilityLabel={`شوفي قطع الطلّة: ${extras.map((x) => x.name).join('، ')}`} onPress={look.choose} style={{ flexDirection: 'row' }}>

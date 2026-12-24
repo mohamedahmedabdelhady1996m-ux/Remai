@@ -4,7 +4,7 @@ import { Image } from 'expo-image';
 
 export type Sheet = { uri: string; silk: string };
 /** The installed app turns full-screen photographs page by page. The web version (silk.web.tsx) makes each one a sheet of cloth. */
-export function Silk({ sheets, at, onAt, onPull, onTap, onReady }: { sheets: Sheet[]; at: number; onAt: (i: number) => void; onPull: (k: number) => void; onTap: (i: number) => void; peek?: boolean; onReady?: () => void; jump?: { to: number } }) {
+export function Silk({ sheets, at, onAt, onPull, onTap, onReady }: { sheets: Sheet[]; at: number; onAt: (i: number) => void; onPull: (k: number) => void; onTap: (i: number) => void; peek?: boolean; onReady?: () => void; jump?: { to: number }; alive?: boolean }) {
   const { width, height } = useWindowDimensions();
   const list = useRef<FlatList<Sheet | null>>(null);
   const seen = useRef(at);

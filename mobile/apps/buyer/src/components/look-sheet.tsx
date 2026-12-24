@@ -57,7 +57,7 @@ function LookSheet({ list, color, close }: { list: Product[]; color?: string; cl
                 <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
                   {shades.map((x) => <Press key={x} accessibilityRole="button" accessibilityLabel={`لون ${x}`} accessibilityState={{ selected: x === k.color }} onPress={() => set(p.id, { color: x, size: sizeIn(p, x, k.size) })}
                     style={{ height: 40, borderRadius: 20, paddingHorizontal: 10, flexDirection: 'row', alignItems: 'center', gap: 6, borderWidth: x === k.color ? 2 : 1, borderColor: x === k.color ? c.ink : c.line }}>
-                    {SWATCH[x] ? <View style={{ width: 20, height: 20, borderRadius: 10, backgroundColor: SWATCH[x], borderWidth: 1, borderColor: 'rgba(0,0,0,0.12)' }} /> : null}<Txt v="small" color={c.ink}>{x}</Txt></Press>)}
+                    {SWATCH[x] ? <View style={{ width: 20, height: 20, borderRadius: 10, backgroundColor: SWATCH[x], borderWidth: 1, borderColor: 'rgba(255,255,255,0.38)' }} /> : null}<Txt v="small" color={c.ink}>{x}</Txt></Press>)}
                 </View>
               ) : null}
               {sizes.length > 1 && k.on ? (
@@ -65,7 +65,7 @@ function LookSheet({ list, color, close }: { list: Product[]; color?: string; cl
                   {sizes.map((x) => {
                     const on = x === k.size, off = !has(p, k.color, x);
                     return <Press key={x} accessibilityRole="button" accessibilityLabel={`مقاس ${x}`} accessibilityState={{ selected: on, disabled: off }} disabled={off} onPress={() => set(p.id, { size: x })}
-                      style={{ minWidth: 46, height: 44, borderRadius: 22, paddingHorizontal: 12, alignItems: 'center', justifyContent: 'center', backgroundColor: on ? c.ink : c.tissue, opacity: off ? 0.4 : 1 }}><Txt color={on ? '#FFF' : c.ink} style={{ fontFamily: font.bold, textDecorationLine: off ? 'line-through' : 'none' }}>{x}</Txt></Press>;
+                      style={{ minWidth: 46, height: 44, borderRadius: 22, paddingHorizontal: 12, alignItems: 'center', justifyContent: 'center', backgroundColor: on ? c.ink : c.tissue, opacity: off ? 0.4 : 1 }}><Txt color={on ? c.tissue : c.ink} style={{ fontFamily: font.bold, textDecorationLine: off ? 'line-through' : 'none' }}>{x}</Txt></Press>;
                   })}
                 </ScrollView>
               ) : null}
