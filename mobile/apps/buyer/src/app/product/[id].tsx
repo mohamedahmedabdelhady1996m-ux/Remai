@@ -211,7 +211,7 @@ function Details({ p }: { p: Product }) {
         <Pressable accessibilityRole="button" accessibilityLabel={`السلة، فيها ${n}`} onPress={() => router.navigate('/bag')}>
           <Pop beat={n}>
             <View style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }}><ShoppingBag size={21} color="#FFF" strokeWidth={1.6} /></View>
-            {n ? <View style={{ position: 'absolute', top: 0, right: -2, minWidth: 20, height: 20, borderRadius: 10, backgroundColor: c.rose, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 5 }}><Txt style={{ fontFamily: font.bold, fontSize: 12, lineHeight: 18 }} color="#FFF">{n}</Txt></View> : null}
+            {n ? <View style={{ position: 'absolute', top: 0, right: -2, minWidth: 20, height: 20, borderRadius: 10, backgroundColor: c.accent, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 5 }}><Txt style={{ fontFamily: font.bold, fontSize: 12, lineHeight: 18 }} color={c.onButton}>{n}</Txt></View> : null}
           </Pop>
         </Pressable>
       </View>

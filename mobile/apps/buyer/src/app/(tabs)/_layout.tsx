@@ -15,7 +15,7 @@ export default function TabsLayout() {
       headerShown: false, sceneStyle: { backgroundColor: c.tissue }, tabBarActiveTintColor: bare ? '#FFF' : c.accent, tabBarInactiveTintColor: bare ? 'rgba(255,255,255,0.78)' : '#8C8072',
       tabBarStyle: { backgroundColor: bare ? 'transparent' : c.tissue, borderTopWidth: bare ? 0 : 1, borderTopColor: c.line, elevation: 0, ...(route.name === 'index' ? { position: 'absolute' as const, left: 0, right: 0, bottom: 0 } : null), height: undefined, minHeight: 62 },
       tabBarLabelStyle: { fontFamily: font.body, fontSize: 11, lineHeight: 17 },
-      tabBarBadgeStyle: { backgroundColor: c.rose, color: '#FFF', fontFamily: font.bold, fontSize: 11 },
+      tabBarBadgeStyle: { backgroundColor: c.accent, color: c.onButton, fontFamily: font.bold, fontSize: 11 },
     }; }}>
       <Tabs.Screen name="index" options={{ title: 'الرئيسية', tabBarIcon: icon(House) }} />
       <Tabs.Screen name="shop" options={{ title: 'المتجر', tabBarIcon: icon(Search) }} />

@@ -1,7 +1,7 @@
 // Silk and gold. Photographs carry the colour; around them everything is ivory, ink and one deep wine.
 export const c = {
   box: '#35091A',
-  tissue: '#FBF6F3',
+  tissue: '#FBF6F3', page: '#FBF6F3',
   paper: '#FFFFFF',
   ink: '#1D1214',
   muted: '#75626A',

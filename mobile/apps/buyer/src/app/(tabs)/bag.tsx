@@ -1,14 +1,17 @@
-import { useEffect } from 'react';
+import { useEffect, useMemo } from 'react';
 import { Pressable, View } from 'react-native';
 import { router } from 'expo-router';
 import { LinearGradient } from 'expo-linear-gradient';
 import Animated, { FadeOutLeft, LinearTransition, useAnimatedStyle, useSharedValue, withSpring } from '@remai/core/src/anim';
 import { Trash2 } from '@remai/core/src/icons';
-import { Bar, Button, Failed, IconButton, Loading, Page, Photo, Stepper, Txt, c, font, money, satin, useCount } from '@remai/core';
+import { Bar, Button, Failed, IconButton, Loading, Page, Photo, Stepper, Txt, c, font, money, satin, useCount, type Product } from '@remai/core';
+import { Room } from '../../components/room';
 import { EmptyScene } from '../../components/empty-scene';
 import { useBag } from '../../lib/bag';
 import { readBag } from '../../lib/checkout';
-import { useProductsById, useSettings } from '../../lib/data';
+import { useCatalog, useCategories, useProductsById, useSettings } from '../../lib/data';
+import { openProduct } from '../../lib/morph';
+import { completeLook } from '../../lib/world';
 
 export default function BagScreen() {
   const { lines, setQty, remove } = useBag();
@@ -18,7 +21,7 @@ export default function BagScreen() {
   const { rows, subtotal, ok } = readBag(lines, q.data ?? []);
   const over = settings?.free_shipping_over ?? 0;
   return (
-    <View style={{ flex: 1 }}>
+    <Room>
       <Bar title="السلة" />
       {q.isError ? <Failed error={q.error} retry={() => q.refetch()} /> : !q.data ? <Loading /> : (
         <Page footer={<>
@@ -49,8 +52,29 @@ export default function BagScreen() {
               </View>
             </Animated.View>
           ))}
+          <GoesWith bag={rows.flatMap((r) => (r.product ? [r.product] : []))} />
         </Page>
       )}
+    </Room>
+  );
+}
+
+/** What finishes the look she is about to order, picked by colour and price from the other departments. */
+function GoesWith({ bag }: { bag: Product[] }) {
+  const catalog = useCatalog().data, shelves = useCategories().data, first = bag[0], ids = bag.map((p) => p.id).join();
+  const picks = useMemo(() => (first && catalog && shelves ? completeLook(first, catalog.filter((x) => !ids.split(',').includes(x.id)), shelves, 3) : []), [first, ids, catalog, shelves]);
+  if (!picks.length) return null;
+  return (
+    <View style={{ gap: 12, marginTop: 6 }}>
+      <Txt v="heading">بيكمّل طلّتك</Txt>
+      <View style={{ flexDirection: 'row', gap: 10 }}>
+        {picks.map((x) => (
+          <Pressable key={x.id} accessibilityRole="link" accessibilityLabel={`${x.name}، ${money(x.price)}`} onPress={(e) => openProduct(x.id, e.currentTarget)} style={{ flex: 1, maxWidth: 200, gap: 6 }}>
+            <View {...({ dataSet: { photo: '' } } as object)}><Photo path={x.images[0]} small style={{ width: '100%', aspectRatio: 0.75, borderRadius: 4 }} /></View>
+            <View><Txt v="small" color={c.ink} numberOfLines={1}>{x.name}</Txt><Txt v="small" color={c.goldInk}>{money(x.price)}</Txt></View>
+          </Pressable>
+        ))}
+      </View>
     </View>
   );
 }

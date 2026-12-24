@@ -1,5 +1,6 @@
 import { View } from 'react-native';
 import { Bar, Card, Page, Txt } from '@remai/core';
+import { Room } from '../components/room';
 import { useSettings } from '../lib/data';
 
 export default function Policies() {
@@ -11,5 +12,5 @@ export default function Policies() {
     ['إلغاء الطلب', 'تقدري تلغي الطلب من صفحته طول ما لسه ما بدأناش نجهّزه.'],
     ['بياناتك', 'بنحفظ الاسم والموبايل والعنوان والطلبات علشان نوصّل طلبك بس. لو عندك حساب تقدري تمسحيه من صفحة حسابي.'],
   ];
-  return <View style={{ flex: 1 }}><Bar back title="الشحن والاستبدال والخصوصية" /><Page><Card style={{ gap: 18 }}>{items.map(([t, x]) => <View key={t} style={{ gap: 2 }}><Txt v="heading">{t}</Txt><Txt>{x}</Txt></View>)}</Card></Page></View>;
+  return <Room><Bar back title="الشحن والاستبدال والخصوصية" /><Page><Card style={{ gap: 18 }}>{items.map(([t, x]) => <View key={t} style={{ gap: 2 }}><Txt v="heading">{t}</Txt><Txt>{x}</Txt></View>)}</Card></Page></Room>;
 }

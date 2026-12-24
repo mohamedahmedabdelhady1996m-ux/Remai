@@ -1,0 +1,32 @@
+plugins { id 'com.android.application' }
+
+// The two apps are one small shell around their web builds, which are packed inside the APK (see ../README.md).
+android {
+    namespace 'com.remai.shell'
+    compileSdk 35
+    defaultConfig {
+        minSdk 26
+        targetSdk 35
+        versionCode((System.getenv('BUILD_NUMBER') ?: '2') as int)
+        versionName '1.1'
+    }
+    flavorDimensions = ['app']
+    productFlavors {
+        buyer { applicationId 'com.remai.shop'; buildConfigField 'String', 'HOME', '"/shop/"'; resValue 'string', 'app_name', 'ريماي' }
+        owner { applicationId 'com.remai.owner'; buildConfigField 'String', 'HOME', '"/owner/"'; resValue 'string', 'app_name', 'ريماي إدارة' }
+    }
+    buildFeatures { buildConfig = true; resValues = true }
+    // The web build has folders that start with "_"; by default Android would leave them out.
+    androidResources { ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:!thumbs.db'; noCompress += ['webp', 'woff2', 'png', 'jpg', 'wasm', 'onnx'] }
+    signingConfigs {
+        test { storeFile file('test-key.bin'); storePassword 'android'; keyAlias 'androiddebugkey'; keyPassword 'android' }
+        store {
+            def ks = System.getenv('KEYSTORE_FILE')
+            if (ks) { storeFile file(ks); storePassword System.getenv('KEYSTORE_PASSWORD'); keyAlias System.getenv('KEY_ALIAS'); keyPassword System.getenv('KEYSTORE_PASSWORD') }
+        }
+    }
+    buildTypes { release { minifyEnabled true; shrinkResources true; proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'rules.pro'; signingConfig System.getenv('KEYSTORE_FILE') ? signingConfigs.store : signingConfigs.test } }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+    lint { checkReleaseBuilds = false }
+}
+dependencies { implementation 'androidx.core:core:1.15.0' }

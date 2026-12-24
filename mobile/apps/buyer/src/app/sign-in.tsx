@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { Bar, Button, Card, Field, Page, Txt, c, notify, notifyError, queryClient, supabase } from '@remai/core';
+import { Room } from '../components/room';
 
 export default function SignIn() {
   const p = useLocalSearchParams<{ mode?: string }>();
@@ -33,7 +34,7 @@ export default function SignIn() {
   };
 
   return (
-    <View style={{ flex: 1 }}>
+    <Room>
       <Bar back title={isNew ? 'حساب جديد' : 'تسجيل الدخول'} />
       <Page>
         {sent ? (
@@ -47,6 +48,6 @@ export default function SignIn() {
           </Card>
         )}
       </Page>
-    </View>
+    </Room>
   );
 }

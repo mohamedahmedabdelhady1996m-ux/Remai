@@ -2,6 +2,7 @@ import { useEffect, type ReactNode } from 'react';
 import { I18nManager, Platform, View } from 'react-native';
 import { QueryClientProvider } from '@tanstack/react-query';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { ShellInsets } from './shell';
 import { StatusBar } from 'expo-status-bar';
 import * as SplashScreen from 'expo-splash-screen';
 import { useLetters } from './fonts';
@@ -19,11 +20,11 @@ export function AppRoot({ children, ready = true, wide }: { children: ReactNode;
   const letters = useLetters(), show = letters && ready;
   useEffect(() => { if (show) SplashScreen.hideAsync().catch(() => {}); }, [show]);
   return (
-    <SafeAreaProvider style={{ backgroundColor: base }}>
+    <SafeAreaProvider style={{ backgroundColor: base }}><ShellInsets>
       <QueryClientProvider client={queryClient}>
         <StatusBar style="light" />
         <Rtl style={{ width: '100%', maxWidth: Platform.OS === 'web' && !wide ? 560 : undefined, alignSelf: 'center' }}>{show ? <>{children}<Host /></> : <View style={{ flex: 1, backgroundColor: base }} />}</Rtl>
       </QueryClientProvider>
-    </SafeAreaProvider>
+    </ShellInsets></SafeAreaProvider>
   );
 }

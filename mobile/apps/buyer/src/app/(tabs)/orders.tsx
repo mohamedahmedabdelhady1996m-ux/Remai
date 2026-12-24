@@ -2,6 +2,7 @@ import { Pressable, RefreshControl, View } from 'react-native';
 import { router } from 'expo-router';
 import { EmptyScene } from '../../components/empty-scene';
 import { Bar, Card, Failed, Loading, Page, Photo, RibbonProgress, STATUS_NAME, Tag, Txt, c, day, money, useSession } from '@remai/core';
+import { Room } from '../../components/room';
 import { useOrders } from '../../lib/data';
 
 export default function Orders() {
@@ -9,7 +10,7 @@ export default function Orders() {
   const q = useOrders();
   if (session === null || (q.data && !q.data.length)) return <EmptyScene name="طلباتي" title="لسه مفيش طلبات" text="أول طلب ليكي هتتابعيه من هنا خطوة بخطوة." pick={1} />;
   return (
-    <View style={{ flex: 1 }}>
+    <Room>
       <Bar title="طلباتي" />
       <Page refresh={<RefreshControl refreshing={q.isRefetching} onRefresh={() => void q.refetch()} tintColor={c.gold} />}>
         {q.isError ? <Failed error={q.error} retry={() => q.refetch()} /> : !q.data ? <Loading /> 
@@ -26,6 +27,6 @@ export default function Orders() {
             </Pressable>
           ))}
       </Page>
-    </View>
+    </Room>
   );
 }

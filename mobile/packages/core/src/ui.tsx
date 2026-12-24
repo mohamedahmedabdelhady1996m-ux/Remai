@@ -128,7 +128,7 @@ export const bar = { light: false };
 export function Bar({ title, back, right }: { title?: ReactNode; back?: boolean; right?: ReactNode }) {
   const { top } = useSafeAreaInsets();
   return (
-    <View style={{ backgroundColor: bar.light ? c.tissue : c.box, paddingTop: top }}>
+    <View style={{ backgroundColor: bar.light ? c.page : c.box, paddingTop: top }}>
       <View style={[s.bar, s.column]}>
         {back ? <IconButton icon={ChevronRight} label="رجوع" color={bar.light ? c.ink : c.goldLight} size={26} onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} /> : null}
         <View style={{ flex: 1, paddingHorizontal: back ? 0 : 8 }}>
@@ -140,7 +140,7 @@ export function Bar({ title, back, right }: { title?: ReactNode; back?: boolean;
   );
 }
 /** Scrolling page with room for the keyboard and an optional pinned footer. */
-export function Page({ children, footer, bg = c.tissue, refresh }: { children: ReactNode; footer?: ReactNode; bg?: string; refresh?: React.ComponentProps<typeof ScrollView>['refreshControl'] }) {
+export function Page({ children, footer, bg = c.page, refresh }: { children: ReactNode; footer?: ReactNode; bg?: string; refresh?: React.ComponentProps<typeof ScrollView>['refreshControl'] }) {
   const { bottom } = useSafeAreaInsets();
   return (
     <KeyboardAvoidingView style={{ flex: 1, minHeight: 0, backgroundColor: bg }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>

@@ -2,6 +2,7 @@ import { Linking, Pressable, View } from 'react-native';
 import { router } from 'expo-router';
 import { ChevronLeft, Heart, LogOut, MessageCircle, ReceiptText, UserRound, type LucideIcon } from '@remai/core/src/icons';
 import { Bar, Button, Card, Page, Txt, c, confirm, notifyError, queryClient, supabase, useSession, waLink } from '@remai/core';
+import { Room } from '../../components/room';
 import { useSettings } from '../../lib/data';
 
 function Row({ icon: I, title, onPress }: { icon: LucideIcon; title: string; onPress: () => void }) {
@@ -17,7 +18,7 @@ export default function Account() {
     if (error) notifyError(error); else queryClient.removeQueries({ queryKey: ['orders'] });
   };
   return (
-    <View style={{ flex: 1 }}>
+    <Room>
       <Bar title="حسابي" />
       <Page>
         <Card>
@@ -36,6 +37,6 @@ export default function Account() {
           {known ? <Row icon={LogOut} title="تسجيل الخروج" onPress={out} /> : null}
         </Card>
       </Page>
-    </View>
+    </Room>
   );
 }

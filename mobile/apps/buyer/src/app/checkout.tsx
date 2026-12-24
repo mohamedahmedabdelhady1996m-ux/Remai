@@ -5,6 +5,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import * as Crypto from 'expo-crypto';
 import { ChevronDown } from '@remai/core/src/icons';
 import { Bar, Button, Card, Field, Line, Loading, Page, Photo, Sheet, Txt, c, font, call, errorText, latinDigits, money, notify, notifyError, num, supabase, type Zone } from '@remai/core';
+import { Room } from '../components/room';
 import { useBag } from '../lib/bag';
 import { readBag, totals } from '../lib/checkout';
 import { ensureUser, orderQuery, useProductsById, useSettings, useZones } from '../lib/data';
@@ -45,7 +46,7 @@ export default function Checkout() {
   }, [coupon, bag.subtotal, setCoupon]);
 
   if (!lines.length && !placed.current) return <Redirect href="/bag" />;
-  if (!products.data || !zones.data || !settings.data) return <View style={{ flex: 1 }}><Bar back title="إتمام الطلب" /><Loading /></View>;
+  if (!products.data || !zones.data || !settings.data) return <Room><Bar back title="إتمام الطلب" /><Loading /></Room>;
 
   const zone = zones.data.find((z) => z.id === zoneId);
   const t = totals(bag.subtotal, discount, zone, settings.data);
@@ -84,7 +85,7 @@ export default function Checkout() {
   };
 
   return (
-    <View style={{ flex: 1 }}>
+    <Room>
       <Bar back title="إتمام الطلب" />
       <Page footer={<>
         <Line strong label={zone ? 'هتدفعي عند الاستلام' : 'الإجمالي قبل الشحن'} value={money(t.total)} />
@@ -141,7 +142,7 @@ export default function Checkout() {
         </Card>
       </Page>
       <ZoneSheet open={pickZone} zones={zones.data} free={t.free} onClose={() => setPickZone(false)} onPick={(id) => { setZoneId(id); setPickZone(false); }} />
-    </View>
+    </Room>
   );
 }
 

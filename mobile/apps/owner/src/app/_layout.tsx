@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 import { Platform, View } from 'react-native';
 import { Stack, router } from 'expo-router';
-import { AppRoot, Button, DEMO, Empty, Failed, Loading, c, notify, queryClient, supabase } from '@remai/core';
+import { AppRoot, Button, DEMO, Empty, Failed, Loading, c, notify, queryClient, shellReady, supabase } from '@remai/core';
 import { SignIn } from '../components/sign-in';
 import { useRole } from '../lib/data';
 
@@ -24,6 +24,8 @@ function Gate() {
   useEffect(() => { // on the web, pages load on demand: fetch the daily ones early
     if (Platform.OS === 'web' && inside) Promise.all([import('./(tabs)/orders'), import('./order/[id]'), import('./(tabs)/products'), import('./(tabs)/accounts')]).catch(() => {});
   }, [inside]);
+  const known = session === null ? !DEMO : !!error || role !== undefined;
+  useEffect(() => { if (known) { const t = setTimeout(shellReady, 350); return () => clearTimeout(t); } }, [known]);
   const out = () => { supabase.auth.signOut({ scope: 'local' }); queryClient.clear(); router.replace('/'); };
 
   if (session === null) return DEMO ? <Blank><Loading /></Blank> : <SignIn />;

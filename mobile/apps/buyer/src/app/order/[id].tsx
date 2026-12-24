@@ -4,6 +4,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useQueryClient } from '@tanstack/react-query';
 import { MessageCircle } from '@remai/core/src/icons';
 import { Bar, Button, Card, Chip, Failed, Line, Loading, Page, Photo, RETURN_NAME, RibbonProgress, Sheet, Stepper, Tag, Txt, c, call, confirm, dayTime, money, notify, notifyError, num, waLink, type OrderItem } from '@remai/core';
+import { Room } from '../../components/room';
 import { Wrap } from '../../components/wrap';
 import { useWide } from '../../lib/wide';
 import { useOrder, useSettings } from '../../lib/data';
@@ -48,7 +49,7 @@ export default function OrderScreen() {
   const canReturn = o.status === 'delivered' && Date.now() < new Date(o.delivered_at!).getTime() + (settings?.return_days ?? 14) * 86_400_000;
 
   return (
-    <View style={{ flex: 1 }}>
+    <Room>
       <Bar back title={`طلب ${o.id}`} />
       <Page>
         <Card style={{ gap: 14 }}>
@@ -92,6 +93,6 @@ export default function OrderScreen() {
         <Button title="ابعتي الطلب" busy={busy} disabled={!reason} onPress={() => run(() => call('request_return', { p_item: item!.id, p_qty: qty, p_reason: reason }), 'طلب الاسترجاع اتبعت')} />
       </Sheet>
       {gift}
-    </View>
+    </Room>
   );
 }
