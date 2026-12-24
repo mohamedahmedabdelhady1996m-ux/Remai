@@ -1,4 +1,4 @@
-import { DEMO, PHOTO_BUCKET, SAMPLE_PHOTOS, SUPABASE_URL } from './config';
+import { DEMO, DEMO_PHOTO, PHOTO_BUCKET, SAMPLE_PHOTOS, SUPABASE_URL } from './config';
 
 const LRM = '\u200e'; // keeps signs and codes readable inside Arabic text
 
@@ -43,7 +43,7 @@ export function photo(path: string, small = false) {
   if (/^(https?|file|blob|data|content):/.test(path)) return path;
   const file = small ? path.replace(/(\.\w+)$/, '_s$1') : path;
   if (file.startsWith('sample/')) return `${SAMPLE_PHOTOS}/${file.slice(7)}`;
-  return DEMO ? `/photos/${file}` : `${SUPABASE_URL}/storage/v1/object/public/${PHOTO_BUCKET}/${file}`;
+  return DEMO ? localStorage.getItem(DEMO_PHOTO + file) ?? `/photos/${file}` : `${SUPABASE_URL}/storage/v1/object/public/${PHOTO_BUCKET}/${file}`;
 }
 
 /** Egyptian mobile to the form wa.me expects. */
@@ -77,7 +77,7 @@ const ERRORS: Record<string, string> = {
   NO_SUCH_USER: 'مفيش حساب مفعّل بالإيميل ده. يتعمل حساب من تطبيق ريماي ويتفعّل من الإيميل الأول.',
   NOT_YOURSELF: 'مش هينفع تغيّر صلاحية حسابك انت.',
   BAD_VARIANTS: 'ضيف مقاس أو لون واحد على الأقل.',
-  DEMO_PHOTO: 'رفع الصور مقفول في نسخة التجربة.',
+  DEMO_PHOTO: 'نسخة التجربة مفيهاش مكان لصور أكتر.',
   invalid_credentials: 'الإيميل أو كلمة السر مش صح.',
   email_not_confirmed: 'فعّلي الحساب من الرسالة اللي وصلت على الإيميل الأول.',
   email_exists: 'الإيميل ده عليه حساب. سجّلي دخول بيه.',

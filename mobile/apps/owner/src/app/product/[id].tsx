@@ -1,11 +1,15 @@
-import { useState } from 'react';
-import { ActivityIndicator, Pressable, View } from 'react-native';
+import { useEffect, useState } from 'react';
+import { ActivityIndicator, Image, Pressable, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useQuery } from '@tanstack/react-query';
 import { Camera, ImagePlus, Trash2, X } from '@remai/core/src/icons';
 import { Bar, Button, Card, Chip, ChipRow, DEPARTMENTS, Failed, Field, IconButton, Loading, PRODUCT_FIELDS, Page, Photo, Sheet, Toggle, Txt, ask, c, call, confirm, money, notify, notifyError, supabase, toNumber, type Category, type Product } from '@remai/core';
 import { useAction, useCategories, useIsOwner } from '../../lib/data';
 import { dropPhotos, pickPhotos, uploadPhoto } from '../../lib/photos';
+import { canStage, cutOut, warmStudio } from '../../lib/studio';
+import { ShotSheet, paint, seen, type Shot } from '../../components/shot';
+
+const leave = () => (router.canGoBack() ? router.back() : router.replace('/products'));
 
 export default function ProductScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -35,8 +39,12 @@ const blank = (size = '', color = ''): V => ({ key: `n${seq++}`, size, color, st
 
 function Form({ p, cost, cats, owner }: { p?: Product; cost: number | null; cats: Category[]; owner: boolean }) {
   const { busy, run } = useAction();
-  const [images, setImages] = useState<string[]>(p?.images ?? []);
-  const [uploading, setUploading] = useState(0);
+  const [images, setImages] = useState<(string | Shot)[]>(p?.images ?? []);
+  const [open, setOpen] = useState<string>();
+  const [sending, setSending] = useState(false);
+  const shots = images.filter((x): x is Shot => typeof x !== 'string');
+  const patch = (key: string, d: Partial<Shot>) => setImages((l) => l.map((x) => (typeof x !== 'string' && x.key === key ? { ...x, ...d } : x)));
+  useEffect(() => { if (canStage && !p) warmStudio(); }, [p]);
   const [f, setF] = useState({ name: p?.name ?? '', description: p?.description ?? '', price: p ? String(p.price) : '', before: p?.compare_at_price ? String(p.compare_at_price) : '', cost: cost === null ? '' : String(cost) });
   const [cat, setCat] = useState<number | undefined>(p?.category_id);
   const [dep, setDep] = useState(cats.find((x) => x.id === p?.category_id)?.department ?? DEPARTMENTS[0].key);
@@ -65,11 +73,16 @@ function Form({ p, cost, cats, owner }: { p?: Product; cost: number | null; cats
   const addPhotos = async (from: 'library' | 'camera') => {
     setSource(false);
     try {
-      const picked = await pickPhotos(from, 8 - images.length);
-      setUploading(picked.length);
-      for (const a of picked) { const path = await uploadPhoto(a); setImages((l) => [...l, path]); setUploading((n) => n - 1); }
+      const added: Shot[] = (await pickPhotos(from, 8 - images.length)).map((a) => ({ key: `s${seq++}`, uri: a.uri, width: a.width, busy: canStage, plain: true, tone: 0, stand: 'obj' }));
+      setImages((l) => [...l, ...added]);
+      if (!canStage) return;
+      for (const { key, uri } of added) { // one after the other: each takes a few seconds of the phone's full attention
+        try {
+          const cut = await cutOut(uri, cat || dep !== DEPARTMENTS[0].key ? dep === 'clothing' : null);
+          patch(key, { cut, tone: cut.tone, stand: cut.stand, busy: false, ...(cut.sure ? { view: await paint(cut), plain: false } : null) });
+        } catch { patch(key, { busy: false }); } // the photo stays as it was taken
+      }
     } catch (x) {
-      setUploading(0);
       if ((x as { message?: string }).message === 'NO_CAMERA') notify('اسمح للتطبيق يستخدم الكاميرا من إعدادات الموبايل.', true); else notifyError(x);
     }
   };
@@ -77,34 +90,47 @@ function Form({ p, cost, cats, owner }: { p?: Product; cost: number | null; cats
     setTried(true);
     const first = Object.values(bad).find(Boolean);
     if (first) return notify(first, true);
+    const paths: string[] = [];
+    setSending(true);
+    try {
+      for (const x of images) {
+        if (typeof x === 'string') { paths.push(x); continue; }
+        const path = await uploadPhoto(x.plain || !x.view ? x : { uri: x.view, width: 1200 });
+        paths.push(path); setImages((l) => l.map((y) => (y === x ? path : y)));
+      }
+    } catch (x) { setSending(false); return notifyError(x); }
+    setSending(false);
     const ok = await run(() => call('save_product', {
-      p_product: { id: p?.id ?? null, category_id: cat, name: f.name, description: f.description, price, compare_at_price: before, images, featured, active },
+      p_product: { id: p?.id ?? null, category_id: cat, name: f.name, description: f.description, price, compare_at_price: before, images: paths, featured, active },
       p_variants: vs.map((v) => ({ size: v.size, color: v.color, stock: v.stock.trim() ? toNumber(v.stock) : 0, stock_was: v.was })), p_cost: costN,
     }), 'المنتج اتحفظ');
-    if (ok) router.back();
+    if (ok) leave();
   };
 
   const remove = async () => {
     if (!p || !(await confirm({ title: `تمسح ${p.name}؟`, text: 'هيختفي من المتجر نهائي بصوره ومخزونه. الطلبات القديمة والحسابات مش بتتأثر.', yes: 'امسح المنتج', danger: true }))) return;
-    if (await run(async () => dropPhotos(await call<string[]>('delete_product', { p_product: p.id })), 'المنتج اتمسح')) router.back();
+    if (await run(async () => dropPhotos(await call<string[]>('delete_product', { p_product: p.id })), 'المنتج اتمسح')) leave();
   };
 
   return (
-    <Page footer={<Button title="احفظ المنتج" busy={busy} disabled={uploading > 0} onPress={save} />}>
+    <Page footer={<Button title={shots.some((x) => x.busy) ? 'بنجهّز خلفية الصور' : 'احفظ المنتج'} busy={busy || sending} disabled={shots.some((x) => x.busy)} onPress={save} />}>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
-        {images.map((im, i) => (
-          <View key={im}>
-            <Pressable accessibilityRole="button" accessibilityLabel={i ? `خلّي صورة ${i + 1} الرئيسية` : 'الصورة الرئيسية'} onPress={() => setImages((l) => [im, ...l.filter((x) => x !== im)])}><Photo path={im} small style={{ width: 96, height: 122, borderRadius: 12, borderWidth: i ? 0 : 3, borderColor: c.gold }} /></Pressable>
-            <Pressable accessibilityRole="button" accessibilityLabel={`شيل صورة ${i + 1}`} hitSlop={8} onPress={() => setImages((l) => l.filter((x) => x !== im))} style={{ position: 'absolute', top: 4, end: 4, backgroundColor: c.box, borderRadius: 14, padding: 5 }}><X size={16} color="#FFF" /></Pressable>
+        {images.map((im, i) => { const shot = typeof im === 'string' ? undefined : im, box = { width: 96, height: 128, borderRadius: 12, borderWidth: i ? 0 : 3, borderColor: c.gold }; return (
+          <View key={shot?.key ?? (im as string)}>
+            <Pressable accessibilityRole="button" accessibilityLabel={shot ? `خلفية صورة ${i + 1}` : i ? `خلّي صورة ${i + 1} الرئيسية` : 'الصورة الرئيسية'} onPress={() => (shot ? setOpen(shot.key) : setImages((l) => [im, ...l.filter((x) => x !== im)]))}>
+              {shot ? <Image source={{ uri: seen(shot) }} resizeMode="cover" style={box} /> : <Photo path={im as string} small style={box} />}
+              {shot?.busy ? <View style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, borderRadius: 12, backgroundColor: 'rgba(10,7,5,.5)', alignItems: 'center', justifyContent: 'center', gap: 6 }}><ActivityIndicator color={c.goldLight} /><Txt v="small" color="#FFF">بنجهّزها</Txt></View> : null}
+            </Pressable>
+            <Pressable accessibilityRole="button" accessibilityLabel={`شيل صورة ${i + 1}`} hitSlop={8} onPress={() => setImages((l) => l.filter((x) => (typeof x === 'string' ? x !== im : x.key !== shot?.key)))} style={{ position: 'absolute', top: 4, end: 4, backgroundColor: c.box, borderRadius: 14, padding: 5 }}><X size={16} color="#FFF" /></Pressable>
           </View>
-        ))}
-        {images.length + uploading < 8 ? (
-          <Pressable accessibilityRole="button" accessibilityLabel="ضيف صور" onPress={() => setSource(true)} style={{ width: 96, height: 122, borderRadius: 12, borderWidth: 1.5, borderStyle: 'dashed', borderColor: c.gold, alignItems: 'center', justifyContent: 'center', gap: 6 }}>
-            {uploading ? <ActivityIndicator color={c.gold} /> : <ImagePlus size={26} color={c.goldInk} />}<Txt v="small">{uploading ? 'بيترفع' : 'ضيف صور'}</Txt>
+        ); })}
+        {images.length < 8 ? (
+          <Pressable accessibilityRole="button" accessibilityLabel="ضيف صور" onPress={() => setSource(true)} style={{ width: 96, height: 128, borderRadius: 12, borderWidth: 1.5, borderStyle: 'dashed', borderColor: c.gold, alignItems: 'center', justifyContent: 'center', gap: 6 }}>
+            <ImagePlus size={26} color={c.goldInk} /><Txt v="small">ضيف صور</Txt>
           </Pressable>
         ) : null}
       </View>
-      {images.length > 1 ? <Txt v="small">دوس على صورة علشان تبقى الرئيسية.</Txt> : null}
+      {shots.length ? <Txt v="small">الخلفية بتتعمل لوحدها. دوس على الصورة لو عايز تغيّر لونها أو ترجّع الأصلية.</Txt> : images.length > 1 ? <Txt v="small">دوس على صورة علشان تبقى الرئيسية.</Txt> : null}
       <Card style={{ gap: 14 }}>
         <Field label="اسم المنتج" value={f.name} onChangeText={set('name')} maxLength={120} error={e('name')} />
         <View style={{ flexDirection: 'row', gap: 12 }}>
@@ -140,6 +166,8 @@ function Form({ p, cost, cats, owner }: { p?: Product; cost: number | null; cats
         <Toggle label="في اختيارات ريماي" hint="بيظهر في أول الصفحة الرئيسية." value={featured} onChange={setFeatured} />
       </Card>
       {p && owner ? <Button kind="danger" icon={Trash2} title="امسح المنتج" disabled={busy} onPress={remove} /> : null}
+      <ShotSheet shot={shots.find((x) => x.key === open)} first={typeof images[0] !== 'string' && images[0]?.key === open} onClose={() => setOpen(undefined)} onChange={(d) => open && patch(open, d)}
+        onFirst={() => setImages((l) => { const x = l.find((y) => typeof y !== 'string' && y.key === open); return x ? [x, ...l.filter((y) => y !== x)] : l; })} />
       <Sheet open={source} onClose={() => setSource(false)} title="ضيف صور">
         <Button icon={ImagePlus} title="من الصور" onPress={() => addPhotos('library')} />
         <Button kind="outline" icon={Camera} title="صوّر دلوقتي" onPress={() => addPhotos('camera')} />

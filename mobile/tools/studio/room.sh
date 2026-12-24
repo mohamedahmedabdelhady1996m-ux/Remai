@@ -1,0 +1,1 @@
+for k in "$@"; do convert /tmp/s/st-$k-a.png /tmp/s/st-$k-s.png /tmp/s/st-$k-m.png -append -colorspace Gray -depth 8 -quality 92 /home/user/remai/mobile/apps/owner/public/cut/$k.webp; cp /home/user/remai/mobile/apps/owner/public/cut/$k.webp /tmp/stu/; done

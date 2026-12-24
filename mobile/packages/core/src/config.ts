@@ -6,3 +6,5 @@ export const PHOTO_BUCKET = 'product-photos';
 export const SAMPLE_PHOTOS = process.env.EXPO_PUBLIC_SAMPLE_PHOTOS ?? 'https://remai-demo.pages.dev/photos';
 /** The clickable preview with sample products. */
 export const DEMO = process.env.EXPO_PUBLIC_DEMO === '1';
+/** Where the preview keeps a photo that was added in it. */
+export const DEMO_PHOTO = 'remai-photo-';

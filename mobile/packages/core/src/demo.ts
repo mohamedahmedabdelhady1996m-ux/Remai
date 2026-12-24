@@ -1,6 +1,8 @@
 /* The preview build (EXPO_PUBLIC_DEMO=1) runs on this pretend store instead of the database, so it can be
  * clicked through with sample products. Both preview apps share the browser's storage: an order placed in the
  * buyer app shows up in the owner app. Left out of real builds. */
+import { DEMO_PHOTO } from './config';
+
 type Row = Record<string, any>;
 type DB = Record<string, Row[]>;
 const KEY = 'remai-demo-11';
@@ -230,12 +232,23 @@ function auth(path: string, body: Row) {
   return json({ access_token: `${part({ alg: 'HS256', typ: 'JWT' })}.${part({ sub: id, exp })}.demo`, token_type: 'bearer', expires_in: life, expires_at: exp, refresh_token: 'demo', user: { id, aud: 'authenticated', email: body.email, is_anonymous: !owner, app_metadata: {}, user_metadata: {}, created_at: ago(0) } });
 }
 
+/** Photos added in the preview stay in this browser. When it has no more room, the owner is told. */
+async function photos(method: string, name: string, body: unknown) {
+  if (method === 'DELETE') { for (const p of (JSON.parse(String(body)) as { prefixes: string[] }).prefixes) localStorage.removeItem(DEMO_PHOTO + p); return json([]); }
+  try {
+    const bytes = new Uint8Array(await new Response(body as BodyInit).arrayBuffer()); let s = '';
+    for (let i = 0; i < bytes.length; i += 8192) s += String.fromCharCode(...bytes.subarray(i, i + 8192));
+    localStorage.setItem(DEMO_PHOTO + name, `data:image/jpeg;base64,${btoa(s)}`);
+    return json({ Key: name, Id: name });
+  } catch { return json({ message: 'DEMO_PHOTO', statusCode: '400', error: 'DEMO_PHOTO' }, 400); }
+}
+
 export const demoFetch: typeof fetch = async (input, init) => {
   const url = new URL(typeof input === 'string' ? input : input instanceof URL ? input.href : input.url), method = init?.method ?? 'GET', headers = new Headers(init?.headers);
   const body = typeof init?.body === 'string' && init.body ? JSON.parse(init.body) : {};
   await new Promise((r) => setTimeout(r, 140));
   if (url.pathname.startsWith('/auth/v1')) return auth(url.pathname, body);
-  if (url.pathname.startsWith('/storage')) return json({ message: 'DEMO_PHOTO', statusCode: '400', error: 'DEMO_PHOTO' }, 400);
+  if (url.pathname.startsWith('/storage')) return photos(method, url.pathname.split('/').pop()!, init?.body);
   let uid = '';
   try { uid = JSON.parse(atob(headers.get('authorization')?.split('.')[1] ?? '')).sub ?? ''; } catch { /* nobody signed in yet */ }
   const d = load(), name = url.pathname.split('/').pop()!;
