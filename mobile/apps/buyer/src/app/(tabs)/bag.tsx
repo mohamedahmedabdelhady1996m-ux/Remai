@@ -2,7 +2,7 @@ import { useEffect } from 'react';
 import { Pressable, View } from 'react-native';
 import { router } from 'expo-router';
 import { LinearGradient } from 'expo-linear-gradient';
-import Animated, { FadeOutLeft, LinearTransition, useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
+import Animated, { FadeOutLeft, LinearTransition, useAnimatedStyle, useSharedValue, withSpring } from '@remai/core/src/anim';
 import { ShoppingBag, Trash2 } from '@remai/core/src/icons';
 import { Bar, Button, Empty, Failed, IconButton, Loading, Page, Photo, Stepper, Txt, c, font, money, satin, useCount } from '@remai/core';
 import { useBag } from '../../lib/bag';

@@ -1,9 +1,9 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
-import { Linking, Pressable, ScrollView, View, type GestureResponderEvent } from 'react-native';
-import { router, useIsFocused } from 'expo-router';
+import { memo, startTransition, useEffect, useMemo, useRef, useState } from 'react';
+import { Linking, Platform, Pressable, ScrollView, View, type GestureResponderEvent } from 'react-native';
+import { router } from 'expo-router';
 import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
-import Animated, { useAnimatedStyle, useSharedValue } from 'react-native-reanimated';
+import Animated, { useAnimatedStyle, useSharedValue } from '@remai/core/src/anim';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Search, ShoppingBag } from '@remai/core/src/icons';
 import { Button, Empty, Failed, IconButton, InstallHint, Loading, Photo, Pop, Press, Txt, c, font, money, notifyError, photo, waLink, type Department, type Product } from '@remai/core';
@@ -12,8 +12,9 @@ import { ProductCard } from '../../components/product-card';
 import { useCardWidth } from '../../components/product-grid';
 import { Silk } from '../../components/silk';
 import { useBagCount } from '../../lib/bag';
+import { openProduct } from '../../lib/morph';
 import { useCurtain } from '../../lib/curtain';
-import { useCatalog, useCategories, useDepartments, useFeatured, useProducts, useSettings } from '../../lib/data';
+import { type Shelf, useCatalog, useCategories, useDepartments, useFeatured, useProducts, useSettings } from '../../lib/data';
 import { completeLook, onSale, silkOf } from '../../lib/world';
 
 const openShop = (p: Record<string, string>) => router.navigate({ pathname: '/shop', params: { ...p, t: String(Date.now()) } });
@@ -25,12 +26,10 @@ export default function Home() {
   const featured = useFeatured();
   const catalog = useCatalog();
   const shelves = useCategories().data;
-  const offers = useProducts({ offers: true }).data?.pages[0]?.slice(0, 8) ?? [];
+  const offers = useProducts({ offers: true }).data?.pages[0]?.slice(0, 8) ?? NONE;
   const doors = useDepartments();
   const open = useCurtain((s) => s.open);
   const n = useBagCount();
-  const cw = useCardWidth();
-  const focused = useIsFocused();
   const [at, setAt] = useState(0);
   const [touched, setTouched] = useState(false);
 
@@ -47,7 +46,13 @@ export default function Home() {
   const over = !!looks && at < looks.length; // a look is on screen, not the page under it
   useEffect(() => { useCurtain.setState({ photo: over }); }, [over]);
   const pull = useSharedValue(0);
-  const turnTo = (i: number) => { if (i !== at) { setTouched(true); setAt(i); } };
+  const [jump, setJump] = useState<{ to: number }>();
+  const turned = (i: number) => startTransition(() => { setTouched(true); setAt(i); }); // the sheet in the air comes first
+  const turnTo = (i: number) => { if (i === at) return; setJump({ to: i }); if (Platform.OS !== 'web') turned(i); };
+  const open_ = (i: number) => openProduct(looks![i].p.id, typeof document === 'undefined' ? null : document.querySelector('[data-silk]'));
+  // The page underneath waits until she is in: its photographs would only slow the first look down.
+  const [under, setUnder] = useState(false);
+  useEffect(() => { if (!open || under) return; const t = setTimeout(() => startTransition(() => setUnder(true)), 700); return () => clearTimeout(t); }, [open, under]);
   const words = useAnimatedStyle(() => ({ opacity: Math.max(0, 1 - pull.value * 5), transform: [{ translateY: -pull.value * 120 }] }));
 
   // Pulling down at the top of the page brings the last sheet back over it.
@@ -55,8 +60,10 @@ export default function Home() {
   const back = () => { if (looks?.length) turnTo(looks.length - 1); };
   const hands = { onTouchStart: (e: GestureResponderEvent) => { from.current = y.current <= 0 ? e.nativeEvent.pageY : Infinity; }, onTouchEnd: (e: GestureResponderEvent) => { if (y.current <= 0 && e.nativeEvent.pageY - from.current > 70) back(); }, onWheel: (e: { deltaY: number }) => { if (y.current <= 0 && e.deltaY < -20) back(); } };
 
+  const broken = catalog.isError || featured.isError || (!!looks && !looks.length);
+  useEffect(() => { if (broken) useCurtain.setState({ ready: true }); }, [broken]); // nothing to wait for
   const failed = catalog.isError ? catalog : featured.isError ? featured : null;
-  const fresh = catalog.data?.slice(0, 8) ?? [];
+  const fresh = catalog.data?.slice(0, 8) ?? NONE;
   const note = settings && !settings.is_open ? 'المتجر مقفول مؤقتاً. تقدري تتفرجي وتجهّزي سلتك.'
     : settings?.announcement || (settings?.free_shipping_over ? `الشحن مجاني للطلبات من ${money(settings.free_shipping_over)}` : '');
   const look = over ? looks[at] : null;
@@ -67,32 +74,15 @@ export default function Home() {
       {failed ? <View style={{ paddingTop: top + 90 }}><Failed error={failed.error} retry={() => failed.refetch()} /></View> : !looks ? <View style={{ paddingTop: top + 140 }}><Loading /></View> : (
         <ScrollView {...hands} onScroll={(e) => { y.current = e.nativeEvent.contentOffset.y; }} scrollEventThrottle={16} showsVerticalScrollIndicator={false} accessibilityElementsHidden={over} importantForAccessibility={over ? 'no-hide-descendants' : 'auto'} aria-hidden={over}
           contentContainerStyle={{ paddingTop: top + 74, paddingBottom: 110 + bottom, gap: 46 }}>
-          {note ? <Txt style={{ textAlign: 'center', marginBottom: -22, marginHorizontal: 20 }} color={c.velvet}>{note}</Txt> : null}
-          <View style={{ marginHorizontal: 16, marginVertical: -16 }}><InstallHint /></View>
-          <Doors list={doors} all={catalog.data ?? []} of={(p) => shelves?.find((s) => s.id === p.category_id)?.department} />
-          {offers.length ? (
-            <View style={{ gap: 16 }}>
-              <Head title="عروض" more="كل العروض" onPress={() => openShop({ offers: '1' })} />
-              <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 10, paddingHorizontal: 16 }}>{offers.map((p) => <ProductCard key={p.id} p={p} width={Math.round(cw * 1.2)} />)}</ScrollView>
-            </View>
-          ) : null}
-          <Promises days={settings?.return_days} />
-          {fresh.length ? (
-            <View style={{ gap: 16 }}>
-              <Head title="وصل جديد" />
-              <View style={{ flexDirection: 'row', flexWrap: 'wrap', columnGap: 12, rowGap: 28, paddingHorizontal: 16 }}>{fresh.map((p) => <ProductCard key={p.id} p={p} width={cw} />)}</View>
-              <Button title="اعرضي كل القطع" kind="outline" style={{ marginHorizontal: 16, marginTop: 10 }} onPress={() => openShop({})} />
-            </View>
-          ) : <Empty title="أول تشكيلة في الطريق" text="بنجهّز المنتجات دلوقتي. ارجعي قريب." />}
-          {settings?.whatsapp ? <Button kind="plain" title="كلّمينا على واتساب" style={{ marginHorizontal: 16, marginTop: -24 }} onPress={() => Linking.openURL(waLink(settings.whatsapp)).catch(notifyError)} /> : null}
+          {under || !over ? <Under note={note} doors={doors} all={catalog.data} shelves={shelves} offers={offers} fresh={fresh} days={settings?.return_days} whatsapp={settings?.whatsapp} /> : null}
         </ScrollView>
       )}
 
-      {sheets.length && focused ? <Silk sheets={sheets} at={at} peek={open && !touched} onAt={turnTo} onPull={(k) => { pull.value = k; }} onTap={(i) => router.push(`/product/${looks![i].p.id}`)} /> : null}
+      {sheets.length ? <Silk sheets={sheets} at={at} jump={jump} peek={open && !touched} onReady={() => useCurtain.setState({ ready: true })} onAt={turned} onPull={(k) => { pull.value = k; }} onTap={open_} /> : null}
       {look ? (
         <>
           <Animated.View pointerEvents="none" style={[{ position: 'absolute', left: 0, right: 0, bottom: 0, height: '52%' }, words]}><LinearGradient colors={['rgba(30,6,14,0)', 'rgba(30,6,14,0.34)', 'rgba(30,6,14,0.74)']} locations={[0, 0.45, 1]} style={{ flex: 1 }} /></Animated.View>
-          <Animated.View pointerEvents="box-none" style={[{ position: 'absolute', left: 0, right: 0, bottom: 78 + bottom }, words]}><LookWords key={look.p.id} {...look} go={open} hint={!touched && at === 0} /></Animated.View>
+          <Animated.View pointerEvents="box-none" style={[{ position: 'absolute', left: 0, right: 0, bottom: 78 + bottom }, words]}><LookWords key={look.p.id} {...look} go={open} onOpen={() => open_(at)} hint={!touched && at === 0} /></Animated.View>
           <View pointerEvents="none" style={{ position: 'absolute', right: 10, top: '36%', gap: 7 }}>{looks!.map((l, i) => <View key={l.p.id} style={{ width: 2, height: i === at ? 26 : 10, borderRadius: 1, backgroundColor: '#FFF', opacity: i === at ? 1 : 0.55 }} />)}</View>
         </>
       ) : null}
@@ -100,7 +90,7 @@ export default function Home() {
       <View pointerEvents="none" style={{ position: 'absolute', top: 0, left: 0, right: 0, height: top + 62, backgroundColor: over ? 'transparent' : c.tissue }}>{over ? <LinearGradient colors={['rgba(30,6,14,0.34)', 'rgba(30,6,14,0)']} style={{ height: top + 110 }} /> : null}</View>
       <View pointerEvents="box-none" style={{ position: 'absolute', top: top + 8, left: 12, right: 12, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
         <IconButton icon={Search} label="دوّري" size={22} color={ink} onPress={() => router.navigate('/shop')} />
-        <Pressable accessibilityRole="button" accessibilityLabel="ريماي، من الأول" onPress={() => turnTo(0)}><Image source={require('../../../assets/mark.webp')} tintColor={over ? '#FFF' : c.velvet} contentFit="contain" style={{ width: 62, height: 47 }} /></Pressable>
+        <Pressable accessibilityRole="button" accessibilityLabel="ريماي، من الأول" onPress={() => turnTo(0)}><Image source={require('../../../assets/mark-small.webp')} tintColor={over ? '#FFF' : c.velvet} contentFit="contain" style={{ width: 62, height: 47 }} /></Pressable>
         <Pressable accessibilityRole="button" accessibilityLabel={`السلة، فيها ${n}`} onPress={() => router.navigate('/bag')}>
           <Pop beat={n}>
             <View style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }}><ShoppingBag size={22} color={ink} strokeWidth={1.6} /></View>
@@ -111,6 +101,34 @@ export default function Home() {
     </View>
   );
 }
+
+const NONE: Product[] = [];
+/** The page under the last sheet. Kept apart so that turning a look never works it out again. */
+const Under = memo(function Under({ note, doors, all, shelves, offers, fresh, days, whatsapp }: { note: string; doors: ReturnType<typeof useDepartments>; all?: Product[]; shelves?: Shelf[]; offers: Product[]; fresh: Product[]; days?: number; whatsapp?: string }) {
+  const cw = useCardWidth();
+  return (
+    <>
+          {note ? <Txt style={{ textAlign: 'center', marginBottom: -22, marginHorizontal: 20 }} color={c.velvet}>{note}</Txt> : null}
+          <View style={{ marginHorizontal: 16, marginVertical: -16 }}><InstallHint /></View>
+          <Doors list={doors} all={all ?? NONE} of={(p) => shelves?.find((s) => s.id === p.category_id)?.department} />
+          {offers.length ? (
+            <View style={{ gap: 16 }}>
+              <Head title="عروض" more="كل العروض" onPress={() => openShop({ offers: '1' })} />
+              <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 10, paddingHorizontal: 16 }}>{offers.map((p) => <ProductCard key={p.id} p={p} width={Math.round(cw * 1.2)} />)}</ScrollView>
+            </View>
+          ) : null}
+          <Promises days={days} />
+          {fresh.length ? (
+            <View style={{ gap: 16 }}>
+              <Head title="وصل جديد" />
+              <View style={{ flexDirection: 'row', flexWrap: 'wrap', columnGap: 12, rowGap: 28, paddingHorizontal: 16 }}>{fresh.map((p) => <ProductCard key={p.id} p={p} width={cw} />)}</View>
+              <Button title="اعرضي كل القطع" kind="outline" style={{ marginHorizontal: 16, marginTop: 10 }} onPress={() => openShop({})} />
+            </View>
+          ) : <Empty title="أول تشكيلة في الطريق" text="بنجهّز المنتجات دلوقتي. ارجعي قريب." />}
+          {whatsapp ? <Button kind="plain" title="كلّمينا على واتساب" style={{ marginHorizontal: 16, marginTop: -24 }} onPress={() => Linking.openURL(waLink(whatsapp)).catch(notifyError)} /> : null}
+    </>
+  );
+});
 
 function Head({ title, more, onPress }: { title: string; more?: string; onPress?: () => void }) {
   return (

@@ -4,11 +4,12 @@ import { Image } from 'expo-image';
 
 export type Sheet = { uri: string; silk: string };
 /** The installed app turns full-screen photographs page by page. The web version (silk.web.tsx) makes each one a sheet of cloth. */
-export function Silk({ sheets, at, onAt, onPull, onTap }: { sheets: Sheet[]; at: number; onAt: (i: number) => void; onPull: (k: number) => void; onTap: (i: number) => void; peek?: boolean }) {
+export function Silk({ sheets, at, onAt, onPull, onTap, onReady }: { sheets: Sheet[]; at: number; onAt: (i: number) => void; onPull: (k: number) => void; onTap: (i: number) => void; peek?: boolean; onReady?: () => void; jump?: { to: number } }) {
   const { width, height } = useWindowDimensions();
   const list = useRef<FlatList<Sheet | null>>(null);
   const seen = useRef(at);
   useEffect(() => { if (seen.current !== at) { seen.current = at; list.current?.scrollToIndex({ index: at, animated: true }); } }, [at]);
+  useEffect(() => { onReady?.(); }, []);
   if (at >= sheets.length) return null;
   return (
     <FlatList ref={list} data={[...sheets, null]} keyExtractor={(_, i) => String(i)} pagingEnabled showsVerticalScrollIndicator={false} initialScrollIndex={at} getItemLayout={(_, i) => ({ length: height, offset: height * i, index: i })}

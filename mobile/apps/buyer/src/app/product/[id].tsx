@@ -1,19 +1,22 @@
 import { useMemo, useState } from 'react';
-import { Pressable, Share, View, useWindowDimensions } from 'react-native';
+import { Platform, Pressable, Share, View, useWindowDimensions } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { LinearGradient } from 'expo-linear-gradient';
-import Animated, { FadeIn, interpolate, useAnimatedScrollHandler, useAnimatedStyle, useSharedValue } from 'react-native-reanimated';
+import Animated, { FadeIn, interpolate, useAnimatedScrollHandler, useAnimatedStyle, useSharedValue } from '@remai/core/src/anim';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ChevronRight, Share2, ShoppingBag, X, ZoomIn } from '@remai/core/src/icons';
-import { Bar, Button, Failed, IconButton, Loading, Photo, Pop, Press, Stepper, Txt, c, font, money, notify, tick, type Product } from '@remai/core';
+import { Bar, Button, Failed, IconButton, Loading, Photo, Pop, Press, Stepper, Txt, c, font, money, notify, photo as photoUrl, tick, type Product } from '@remai/core';
 import { flyToBag } from '../../components/fly';
 import { LikeButton, Price, ProductCard, inStock, saving } from '../../components/product-card';
 import { useCardWidth } from '../../components/product-grid';
 import { useBag, useBagCount } from '../../lib/bag';
 import { useCatalog, useCategories, useProduct, useProducts, useSettings } from '../../lib/data';
+import { goBack, openProduct } from '../../lib/morph';
 import { Lens } from '../../components/lens';
 import { useTakeLook } from '../../components/look-sheet';
 import { SWATCH, completeLook, mySize, useSizes } from '../../lib/world';
+
+const web = Platform.OS === 'web';
 
 export default function ProductScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -51,8 +54,9 @@ function Details({ p }: { p: Product }) {
   const y = useSharedValue(0);
   const onScroll = useAnimatedScrollHandler((e) => { y.value = e.contentOffset.y; });
   const chooseColor = (x: string) => { tick(); setColor(x); setQty(1); if (size && !has(x, size)) setSize(''); };
-  // The photo lags behind the page as it scrolls away, and stretches when pulled down.
-  const photo = useAnimatedStyle(() => ({ transform: [{ translateY: interpolate(y.value, [-200, 0, H], [-100, 0, H * 0.36], 'clamp') }, { scale: interpolate(y.value, [-200, 0], [1.3, 1], 'clamp') }] }));
+  // In the installed app the photo lags behind the page as it scrolls away, and stretches when pulled down. On the web it
+  // stays and the page slides over it, which the browser does by itself without a frame lost.
+  const photo = useAnimatedStyle(() => (web ? {} : { transform: [{ translateY: interpolate(y.value, [-200, 0, H], [-100, 0, H * 0.36], 'clamp') }, { scale: interpolate(y.value, [-200, 0], [1.3, 1], 'clamp') }] }));
 
   // Once the photo has gone, a deep wine bar carries the name behind the round buttons.
   const bar = useAnimatedStyle(() => ({ opacity: interpolate(y.value, [H - 130, H - 60], [0, 1], 'clamp') }));
@@ -67,10 +71,10 @@ function Details({ p }: { p: Product }) {
   return (
     <View style={{ flex: 1, backgroundColor: c.paper }}>
       <Animated.ScrollView onScroll={onScroll} scrollEventThrottle={16} contentContainerStyle={{ paddingBottom: 28 }}>
-        <View style={{ height: H, overflow: 'hidden', backgroundColor: c.line }}>
+        <View {...({ dataSet: { piece: p.id } } as object)} style={[{ height: H, overflow: 'hidden', backgroundColor: c.line }, web && shots[0] ? ({ position: 'sticky', top: 0, backgroundImage: `url("${photoUrl(shots[0], true)}")`, backgroundSize: 'cover', backgroundPosition: 'top' } as object) : null]}>
           <Animated.View style={[{ width: w, height: H }, photo]}>
             <Animated.View key={at} entering={FadeIn.duration(320)} style={{ flex: 1 }}>
-              <Photo path={shots[at]} contentPosition="top" priority="high" style={{ width: w, height: H }} accessibilityLabel={`${p.name}، صورة ${at + 1}`} />
+              <Photo path={shots[at]} contentPosition="top" priority="high" style={{ width: w, height: H, backgroundColor: 'transparent' }} accessibilityLabel={`${p.name}، صورة ${at + 1}`} />
               {lens ? <Lens path={shots[at]} w={w} h={H} start={0.38} /> : null}
             </Animated.View>
           </Animated.View>
@@ -81,7 +85,7 @@ function Details({ p }: { p: Product }) {
             </Press>
           ) : null}
         </View>
-        <View style={{ backgroundColor: c.paper, padding: 22, gap: 24 }}>
+        <View style={{ backgroundColor: c.paper, padding: 22, gap: 24, zIndex: 1 }}>
           {shots.length > 1 ? (
             <View style={{ position: 'absolute', top: -80, right: 16, flexDirection: 'row', gap: 8 }}>
               {shots.map((im, i) => (
@@ -152,7 +156,7 @@ function Details({ p }: { p: Product }) {
         <Txt v="heading" color="#FFF" numberOfLines={1} style={{ lineHeight: 40 }}>{p.name}</Txt>
       </Animated.View>
       <View pointerEvents="box-none" style={{ position: 'absolute', top: top + 8, left: 12, right: 12, flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-        <IconButton icon={ChevronRight} label="رجوع" size={26} color="#FFF" onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} />
+        <IconButton icon={ChevronRight} label="رجوع" size={26} color="#FFF" onPress={goBack} />
         <View style={{ flex: 1 }} pointerEvents="none" />
         <IconButton icon={Share2} label="شاركي القطعة" size={20} color="#FFF" onPress={() => Share.share({ message: `${p.name} من ريماي بـ ${money(p.price)}` }).catch(() => {})} />
         <LikeButton id={p.id} size={44} />
@@ -189,8 +193,8 @@ function CompleteLook({ p, extras, color }: { p: Product; extras: Product[]; col
       <Txt v="title">كمّلي الطلّة</Txt>
       <View style={{ flexDirection: 'row', gap: 10 }}>
         {extras.map((x) => (
-          <Press key={x.id} accessibilityRole="link" accessibilityLabel={`${x.name}، ${money(x.price)}`} onPress={() => router.push(`/product/${x.id}`)} style={{ flex: 1, gap: 6 }}>
-            <Photo path={x.images[0]} style={{ width: '100%', aspectRatio: 0.75, borderRadius: 4 }} />
+          <Press key={x.id} accessibilityRole="link" accessibilityLabel={`${x.name}، ${money(x.price)}`} onPress={(e) => openProduct(x.id, e.currentTarget)} style={{ flex: 1, gap: 6 }}>
+            <View {...({ dataSet: { photo: '' } } as object)}><Photo path={x.images[0]} small style={{ width: '100%', aspectRatio: 0.75, borderRadius: 4 }} /></View>
             <View><Txt numberOfLines={1}>{x.name}</Txt><Txt color={c.muted}>{money(x.price)}</Txt></View>
           </Press>
         ))}

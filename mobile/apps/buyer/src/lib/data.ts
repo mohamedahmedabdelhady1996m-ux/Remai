@@ -1,5 +1,5 @@
-import { keepPreviousData, useInfiniteQuery, useQuery } from '@tanstack/react-query';
-import { DEPARTMENTS, ORDER_FIELDS, PRODUCT_FIELDS, ask, supabase, useSession,
+import { keepPreviousData, queryOptions, useInfiniteQuery, useQuery } from '@tanstack/react-query';
+import { DEPARTMENTS, ORDER_FIELDS, PRODUCT_FIELDS, SUPABASE_URL, DEMO, ask, queryClient, supabase, useSession,
   type Category, type Department, type Order, type Product, type Settings, type Zone } from '@remai/core';
 
 import { understand } from './understand';
@@ -7,13 +7,15 @@ import { understand } from './understand';
 const SLOW = 10 * 60_000; // setup data that rarely changes
 const PAGE = 20;
 
-export const useSettings = () => useQuery({ queryKey: ['settings'], staleTime: 60_000, queryFn: () => ask<Settings>(supabase.from('store_settings').select('*').single()) });
+const settingsQuery = queryOptions({ queryKey: ['settings'], staleTime: 60_000, queryFn: () => ask<Settings>(supabase.from('store_settings').select('*').single()) });
+export const useSettings = () => useQuery(settingsQuery);
 export const useZones = () => useQuery({ queryKey: ['zones'], staleTime: SLOW, queryFn: () => ask<Zone[]>(supabase.from('shipping_zones').select('*').eq('active', true).order('id')) });
 /** Only the categories with something on sale, each with its newest product. An empty one is never shown to a customer. */
 export type Shelf = Category & { store_products: Pick<Product, 'images' | 'created_at'>[] };
-export const useCategories = () => useQuery({ queryKey: ['categories'], staleTime: 60_000, queryFn: () => ask<Shelf[]>(
+const categoriesQuery = queryOptions({ queryKey: ['categories'], staleTime: 60_000, queryFn: () => ask<Shelf[]>(
   supabase.from('product_categories').select('*,store_products!inner(images,created_at)').eq('active', true).eq('store_products.active', true).order('sort')
     .order('created_at', { referencedTable: 'store_products', ascending: false }).limit(1, { referencedTable: 'store_products' })) });
+export const useCategories = () => useQuery(categoriesQuery);
 /** The departments to show, each with the photo of its newest product. */
 export function useDepartments() {
   const cats = useCategories().data ?? [];
@@ -48,10 +50,18 @@ export function useProducts(given: Filter, enabled = true) {
     getNextPageParam: (last, all) => (last.length === PAGE ? all.length * PAGE : undefined),
   });
 }
-export const useFeatured = () => useQuery({ queryKey: ['featured'], queryFn: () => ask<Product[]>(supabase.from('store_products').select(PRODUCT_FIELDS).eq('active', true).eq('featured', true).order('created_at', { ascending: false }).limit(8)) });
+const featuredQuery = queryOptions({ queryKey: ['featured'], queryFn: () => ask<Product[]>(supabase.from('store_products').select(PRODUCT_FIELDS).eq('active', true).eq('featured', true).order('created_at', { ascending: false }).limit(8)) });
+export const useFeatured = () => useQuery(featuredQuery);
 /** The newest pieces, to complete looks from. */
-export const useCatalog = () => useQuery({ queryKey: ['catalog'], staleTime: 60_000, queryFn: () => ask<Product[]>(supabase.from('store_products').select(PRODUCT_FIELDS).eq('active', true).order('created_at', { ascending: false }).limit(60)) });
-export const useProduct = (id: string) => useQuery({ queryKey: ['product', id], queryFn: () => ask<Product>(supabase.from('store_products').select(PRODUCT_FIELDS).eq('id', id).single()) });
+const catalogQuery = queryOptions({ queryKey: ['catalog'], staleTime: 60_000, queryFn: () => ask<Product[]>(supabase.from('store_products').select(PRODUCT_FIELDS).eq('active', true).order('created_at', { ascending: false }).limit(60)) });
+export const useCatalog = () => useQuery(catalogQuery);
+/** A product she has just seen in a list opens at once; its price and stock are checked again behind it. */
+const seen = (id: string) => {
+  for (const [, d] of queryClient.getQueriesData<Product[] | { pages: Product[][] }>({ predicate: (q) => ['catalog', 'featured', 'products', 'bag'].includes(q.queryKey[0] as string) })) {
+    const p = (Array.isArray(d) ? d : d?.pages.flat())?.find((x) => x.id === id); if (p) return p;
+  }
+};
+export const useProduct = (id: string) => useQuery({ queryKey: ['product', id], placeholderData: () => seen(id), queryFn: () => ask<Product>(supabase.from('store_products').select(PRODUCT_FIELDS).eq('id', id).single()) });
 /** Live price and stock for a list of products (the bag, favourites). */
 export function useProductsById(ids: string[], key: string) {
   const list = [...new Set(ids)].sort();
@@ -78,4 +88,25 @@ export async function ensureUser() {
   const r = await supabase.auth.signInAnonymously();
   if (r.error) throw r.error;
   return r.data.user!;
+}
+
+/*
+ * The front of the store is remembered on the device, so that coming back shows it at once; it is checked again in the background.
+ * Only public things: products, categories and settings. Never orders or anything about her.
+ */
+const FRONT = [settingsQuery, categoriesQuery, featuredQuery, catalogQuery] as { queryKey: readonly unknown[] }[], KEEP = `remai-front-1${DEMO ? '-demo' : ''}${SUPABASE_URL.slice(8, 14)}`, WEEK = 7 * 86_400_000;
+export function openFront() {
+  if (typeof localStorage !== 'undefined') try {
+    for (const [i, { at, data }] of (JSON.parse(localStorage.getItem(KEEP) ?? '[]') as { at: number; data: unknown }[]).entries()) if (Date.now() - at < WEEK) queryClient.setQueryData(FRONT[i].queryKey, data, { updatedAt: at });
+    let t: ReturnType<typeof setTimeout>;
+    queryClient.getQueryCache().subscribe((e) => {
+      if (e.type !== 'updated' || e.action.type !== 'success' || !FRONT.some((f) => f.queryKey[0] === e.query.queryKey[0])) return;
+      clearTimeout(t); t = setTimeout(() => {
+        const all = FRONT.map((f) => queryClient.getQueryState(f.queryKey)); if (all.some((q) => !q?.data)) return;
+        try { localStorage.setItem(KEEP, JSON.stringify(all.map((q) => ({ at: q!.dataUpdatedAt, data: q!.data })))); } catch { /* full or private: it only opens slower */ }
+      }, 1500);
+    });
+  } catch { /* unreadable: start fresh */ }
+  // Asked for before anything is drawn, so the answers are on their way while the app is still getting up.
+  queryClient.prefetchQuery(settingsQuery); queryClient.prefetchQuery(categoriesQuery); queryClient.prefetchQuery(featuredQuery); queryClient.prefetchQuery(catalogQuery);
 }

@@ -2,7 +2,7 @@ import { useEffect } from 'react';
 import { StyleSheet, View, useWindowDimensions } from 'react-native';
 import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
-import Animated, { Easing, interpolate, runOnJS, useAnimatedStyle, useReducedMotion, useSharedValue, withDelay, withTiming } from 'react-native-reanimated';
+import Animated, { Easing, interpolate, runOnJS, useAnimatedStyle, useReducedMotion, useSharedValue, withDelay, withTiming } from '@remai/core/src/anim';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 const FOLDS = ['#5E0523', '#C70F4B', '#8E0A35', '#E11D5C', '#7B082D', '#C70F4B', '#5E0523'] as const;

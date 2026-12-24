@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { View } from 'react-native';
-import Animated, { Easing, useAnimatedProps, useReducedMotion, useSharedValue, withDelay, withTiming } from 'react-native-reanimated';
+import Animated, { Easing, useAnimatedProps, useReducedMotion, useSharedValue, withDelay, withTiming } from './anim';
 import Svg, { Defs, LinearGradient, Path, Stop } from 'react-native-svg';
 import { c, font } from './theme';
 import { Txt } from './ui';

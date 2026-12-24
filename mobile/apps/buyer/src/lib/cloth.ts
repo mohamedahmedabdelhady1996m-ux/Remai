@@ -3,15 +3,19 @@
  * (Verlet, as in game cloth), air pushes against its folds, and a soft pull brings it back to lying flat.
  * Units: the screen is 2 tall and 2 * aspect wide, centred on zero; z comes towards the viewer.
  */
-export const NX = 38, NY = 76;
+// A phone that has shown itself slow, or has little to work with, gets a coarser weave. It still folds like silk.
+const nav = globalThis.navigator as (Navigator & { deviceMemory?: number }) | undefined;
+export const pace = { weak: (nav?.hardwareConcurrency ?? 8) <= 4 || (nav?.deviceMemory ?? 8) <= 3 };
+try { if (globalThis.localStorage?.getItem('remai-pace')) pace.weak = true; } catch { /* private browsing */ }
+export const NX = pace.weak ? 22 : 30, NY = pace.weak ? 44 : 60;
 const N = NX * NY, OVER = 1.05; // a little larger than the screen, so its edge never shows at rest
 
 export class Cloth {
   p = new Float32Array(N * 3); q = new Float32Array(N * 3); home = new Float32Array(N * 3); n = new Float32Array(N * 3);
   mode: 'flat' | 'held' | 'away' | 'back' = 'flat';
   t = 0; // seconds in this mode
-  care = 7; // passes over the links each step; fewer on a weak phone
-  private dx = 0; private dy = 0; private grip = new Float32Array(N); private off = new Float32Array(N * 2); private hx = 0; private hy = 0; private vx = 0;
+  care = pace.weak ? 5 : 8; // passes over the links each step
+  private dx = 0; private dy = 0; private grip = new Float32Array(N); private off = new Float32Array(N * 2); private hx = 0; private hy = 0; private vx = 0; private last = 1 / 60;
 
   constructor(public aspect: number) {
     this.dx = (2 * aspect * OVER) / (NX - 1); this.dy = (2 * OVER) / (NY - 1);
@@ -38,8 +42,10 @@ export class Cloth {
   step(dt: number, time: number) {
     if (this.mode === 'flat') return;
     this.t += dt;
+    // Any frame rate moves the same: what was tuned at 90 steps a second is stretched to the length of this one.
+    const keep = dt / this.last, beat = dt * 90; this.last = dt;
     const { p, q, n, home, grip, off } = this, d2 = dt * dt, away = this.mode === 'away', held = this.mode === 'held', back = this.mode === 'back';
-    const damp = back ? 0.90 : away ? 0.985 : 0.95, pull = back ? 40 + this.t * 130 : held ? 3.2 : 0, side = Math.max(-1, Math.min(1, this.vx * 40)) || 0.35;
+    const damp = keep * Math.pow(back ? 0.90 : away ? 0.985 : 0.95, beat), holdOn = 1 - Math.pow(0.45, beat), pull = back ? 40 + this.t * 130 : held ? 3.2 : 0, side = Math.max(-1, Math.min(1, this.vx * 40)) || 0.35;
     for (let i = 0, k = 0; i < N * 3; i += 3, k++) {
       const x = p[i], y = p[i + 1], z = p[i + 2];
       const vx = (x - q[i]) * damp, vy = (y - q[i + 1]) * damp, vz = (z - q[i + 2]) * damp;
@@ -53,9 +59,9 @@ export class Cloth {
       if (away) { const row = home[i + 1]; const up = Math.min(1, this.t * 3.2) * (13 + 5 * row + 9 * grip[k]); ay += up; ax += side * up * 0.32; az += 2.4 * Math.sin(x * 4 + this.t * 6) + 1.2; }
       q[i] = x; q[i + 1] = y; q[i + 2] = z;
       p[i] = x + vx + ax * d2; p[i + 1] = y + vy + ay * d2; p[i + 2] = z + vz + az * d2;
-      if (held && grip[k] > 0.02) { const g = grip[k] * 0.55; p[i] += (this.hx + off[k * 2] * 0.86 - p[i]) * g; p[i + 1] += (this.hy + off[k * 2 + 1] * 0.92 - p[i + 1]) * g; p[i + 2] += (0.16 * grip[k] - p[i + 2]) * g; }
+      if (held && grip[k] > 0.02) { const g = grip[k] * holdOn; p[i] += (this.hx + off[k * 2] * 0.86 - p[i]) * g; p[i + 1] += (this.hy + off[k * 2 + 1] * 0.92 - p[i + 1]) * g; p[i + 2] += (0.16 * grip[k] - p[i + 2]) * g; }
     }
-    const rounds = back ? 3 : this.care;
+    const rounds = back ? 4 : this.care;
     for (let r = 0; r < rounds; r++) { this.links(1, 0, this.dx, 1); this.links(0, 1, this.dy, 1); this.links(1, 1, Math.hypot(this.dx, this.dy), 0.4); this.links(-1, 1, Math.hypot(this.dx, this.dy), 0.4); this.links(3, 0, this.dx * 3, 0.3); this.links(0, 3, this.dy * 3, 0.45); if (r % 3 === 0) { this.links(6, 0, this.dx * 6, 0.12); this.links(0, 8, this.dy * 8, 0.3); } }
     this.normals();
     if (back) { let far = 0; for (let i = 0; i < N * 3; i += 7) far = Math.max(far, Math.abs(p[i] - home[i])); if ((far < 0.002 && this.t > 0.3) || this.t > 1.6) this.lay(); }

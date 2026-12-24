@@ -1,7 +1,6 @@
 import { useEffect } from 'react';
 import { Pressable, View } from 'react-native';
-import { router } from 'expo-router';
-import Animated, { Easing, useAnimatedStyle, useReducedMotion, useSharedValue, withDelay, withTiming } from 'react-native-reanimated';
+import Animated, { Easing, useAnimatedStyle, useReducedMotion, useSharedValue, withDelay, withTiming } from '@remai/core/src/anim';
 import { ChevronUp } from '@remai/core/src/icons';
 import { Photo, Press, Txt, c, font, money, type Product } from '@remai/core';
 import { useTakeLook } from './look-sheet';
@@ -16,11 +15,11 @@ function Rise({ go, i, children }: { go: boolean; i: number; children: React.Rea
 }
 
 /** What is said over a look: its name, its price, and one button for all of it. */
-export function LookWords({ p, extras, go, hint }: { p: Product; extras: Product[]; go: boolean; hint: boolean }) {
+export function LookWords({ p, extras, go, hint, onOpen }: { p: Product; extras: Product[]; go: boolean; hint: boolean; onOpen: () => void }) {
   const all = [p, ...extras], look = useTakeLook(all), total = all.reduce((n, x) => n + x.price, 0);
   return (
     <View style={{ paddingHorizontal: 22, gap: 18 }} pointerEvents="box-none">
-      <Pressable accessibilityRole="link" accessibilityLabel={`${p.name}، ${money(p.price)}`} onPress={() => router.push(`/product/${p.id}`)}>
+      <Pressable accessibilityRole="link" accessibilityLabel={`${p.name}، ${money(p.price)}`} onPress={onOpen}>
         <Rise go={go} i={0}><Txt v="hero" numberOfLines={2} style={{ fontSize: p.name.length > 15 ? 36 : 42, lineHeight: p.name.length > 15 ? 52 : 60 }}>{p.name}</Txt></Rise>
         <Rise go={go} i={1}><Txt color="#FFF" style={{ fontFamily: font.title, fontSize: 17, lineHeight: 28 }}>{money(p.price)}</Txt></Rise>
       </Pressable>

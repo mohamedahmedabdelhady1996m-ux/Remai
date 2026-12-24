@@ -4,9 +4,11 @@ import { Stack, usePathname } from 'expo-router';
 import { AppRoot, bar, c } from '@remai/core';
 import { Entrance } from '../components/entrance';
 import { FlyLayer } from '../components/fly';
+import { openFront } from '../lib/data';
 import { useCurtain } from '../lib/curtain';
 
 bar.light = true;
+openFront();
 
 export default function Layout() {
   const path = usePathname();

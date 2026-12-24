@@ -3,7 +3,7 @@
  * buyer app shows up in the owner app. Left out of real builds. */
 type Row = Record<string, any>;
 type DB = Record<string, Row[]>;
-const KEY = 'remai-demo-8';
+const KEY = 'remai-demo-9';
 const H = 3_600_000;
 const ago = (h: number) => new Date(Date.now() - h * H).toISOString();
 const round = (n: number) => Math.round(n * 100) / 100;
@@ -57,7 +57,7 @@ function seed(): DB {
   const products: Row[] = [], variants: Row[] = [], costs: Row[] = [];
   PRODUCTS.forEach(([name, category, price, before, cost, photos, colors, sizes, stock, featured, description], i) => {
     const id = `00000000-0000-4000-8000-${String(i + 1).padStart(12, '0')}`;
-    products.push({ id, category_id: cats.find((c) => c.name === category)!.id, name, description, price, compare_at_price: before, images: photos.map((x) => `${x}.jpg`), featured, active: true, sample: true, created_at: ago(i * 5 + 1), search: norm(`${name} ${description}`) });
+    products.push({ id, category_id: cats.find((c) => c.name === category)!.id, name, description, price, compare_at_price: before, images: photos.map((x) => `${x}.webp`), featured, active: true, sample: true, created_at: ago(i * 5 + 1), search: norm(`${name} ${description}`) });
     costs.push({ product_id: id, cost });
     let sort = 0;
     for (const color of colors.length ? colors : ['']) (sizes.length ? sizes : ['']).forEach((size, k) => { variants.push({ id: `00000000-0000-4000-9000-${String((i + 1) * 100 + sort).padStart(12, '0')}`, product_id: id, size, color, stock: stock[k], sort, active: true }); sort++; });
