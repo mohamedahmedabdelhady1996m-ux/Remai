@@ -2,6 +2,8 @@
 # Opens both apps on an emulator and keeps pictures of what is seen, from the first moment.
 out="$1/screens"; mkdir -p "$out"
 adb wait-for-device
+for i in $(seq 30); do adb shell ping -c1 -W1 8.8.8.8 >/dev/null 2>&1 && break; sleep 1; done # the phone's network comes up a little after the phone; it may not answer pings at all
+sleep 5
 adb shell settings put secure immersive_mode_confirmations confirmed
 for x in buyer:com.remai.shop owner:com.remai.owner; do
   n="${x%%:*}"; id="${x##*:}"
@@ -9,7 +11,7 @@ for x in buyer:com.remai.shop owner:com.remai.owner; do
   adb logcat -c
   adb shell screenrecord --time-limit 14 --bit-rate 8000000 /sdcard/$n.mp4 & rec=$!
   sleep 1; adb shell am start -W -n "$id/com.remai.shell.MainActivity" | tee "$out/$n-start.txt"
-  for i in 1 2 3 4 5; do adb exec-out screencap -p > "$out/$n-$i.png"; sleep 1.5; done
+  for i in 1 2 3 4 5; do adb exec-out screencap -p > "$out/$n-$i.png"; sleep 3; done
   wait $rec; adb pull /sdcard/$n.mp4 "$out/$n.mp4"
   adb logcat -d | grep -iE "chromium|AndroidRuntime|remai" | tail -80 > "$out/$n-log.txt"
 done
