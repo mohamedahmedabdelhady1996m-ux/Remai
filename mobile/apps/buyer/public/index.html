@@ -27,9 +27,9 @@ var N=navigator,D=document,still=matchMedia('(prefers-reduced-motion: reduce)').
 function load(){return code||(code=new Promise(function(ok,no){var s=D.createElement('script');s.src=R.base+'entrance.js'+V;s.onload=ok;s.onerror=function(){code=null;no()};D.head.appendChild(s)}))}
 /* The store's own artwork, cut out of its black. Every picture has the same frame, so they lie exactly over one another. */
 function logo(box,w,up,name){var m=D.createElement('div'),pics=[];m.className='mr';m.style.cssText='width:'+w+'px;height:'+w*1.06855+'px;transform:translateY('+-up+'px)';
-  function pic(f,into,first){var i=new Image();i.alt='';i.decoding='async';if(first)i.fetchPriority='high';i.src=R.base+'logo-'+f+'.webp'+V;into.appendChild(i);var d=i.decode?i.decode():new Promise(function(ok,no){i.onload=ok;i.onerror=no});pics.push(d);return d}
+  function pic(f,into,first){var i=new Image();i.alt='';i.decoding='async';i.fetchPriority=first?'high':'low';i.src=R.base+'logo-'+f+'.webp'+V;into.appendChild(i);var d=i.decode?i.decode():new Promise(function(ok,no){i.onload=ok;i.onerror=no});pics.push(d);return d}
   function el(c,into){var e=D.createElement('div');if(c)e.className=c;(into||m).appendChild(e);return e}
-  el('glow');var art=el('mark'),big=w*(devicePixelRatio||1)>1300?'-l':'';box.appendChild(m);
+  el('glow');var art=el('mark'),big=w*(devicePixelRatio||1)>1300?'-l':w*(devicePixelRatio||1)>800?'':'-s';box.appendChild(m);
   return{el:m,art:art,mark:pic('mark'+big,art,true),rest:function(){if(name){pic('name'+big,el('name',el('nameout')))}pic('lit',el('',el('beam')));return Promise.all(pics)}}}
 function scene(box,o){var it=null,off=false,left=false,L=o.logo||logo(box,Math.min(innerWidth*.74,innerHeight*.52),innerHeight*(innerWidth>innerHeight?.12:.1),false),ok=0;if(!o.logo)L.el.style.opacity=0;
   var opt={dir:R.base,v:V,weak:weak,rate:o.rate,mode:o.mode,logo:L.el,open:o.open,end:o.end,fail:o.fail,ready:both};function both(){if(++ok===2&&!off)o.ready()}

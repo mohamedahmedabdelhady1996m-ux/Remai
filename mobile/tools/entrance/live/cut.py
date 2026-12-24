@@ -26,7 +26,7 @@ for nm,al in(('mark',mark),('name',name)):
     r=c.copy();r.putalpha(al);out[nm]=r
 D='/home/user/remai/mobile/apps/buyer/public/'
 for nm,r in out.items():
-    for t,w in(('',1240),('-l',2100)):
+    for t,w in(('-s',800),('',1240),('-l',2100)):
         q=r.resize((w,round(H*w/W)),Image.LANCZOS);f=D+'logo-'+nm+t+'.webp';q.save(f,quality=84,method=6,alpha_quality=95)
 # the same gold with the light right on it
 b=np.asarray(c).astype('f4')/255;L=b.max(2,keepdims=True);b=1-(1-b)*(1-b*np.array([1,.93,.72])*(.35+.9*L**2));b=np.clip(b*1.12,0,1)
