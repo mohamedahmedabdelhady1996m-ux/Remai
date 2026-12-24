@@ -41,7 +41,12 @@ jobs:
         run: |
           gh release view apk-design >/dev/null 2>&1 || gh release create apk-design --prerelease --target "$GITHUB_SHA" --title "Remai, new design (test)" --notes "Test build of the new design for Android."
           gh release upload apk-design "$RUNNER_TEMP"/remai-buyer.apk "$RUNNER_TEMP"/remai-owner.apk --clobber
-      - name: Try the buyer app on an emulator
+      - name: Let the emulator use the machine's own speed
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - name: Try the apps on an emulator
+        timeout-minutes: 9
         id: emulator
         continue-on-error: true
         uses: reactivecircus/android-emulator-runner@v2
