@@ -11,3 +11,11 @@
   Cache-Control: public, max-age=31536000, immutable
 /*.mp4
   Cache-Control: public, max-age=31536000, immutable
+/*.bin
+  Cache-Control: public, max-age=31536000, immutable
+/silk-*
+  Cache-Control: public, max-age=31536000, immutable
+/shade.webp
+  Cache-Control: public, max-age=31536000, immutable
+/entrance.js
+  Cache-Control: public, max-age=31536000, immutable
