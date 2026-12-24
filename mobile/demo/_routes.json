@@ -1,0 +1,1 @@
+{ "version": 1, "include": ["/shop/*", "/owner/*"], "exclude": ["/shop/_expo/*", "/owner/_expo/*", "/shop/assets/*", "/owner/assets/*", "/shop/*.*", "/owner/*.*"] }

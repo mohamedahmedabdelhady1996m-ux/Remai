@@ -41,3 +41,13 @@ PGHOST=localhost PGUSER=postgres PGPASSWORD=... npm run test:db
 ## Clickable preview
 
 `mobile/demo/build.sh` builds both apps with sample products and no database (`EXPO_PUBLIC_DEMO=1`) into `mobile/demo/dist`: the buyer app at `/shop/`, the owner app at `/owner/`. The pretend store is `packages/core/src/demo.ts`; it is left out of real builds. Photos in `demo/photos` are from Unsplash or AI-made and are for the preview only.
+
+## Hosting: Cloudflare Pages
+
+Three Pages projects, each a plain folder of files. `public/_headers` and `public/_redirects` in each app set the headers and send every address to the app. Try one locally with `npx wrangler pages dev <folder>`.
+
+| Project | Build (from `mobile/`) | Folder |
+| --- | --- | --- |
+| Buyer | `cd apps/buyer && npx expo export -p web` | `apps/buyer/dist` |
+| Owner | `cd apps/owner && npx expo export -p web` | `apps/owner/dist` |
+| Preview | `demo/build.sh` | `demo/dist` |

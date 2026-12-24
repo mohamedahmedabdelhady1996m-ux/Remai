@@ -13,4 +13,4 @@ one() {
 one buyer shop
 one owner owner
 cp -r demo/photos "$out/"
-cp demo/index.html demo/campaign.jpg "$out/"
+cp demo/index.html demo/campaign.jpg demo/_worker.js demo/_routes.json demo/_headers "$out/"
