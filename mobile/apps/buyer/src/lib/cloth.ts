@@ -6,7 +6,7 @@
 // A phone that has shown itself slow, or has little to work with, gets a coarser weave. It still folds like silk.
 const nav = globalThis.navigator as (Navigator & { deviceMemory?: number }) | undefined;
 export const pace = { weak: (nav?.hardwareConcurrency ?? 8) <= 4 || (nav?.deviceMemory ?? 8) <= 3 };
-try { if (globalThis.localStorage?.getItem('remai-pace')) pace.weak = true; } catch { /* private browsing */ }
+try { if (globalThis.localStorage?.getItem('remai-pace-2')) pace.weak = true; } catch { /* private browsing */ }
 export const NX = pace.weak ? 22 : 30, NY = pace.weak ? 44 : 60;
 const N = NX * NY, OVER = 1.05; // a little larger than the screen, so its edge never shows at rest
 

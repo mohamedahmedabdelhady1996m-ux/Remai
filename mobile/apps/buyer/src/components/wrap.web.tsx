@@ -9,7 +9,7 @@ export function Wrap({ children, leaving, onGone }: { children: ReactNode; leavi
   useEffect(() => {
     const box = holder.current!, plain = () => { box.style.background = c.velvet; say(true); };
     if (player.still) { plain(); return; }
-    return player.film(box, `${player.base}wrap.mp4?v=2`, { fail: plain, tick: (_, ended) => { if (ended) say(true); } });
+    return player.film(box, `${player.base}wrap${player.size}`, { fail: plain, tick: (_, ended) => { if (ended) say(true); } });
   }, []);
   useEffect(() => {
     if (!leaving) return;
@@ -17,7 +17,7 @@ export function Wrap({ children, leaving, onGone }: { children: ReactNode; leavi
     const end = (ms: number) => { if (done) return; done = true; box.style.transition = `opacity ${ms}ms`; box.style.opacity = '0'; setTimeout(onGone, ms); };
     if (player.still || box.style.background) { end(300); return; }
     const old = box.firstElementChild;
-    return player.film(box, `${player.base}film.mp4?v=2`, { from: 1.2, fail: () => end(300), tick: (t) => { old?.remove(); if (t > 1.95) end(380); } });
+    return player.film(box, `${player.base}film${player.size}`, { from: 0.1, fail: () => end(300), tick: (t) => { old?.remove(); if (t > 0.85) end(380); } });
   }, [leaving]);
   const on = said && !leaving;
   return (

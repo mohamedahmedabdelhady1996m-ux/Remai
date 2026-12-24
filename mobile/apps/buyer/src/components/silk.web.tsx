@@ -82,13 +82,15 @@ export function Silk(props: Props) {
     };
     const queue: (() => void)[] = [];
     let W = 0, H = 0, A = 0.46, cloth: Cloth, dead = false, raf = 0, last = 0, time = 0, dirty = 0, at = live.current.at, top = at; // `top` is the sheet the cloth is; `at` is the look she is on
-    let sharp = Math.min(devicePixelRatio || 1, pace.weak ? 1.5 : 2);
+    // Standing still the photograph always has every pixel the screen can show: it is drawn once. Only moving silk may use fewer.
+    const FULL = Math.min(devicePixelRatio || 1, 3); let swift = Math.min(FULL, pace.weak ? 1.5 : 2), sharp = FULL;
     // Nothing is drawn while nothing moves: `draws` asks for frames, and the loop stops by itself.
     const draws = (n: number) => { dirty = Math.max(dirty, n); if (!raf && !dead) { last = 0; raf = requestAnimationFrame(frame); } };
+    const fit = () => { canvas.width = Math.round(W * sharp); canvas.height = Math.round(H * sharp); gl.viewport(0, 0, canvas.width, canvas.height); };
     const size = () => {
       const b = el.getBoundingClientRect(); if (!b.width || !b.height) return;
       const w = Math.round(b.width * sharp), h = Math.round(b.height * sharp); if (cloth && canvas.width === w && canvas.height === h) return draws(2);
-      W = b.width; H = b.height; canvas.width = w; canvas.height = h; gl.viewport(0, 0, w, h); if (!cloth || A !== W / H) { A = W / H; cloth = new Cloth(A); flat = new Cloth(A); } draws(2);
+      W = b.width; H = b.height; fit(); if (!cloth || A !== W / H) { A = W / H; cloth = new Cloth(A); flat = new Cloth(A); } draws(2);
     };
 
     const draw = (i: number, c: Cloth, depth: number, zoom: number, dim: number) => {
@@ -131,12 +133,13 @@ export function Silk(props: Props) {
       if (moving) {
         const t0 = performance.now(), n = dt > 0.022 && slow < 3 ? 2 : 1; for (let i = 0; i < n; i++) cloth.step(dt / n, time);
         slow = slow * 0.8 + ((performance.now() - t0) / n) * 0.2; if (slow > 4 && cloth.care > 3) cloth.care--;
-        beat = beat * 0.9 + gap * 0.1; frames++;
+        beat = beat * 0.9 + Math.min(gap, 50) * 0.1; frames++;
       }
       if (cloth.mode === 'away' && cloth.gone) finish();
       moving = cloth.mode !== 'flat';
       const all = at >= sheets.length && !moving; canvas.style.pointerEvents = all ? 'none' : 'auto'; canvas.style.visibility = all ? 'hidden' : 'visible'; page.style.touchAction = all ? '' : 'none'; page.style.userSelect = all ? '' : 'none';
       if (all) { dirty = 0; return; }
+      if (sharp !== (moving ? swift : FULL)) { sharp = moving ? swift : FULL; fit(); }
       dirty--;
       const shown = moving ? Math.min(1, Math.max(0, (cloth.p[(NY - 1) * NX * 3 + 1 + (NX >> 1) * 3] + 1.05) / 2.1)) : 0; // how much of the sheet below is bare
       if (!lifting) live.current.onPull(shown);
@@ -148,7 +151,8 @@ export function Silk(props: Props) {
       if (moving || dirty > 0) { raf = requestAnimationFrame(frame); return; }
       // Resting.
       if (!first) rest(); while (queue.length) queue.shift()!();
-      if (frames > 40 && beat > 21 && sharp > 1.1) { frames = 0; beat = 0; sharp = Math.max(1.1, sharp - 0.4); stir(); size(); try { localStorage.setItem('remai-pace', '1'); } catch { /* private browsing */ } } // it struggled: fewer pixels from now on
+      if (frames > 40 && beat > 24 && swift > 1.2) { swift = Math.max(1.2, swift - 0.4); try { localStorage.setItem('remai-pace-2', '1'); } catch { /* private browsing */ } } // it struggled: fewer pixels in the next pull
+      if (frames > 40) { frames = 0; beat = 0; }
     };
     size(); const watch = new ResizeObserver(size); watch.observe(el);
     load(at);
