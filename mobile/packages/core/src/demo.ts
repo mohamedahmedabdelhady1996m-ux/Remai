@@ -3,7 +3,7 @@
  * buyer app shows up in the owner app. Left out of real builds. */
 type Row = Record<string, any>;
 type DB = Record<string, Row[]>;
-const KEY = 'remai-demo-6';
+const KEY = 'remai-demo-7';
 const H = 3_600_000;
 const ago = (h: number) => new Date(Date.now() - h * H).toISOString();
 const round = (n: number) => Math.round(n * 100) / 100;
@@ -20,28 +20,28 @@ const CATS: [string, string[]][] = [
 // name, category, price, price before, cost, photos, colours, sizes, stock per size, featured, description
 type P = [string, string, number, number | null, number, string[], string[], string[], number[], boolean, string];
 const PRODUCTS: P[] = [
-  ['فستان ستان نبيتي', 'فساتين', 1450, 1800, 720, ['gown', 'gown-2'], ['نبيتي', 'كحلي', 'أسود'], ['S', 'M', 'L', 'XL'], [3, 6, 4, 2], true, 'ستان تقيل بيقع على الجسم بنعومة، وسط متكسّر وفيونكة على الجنب. بطانة كاملة وكم طويل.'],
-  ['عباية كتان بتطريز دهبي', 'عبايات وإسدالات', 1290, null, 610, ['abaya', 'abaya-2'], ['بيج', 'أسود'], ['52', '54', '56', '58'], [2, 5, 4, 1], true, 'كتان خفيف للنهار والسهرة، بتطريز دهبي على الكم. مفتوحة من قدام بكباسين مخفية.'],
-  ['خاتم زيركون وردي', 'خواتم', 420, 560, 150, ['ring'], ['دهبي', 'فضي'], ['6', '7', '8'], [4, 5, 3], false, 'حجر زيركون وردي بإطار فصوص، مطلي دهب.'],
-  ['شنطة يد بقفل دهبي', 'شنط', 980, null, 460, ['bag-teal'], ['تركواز', 'أسود'], [], [3], true, 'شكل ثابت بيد قصيرة وحزام كتف بيتشال. جيب داخلي بسوستة.'],
-  ['كعب ستيليتو بيج', 'كعب', 760, null, 350, ['heels'], ['بيج'], ['37', '38', '39', '40'], [2, 4, 5, 2], false, 'كعب 8 سم بنعل داخلي مبطّن، لون بيمشي مع كل حاجة.'],
+  ['فستان ستان نبيتي', 'فساتين', 1450, 1800, 720, ['gown', 'gown-2', 'gown-cut'], ['نبيتي', 'كحلي', 'أسود'], ['S', 'M', 'L', 'XL'], [3, 6, 4, 2], true, 'ستان تقيل بيقع على الجسم بنعومة، وسط متكسّر وفيونكة على الجنب. بطانة كاملة وكم طويل.'],
+  ['عباية كتان بتطريز دهبي', 'عبايات وإسدالات', 1290, null, 610, ['abaya', 'abaya-2', 'abaya-cut'], ['بيج', 'أسود'], ['52', '54', '56', '58'], [2, 5, 4, 1], true, 'كتان خفيف للنهار والسهرة، بتطريز دهبي على الكم. مفتوحة من قدام بكباسين مخفية.'],
+  ['خاتم زيركون وردي', 'خواتم', 420, 560, 150, ['ring', 'ring-cut'], ['دهبي', 'فضي'], ['6', '7', '8'], [4, 5, 3], false, 'حجر زيركون وردي بإطار فصوص، مطلي دهب.'],
+  ['شنطة يد بقفل دهبي', 'شنط', 980, null, 460, ['bag-teal'], ['تركواز', 'أسود'], [], [3], false, 'شكل ثابت بيد قصيرة وحزام كتف بيتشال. جيب داخلي بسوستة.'],
+  ['كعب ستيليتو بيج', 'كعب', 760, null, 350, ['heels', 'heels-cut'], ['بيج'], ['37', '38', '39', '40'], [2, 4, 5, 2], false, 'كعب 8 سم بنعل داخلي مبطّن، لون بيمشي مع كل حاجة.'],
   ['سلسلة لؤلؤة', 'عقود', 340, null, 120, ['necklace'], ['دهبي'], [], [12], false, 'سلسلة رفيعة بلؤلؤة واحدة. طولها 42 سم وبتتوسع 5 سم.'],
-  ['فستان شيفون تركواز', 'فساتين', 1180, 1390, 560, ['teal', 'teal-2'], ['تركواز'], ['S', 'M', 'L'], [2, 3, 2], false, 'شيفون طبقات بيتحرك معاكي، كم واسع ووسط بأستك.'],
+  ['فستان شيفون تركواز', 'فساتين', 1180, 1390, 560, ['teal', 'teal-2', 'teal-cut'], ['تركواز'], ['S', 'M', 'L'], [2, 3, 2], true, 'شيفون طبقات بيتحرك معاكي، كم واسع ووسط بأستك.'],
   ['عباية سوداء مفتوحة', 'عبايات وإسدالات', 1090, null, 520, ['abaya-black', 'abaya-black-2'], ['أسود'], ['52', '54', '56'], [3, 4, 2], false, 'كريب أسود بقصّة مستقيمة، بتتلبس مفتوحة فوق أي طقم.'],
   ['عقد سلاسل طبقات', 'عقود', 390, 480, 140, ['layers'], ['دهبي'], [], [9], false, 'تلات سلاسل في قطعة واحدة، بميدالية. مطلي دهب.'],
-  ['شنطة جلد هافان', 'شنط', 1150, null, 590, ['bag-tan'], ['جملي'], [], [4], false, 'واسعة تشيل اليوم كله، بجيبين قدام وحزام كتف.'],
-  ['فستان قطيفة نبيتي', 'فساتين', 890, null, 410, ['cord'], ['نبيتي', 'زيتي'], ['M', 'L', 'XL'], [4, 4, 2], false, 'قطيفة مضلّعة بجيوب، طوله تحت الركبة.'],
+  ['شنطة جلد هافان', 'شنط', 1150, null, 590, ['bag-tan', 'bag-tan-cut'], ['جملي'], [], [4], false, 'واسعة تشيل اليوم كله، بجيبين قدام وحزام كتف.'],
+  ['فستان قطيفة نبيتي', 'فساتين', 890, null, 410, ['cord', 'cord-cut'], ['نبيتي', 'زيتي'], ['M', 'L', 'XL'], [4, 4, 2], false, 'قطيفة مضلّعة بجيوب، طوله تحت الركبة.'],
   ['طرحة شيفون وردي', 'طرح وإيشاربات', 145, null, 55, ['scarf'], ['وردي', 'أوف وايت', 'بيج'], [], [20], false, 'شيفون ناعم مابيزحلقش، مقاس 75 في 190 سم.'],
   ['غوايش دهبي', 'أساور', 280, null, 95, ['cuffs'], ['دهبي'], [], [7], false, 'طقم غوايش بيتلبس سوا أو كل واحدة لوحدها.'],
   ['حلق قمر', 'حلقان', 190, 240, 60, ['hoop'], ['دهبي', 'فضي'], [], [11], false, 'حلق صغير خفيف على الودن طول اليوم.'],
-  ['قميص أبيض كلاسيك', 'بلوزات وتيشرتات', 520, null, 230, ['shirt'], ['أبيض'], ['S', 'M', 'L'], [5, 6, 3], false, 'قطن بقصّة مريحة، بيتلبس جوه أو بره البنطلون.'],
+  ['قميص أبيض كلاسيك', 'بلوزات وتيشرتات', 520, null, 230, ['shirt', 'shirt-cut'], ['أبيض'], ['S', 'M', 'L'], [5, 6, 3], true, 'قطن بقصّة مريحة، بيتلبس جوه أو بره البنطلون.'],
   ['روج مات روز', 'ميك أب', 210, null, 85, ['lipstick'], ['روز'], [], [14], false, 'لون روز طبيعي بثبات طويل.'],
   ['طقم فرش وميك أب', 'ميك أب', 650, 790, 310, ['makeup'], [], [], [5], false, 'فرش وروج وبلاشر وكونتور في طقم واحد.'],
-  ['نضارة شمس دايرة', 'نضارات', 330, null, 120, ['sunglasses'], ['دهبي'], [], [8], false, 'إطار معدن رفيع وعدسة خضرا.'],
+  ['نضارة شمس دايرة', 'نضارات', 330, null, 120, ['sunglasses', 'sunglasses-cut'], ['دهبي'], [], [8], false, 'إطار معدن رفيع وعدسة خضرا.'],
   ['خاتم سوليتير', 'خواتم', 470, null, 180, ['ring-dark'], ['فضي'], ['6', '7', '8'], [2, 0, 3], false, 'فص كبير في النص وفصوص على الجنبين.'],
   ['أسورة سلسلة', 'أساور', 260, null, 90, ['chain'], ['دهبي'], [], [2], false, 'سلسلة حلقات بقفل محكم.'],
-  ['بونشو كروشيه', 'بلوزات وتيشرتات', 480, null, 210, ['poncho'], ['أوف وايت'], [], [6], false, 'شغل كروشيه بشراشيب، مقاس واحد.'],
-  ['كعب مشجّر', 'كعب', 820, 950, 390, ['pumps'], ['أزرق'], ['37', '38', '39'], [1, 3, 2], false, 'قماش مشجّر بكعب 10 سم.'],
+  ['بونشو كروشيه', 'بلوزات وتيشرتات', 480, null, 210, ['poncho', 'poncho-cut'], ['أوف وايت'], [], [6], false, 'شغل كروشيه بشراشيب، مقاس واحد.'],
+  ['كعب مشجّر', 'كعب', 820, 950, 390, ['pumps', 'pumps-cut'], ['أزرق'], ['37', '38', '39'], [1, 3, 2], false, 'قماش مشجّر بكعب 10 سم.'],
 ];
 const PEOPLE: [string, number][] = [['سارة محمود', 1], ['نورهان علي', 4], ['آية حسن', 2], ['منة إبراهيم', 8], ['هدير سمير', 1], ['ياسمين خالد', 3], ['دينا مصطفى', 12], ['رنا أشرف', 1], ['مي طارق', 10], ['إسراء جمال', 2], ['فاطمة سعيد', 4], ['شيماء عادل', 1], ['ندى وليد', 13], ['مريم أحمد', 2]];
 const STEPS = ['new', 'confirmed', 'shipped', 'delivered'];
@@ -57,7 +57,7 @@ function seed(): DB {
   const products: Row[] = [], variants: Row[] = [], costs: Row[] = [];
   PRODUCTS.forEach(([name, category, price, before, cost, photos, colors, sizes, stock, featured, description], i) => {
     const id = `00000000-0000-4000-8000-${String(i + 1).padStart(12, '0')}`;
-    products.push({ id, category_id: cats.find((c) => c.name === category)!.id, name, description, price, compare_at_price: before, images: photos.map((x) => `${x}.jpg`), featured, active: true, sample: true, created_at: ago(i * 5 + 1), search: norm(`${name} ${description}`) });
+    products.push({ id, category_id: cats.find((c) => c.name === category)!.id, name, description, price, compare_at_price: before, images: photos.map((x) => `${x}.${x.endsWith('-cut') ? 'webp' : 'jpg'}`), featured, active: true, sample: true, created_at: ago(i * 5 + 1), search: norm(`${name} ${description}`) });
     costs.push({ product_id: id, cost });
     let sort = 0;
     for (const color of colors.length ? colors : ['']) (sizes.length ? sizes : ['']).forEach((size, k) => { variants.push({ id: `00000000-0000-4000-9000-${String((i + 1) * 100 + sort).padStart(12, '0')}`, product_id: id, size, color, stock: stock[k], sort, active: true }); sort++; });
@@ -215,6 +215,8 @@ function matches(row: Row, col: string, cond: string): boolean {
   if (op === 'eq') return String(x) === v;
   if (op === 'is') return String(x ?? null) === v;
   if (op === 'gt') return x > v;
+  if (op === 'lte') return Number(x) <= Number(v);
+  if (op === 'gte') return Number(x) >= Number(v);
   if (op === 'in') return v.slice(1, -1).split(',').map((s) => s.replace(/^"|"$/g, '')).includes(String(x));
   if (op === 'like' || op === 'ilike') return norm(String(x)).includes(norm(v.replace(/%/g, '')));
   return true;
@@ -242,7 +244,10 @@ export const demoFetch: typeof fetch = async (input, init) => {
   }
   const table = (d[name] ??= []);
   let rows = table;
-  for (const [k, v] of url.searchParams) if (!['select', 'order', 'limit', 'offset', 'on_conflict', 'columns'].includes(k) && !k.includes('.')) rows = rows.filter((r) => matches(r, k, v));
+  for (const [k, v] of url.searchParams) if (!['select', 'order', 'limit', 'offset', 'on_conflict', 'columns', 'or', 'hue'].includes(k) && !k.includes('.')) rows = rows.filter((r) => matches(r, k, v));
+  const hues = url.searchParams.get('hue.color');
+  if (hues) rows = rows.filter((p) => d.product_variants.some((v) => v.product_id === p.id && v.active && matches(v, 'color', hues)));
+  for (const any of url.searchParams.getAll('or')) rows = rows.filter((r) => any.slice(1, -1).split(',').some((x) => { const [k, ...v] = x.split('.'); return matches(r, k, v.join('.')); }));
   if (method === 'PATCH') { rows.forEach((r) => Object.assign(r, body)); save(d); return json([]); }
   if (method === 'DELETE') { d[name] = table.filter((r) => !rows.includes(r)); save(d); return json([]); }
   if (method === 'POST') {

@@ -13,11 +13,11 @@ import { errorText, photo } from './format';
 
 // ------------------------------------------------------------------ text
 const T = StyleSheet.create({
-  hero: { fontFamily: font.title, fontSize: 42, lineHeight: 62, color: '#FFF' },
-  title: { fontFamily: font.title, fontSize: 27, lineHeight: 42, color: c.ink },
-  heading: { fontFamily: font.title, fontSize: 21, lineHeight: 33, color: c.ink },
-  body: { fontFamily: font.body, fontSize: 15, lineHeight: 24, color: c.ink },
-  strong: { fontFamily: font.bold, fontSize: 15, lineHeight: 24, color: c.ink },
+  hero: { fontFamily: font.title, fontSize: 46, lineHeight: 60, color: '#FFF' },
+  title: { fontFamily: font.title, fontSize: 31, lineHeight: 42, color: c.ink },
+  heading: { fontFamily: font.title, fontSize: 23, lineHeight: 32, color: c.ink },
+  body: { fontFamily: font.body, fontSize: 14.5, lineHeight: 24, color: c.ink },
+  strong: { fontFamily: font.bold, fontSize: 14.5, lineHeight: 24, color: c.ink },
   small: { fontFamily: font.body, fontSize: 13, lineHeight: 20, color: c.muted },
   number: { fontFamily: font.bold, fontSize: 26, lineHeight: 36, color: c.ink },
 });
@@ -37,13 +37,13 @@ type Kind = 'primary' | 'gold' | 'outline' | 'plain' | 'danger';
 export function Button({ title, kind = 'primary', icon: Icon, busy, disabled, style, ...p }:
   Omit<PressableProps, 'style' | 'children'> & { title: string; kind?: Kind; icon?: LucideIcon; busy?: boolean; style?: StyleProp<ViewStyle> }) {
   const off = disabled || busy;
-  const fg = { primary: c.goldLight, gold: c.box, outline: c.ink, plain: c.goldInk, danger: c.rose }[kind];
+  const fg = { primary: '#FFFFFF', gold: c.box, outline: c.ink, plain: c.goldInk, danger: c.rose }[kind];
   return (
     <Pressable accessibilityRole="button" accessibilityState={{ disabled: !!off, busy: !!busy }} disabled={off} {...p}
       style={({ pressed }) => [s.btn, s[kind], { opacity: disabled && !busy ? 0.4 : 1, transform: [{ scale: pressed ? 0.97 : 1 }] }, style]}>
       {busy ? <ActivityIndicator color={fg} /> : <>
         {Icon ? <Icon size={19} color={fg} /> : null}
-        <Text style={{ fontFamily: font.bold, fontSize: 16, lineHeight: 24, color: fg, textAlign: 'center' }}>{title}</Text>
+        <Text style={{ fontFamily: font.bold, fontSize: 15.5, lineHeight: 24, color: fg, textAlign: 'center' }}>{title}</Text>
       </>}
     </Pressable>
   );
@@ -59,7 +59,7 @@ export function Chip({ title, on, onPress, disabled }: { title: string; on?: boo
   return (
     <Pressable accessibilityRole="button" accessibilityState={{ selected: !!on, disabled: !!disabled }} onPress={onPress} disabled={disabled}
       style={[s.chip, on && s.chipOn, disabled && { opacity: 0.4 }]}>
-      <Text style={{ fontFamily: font.medium, fontSize: 14, lineHeight: 22, color: on ? c.goldLight : c.ink, textDecorationLine: disabled ? 'line-through' : 'none' }}>{title}</Text>
+      <Text style={{ fontFamily: font.medium, fontSize: 14, lineHeight: 22, color: on ? '#FFF' : c.ink, textDecorationLine: disabled ? 'line-through' : 'none' }}>{title}</Text>
     </Pressable>
   );
 }
@@ -164,7 +164,7 @@ export function Photo({ path, small, style, ...p }: Omit<ImageProps, 'source'> &
 }
 
 // ------------------------------------------------------------------ sheets, questions and notices
-export function Sheet({ open, onClose, title, children }: { open: boolean; onClose: () => void; title: string; children: ReactNode }) {
+export function Sheet({ open, onClose, title, children, footer }: { open: boolean; onClose: () => void; title: string; children: ReactNode; footer?: ReactNode }) {
   const { bottom } = useSafeAreaInsets();
   return (
     <Modal visible={open} transparent animationType="slide" onRequestClose={onClose}>
@@ -177,6 +177,7 @@ export function Sheet({ open, onClose, title, children }: { open: boolean; onClo
               <IconButton icon={X} label="قفل النافذة" onPress={onClose} />
             </View>
             <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ gap: 14 }}>{children}</ScrollView>
+            {footer}
           </View>
         </KeyboardAvoidingView>
       </Rtl>
@@ -220,24 +221,24 @@ export function Host() {
 }
 
 const s = StyleSheet.create({
-  btn: { minHeight: 52, borderRadius: 14, paddingHorizontal: 20, paddingVertical: 12, flexDirection: 'row', gap: 8, alignItems: 'center', justifyContent: 'center' },
-  primary: { backgroundColor: c.box },
+  btn: { minHeight: 54, borderRadius: 27, paddingHorizontal: 20, paddingVertical: 12, flexDirection: 'row', gap: 8, alignItems: 'center', justifyContent: 'center' },
+  primary: { backgroundColor: c.velvet },
   gold: { backgroundColor: c.goldLight },
   outline: { borderWidth: 1.5, borderColor: c.ink },
   plain: {},
   danger: { backgroundColor: c.roseTint },
   iconBtn: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
   chip: { minHeight: 40, minWidth: 44, borderRadius: 20, paddingHorizontal: 16, alignItems: 'center', justifyContent: 'center', backgroundColor: c.paper, borderWidth: 1, borderColor: c.line },
-  chipOn: { backgroundColor: c.box, borderColor: c.box },
+  chipOn: { backgroundColor: c.velvet, borderColor: c.velvet },
   input: { minHeight: 50, borderRadius: 12, borderWidth: 1.5, borderColor: c.line, backgroundColor: c.paper, paddingHorizontal: 14, paddingVertical: 11, fontFamily: font.body, fontSize: 16, color: c.ink, ...(Platform.OS === 'web' ? ({ outlineStyle: 'none' } as unknown as TextStyle) : null) },
   toggle: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 48 },
   track: { width: 52, height: 30, borderRadius: 15, backgroundColor: '#CDBDBE', padding: 3 },
   knob: { width: 24, height: 24, borderRadius: 12, backgroundColor: c.paper },
   stepper: { alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', borderWidth: 1, borderColor: c.line, borderRadius: 12, backgroundColor: c.paper },
   step: { width: 44, height: 42, alignItems: 'center', justifyContent: 'center' },
-  card: { backgroundColor: c.paper, borderRadius: 16, padding: 16, gap: 10 },
+  card: { backgroundColor: c.paper, borderRadius: 24, padding: 16, gap: 10 },
   bar: { minHeight: 56, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 8 },
   footer: { backgroundColor: c.paper, borderTopWidth: 1, borderColor: c.line, paddingHorizontal: 16, paddingTop: 12, gap: 10 },
-  sheet: { backgroundColor: c.paper, borderTopStartRadius: 24, borderTopEndRadius: 24, paddingHorizontal: 20, paddingTop: 12, gap: 10, maxHeight: '88%' },
+  sheet: { backgroundColor: c.paper, borderTopStartRadius: 34, borderTopEndRadius: 34, paddingHorizontal: 20, paddingTop: 12, gap: 10, maxHeight: '88%' },
   note: { position: 'absolute', start: 16, end: 16, borderWidth: 1, borderColor: c.gold, borderRadius: 14, paddingVertical: 12, paddingHorizontal: 18 },
 });

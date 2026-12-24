@@ -1,11 +1,14 @@
 import { useEffect, useState } from 'react';
 import { TextInput, View } from 'react-native';
 import { useLocalSearchParams } from 'expo-router';
-import { Search, X } from '@remai/core/src/icons';
+import { Search, Sparkles, X } from '@remai/core/src/icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Chip, ChipRow, Empty, IconButton, c, font, type Department } from '@remai/core';
+import { Chip, ChipRow, Empty, IconButton, Press, Txt, c, font, type Department } from '@remai/core';
+import { understand } from '../../lib/understand';
 import { ProductGrid } from '../../components/product-grid';
 import { useCategories, useDepartments, useProducts, type Filter } from '../../lib/data';
+
+const IDEAS = ['شنطة تحت 1000', 'حاجة دهبي', 'فستان سهرة أحمر', 'أرخص عروض'];
 
 export default function Shop() {
   const { top } = useSafeAreaInsets();
@@ -20,14 +23,15 @@ export default function Shop() {
   }, [params.t, params.department, params.offers]);
   useEffect(() => { const t = setTimeout(() => setF((x) => ({ ...x, q: text })), 350); return () => clearTimeout(t); }, [text]);
   const query = useProducts(f);
+  const got = understand(f.q ?? '').got;
   const reset = () => { setText(''); setF({ sort: 'new' }); };
 
   return (
     <View style={{ flex: 1 }}>
       <View style={{ backgroundColor: c.box, paddingTop: top + 10, paddingBottom: 12, paddingHorizontal: 16 }}>
-        <View style={{ flexDirection: 'row', alignItems: 'center', backgroundColor: c.paper, borderRadius: 12, paddingStart: 14 }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', backgroundColor: c.paper, borderRadius: 25, paddingStart: 14 }}>
           <Search size={20} color={c.muted} />
-          <TextInput value={text} onChangeText={setText} placeholder="دوّري على فستان، شنطة، خاتم" placeholderTextColor={c.muted} accessibilityLabel="بحث" returnKeyType="search"
+          <TextInput value={text} onChangeText={setText} placeholder="جرّبي: فستان أحمر تحت 1500" placeholderTextColor={c.muted} accessibilityLabel="بحث" returnKeyType="search"
             style={{ flex: 1, minWidth: 0, minHeight: 46, paddingHorizontal: 10, fontFamily: font.body, fontSize: 16, color: c.ink, outlineStyle: 'none' } as object} />
           {text ? <IconButton icon={X} label="امسحي البحث" color={c.muted} size={18} onPress={() => setText('')} /> : <View style={{ height: 44 }} />}
         </View>
@@ -35,6 +39,14 @@ export default function Shop() {
       <ProductGrid query={query}
         header={(
           <View style={{ gap: 10, paddingTop: 14 }}>
+            {got.length ? (
+              <View accessibilityLiveRegion="polite" style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 8, marginHorizontal: 16 }}>
+                <Sparkles size={18} color={c.velvet} /><Txt v="strong" color={c.velvet}>بدوّر لك على</Txt>
+                {got.map((g) => <View key={g} style={{ backgroundColor: '#FFD9E2', borderRadius: 14, paddingHorizontal: 12, paddingVertical: 3 }}><Txt v="small" color={c.ink} style={{ fontFamily: font.medium }}>{g}</Txt></View>)}
+              </View>
+            ) : !text ? (
+              <ChipRow>{IDEAS.map((x) => <Press key={x} accessibilityRole="button" onPress={() => setText(x)} style={{ minHeight: 40, borderRadius: 20, paddingHorizontal: 14, flexDirection: 'row', gap: 6, alignItems: 'center', backgroundColor: '#FFD9E2' }}><Sparkles size={15} color={c.velvet} /><Txt color={c.ink}>{x}</Txt></Press>)}</ChipRow>
+            ) : null}
             <ChipRow>
               <Chip title="الكل" on={!f.department && !f.offers} onPress={() => setF({ sort: f.sort, q: f.q })} />
               {departments.map((d) => <Chip key={d.key} title={d.name} on={f.department === d.key} onPress={() => setF({ sort: f.sort, q: f.q, department: d.key })} />)}

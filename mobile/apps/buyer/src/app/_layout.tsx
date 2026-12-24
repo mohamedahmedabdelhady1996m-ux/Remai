@@ -1,8 +1,10 @@
 import { useEffect, useState } from 'react';
 import { Platform, View } from 'react-native';
 import { Stack } from 'expo-router';
-import { AppRoot, GiftBox, c } from '@remai/core';
+import { AppRoot, c } from '@remai/core';
+import { Entrance } from '../components/entrance';
 import { FlyLayer } from '../components/fly';
+import { useCurtain } from '../lib/curtain';
 
 export default function Layout() {
   const [opened, setOpened] = useState(false);
@@ -14,7 +16,7 @@ export default function Layout() {
       <View style={{ flex: 1 }}>
         <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: c.tissue } }} />
         <FlyLayer />
-        {opened ? null : <GiftBox mode="open" logo={require('../../assets/mark.png')} onGone={() => setOpened(true)} />}
+        {opened ? null : <Entrance onOpen={() => useCurtain.setState({ open: true })} onGone={() => setOpened(true)} />}
       </View>
     </AppRoot>
   );

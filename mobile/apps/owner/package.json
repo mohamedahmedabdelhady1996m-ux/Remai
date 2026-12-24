@@ -10,9 +10,8 @@
     "web": "expo start --web"
   },
   "dependencies": {
-    "@expo-google-fonts/aref-ruqaa": "^0.4.1",
-    "@expo-google-fonts/el-messiri": "^0.4.2",
-    "@expo-google-fonts/ibm-plex-sans-arabic": "^0.4.2",
+    "@expo-google-fonts/alexandria": "^0.4.2",
+    "@expo-google-fonts/rakkas": "^0.4.1",
     "@react-native-async-storage/async-storage": "^2.2.0",
     "@remai/core": "*",
     "@supabase/supabase-js": "^2.121.0",

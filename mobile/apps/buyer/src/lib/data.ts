@@ -1,6 +1,8 @@
 import { keepPreviousData, useInfiniteQuery, useQuery } from '@tanstack/react-query';
-import { DEPARTMENTS, ORDER_FIELDS, PRODUCT_FIELDS, ask, normalizeAr, supabase, useSession,
+import { DEPARTMENTS, ORDER_FIELDS, PRODUCT_FIELDS, ask, supabase, useSession,
   type Category, type Department, type Order, type Product, type Settings, type Zone } from '@remai/core';
+
+import { understand } from './understand';
 
 const SLOW = 10 * 60_000; // setup data that rarely changes
 const PAGE = 20;
@@ -22,8 +24,10 @@ export function useDepartments() {
 }
 
 export type Filter = { department?: Department; category?: number; q?: string; offers?: boolean; sort?: 'new' | 'low' | 'high' };
-export function useProducts(f: Filter, enabled = true) {
+export function useProducts(given: Filter, enabled = true) {
   const cats = useCategories();
+  const a = understand(given.q ?? '');
+  const f = { ...given, department: given.department ?? a.department, offers: given.offers || a.offers, sort: a.sort ?? given.sort };
   const ids = f.category ? [f.category] : f.department ? cats.data?.filter((x) => x.department === f.department).map((x) => x.id) : undefined;
   return useInfiniteQuery({
     queryKey: ['products', f, ids],
@@ -31,10 +35,13 @@ export function useProducts(f: Filter, enabled = true) {
     placeholderData: keepPreviousData,
     initialPageParam: 0,
     queryFn: ({ pageParam }) => {
-      let q = supabase.from('store_products').select(PRODUCT_FIELDS).eq('active', true);
+      let q = supabase.from('store_products').select(a.colors ? `${PRODUCT_FIELDS},hue:product_variants!inner(color)` : PRODUCT_FIELDS).eq('active', true);
+      if (a.colors) q = q.in('hue.color', a.colors).eq('hue.active', true);
+      if (a.max) q = q.lte('price', a.max);
+      if (a.min) q = q.gte('price', a.min);
       if (ids) q = q.in('category_id', ids);
       if (f.offers) q = q.not('compare_at_price', 'is', null);
-      for (const w of normalizeAr(f.q ?? '').replace(/[%_\\,()]/g, ' ').split(/\s+/).filter(Boolean)) q = q.like('search', `%${w}%`);
+      for (const w of a.words) q = w.length > 1 ? q.or(w.map((x) => `search.like.%${x}%`).join(',')) : q.like('search', `%${w[0]}%`);
       q = f.sort === 'low' || f.sort === 'high' ? q.order('price', { ascending: f.sort === 'low' }) : q.order('created_at', { ascending: false });
       return ask<Product[]>(q.order('id').range(pageParam, pageParam + PAGE - 1));
     },
@@ -42,6 +49,8 @@ export function useProducts(f: Filter, enabled = true) {
   });
 }
 export const useFeatured = () => useQuery({ queryKey: ['featured'], queryFn: () => ask<Product[]>(supabase.from('store_products').select(PRODUCT_FIELDS).eq('active', true).eq('featured', true).order('created_at', { ascending: false }).limit(8)) });
+/** The newest pieces, to complete looks from. */
+export const useCatalog = () => useQuery({ queryKey: ['catalog'], staleTime: 60_000, queryFn: () => ask<Product[]>(supabase.from('store_products').select(PRODUCT_FIELDS).eq('active', true).order('created_at', { ascending: false }).limit(60)) });
 export const useProduct = (id: string) => useQuery({ queryKey: ['product', id], queryFn: () => ask<Product>(supabase.from('store_products').select(PRODUCT_FIELDS).eq('id', id).single()) });
 /** Live price and stock for a list of products (the bag, favourites). */
 export function useProductsById(ids: string[], key: string) {
