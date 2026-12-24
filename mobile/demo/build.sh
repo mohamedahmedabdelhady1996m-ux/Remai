@@ -1,10 +1,12 @@
 #!/usr/bin/env bash
 # Builds the clickable preview: both apps on one address, with sample products and no database.
+# With REAL=1 it builds the same two on the real store, for the Android shell (shell/pack.sh).
 set -euo pipefail
 cd "$(dirname "$0")/.."
 out="$PWD/demo/dist"
 mkdir -p "$out"
-export EXPO_PUBLIC_DEMO=1 EXPO_NO_TELEMETRY=1 CI=1 EXPO_UNSTABLE_TREE_SHAKING=1 EXPO_UNSTABLE_METRO_OPTIMIZE_GRAPH=1
+[ -n "${REAL:-}" ] || export EXPO_PUBLIC_DEMO=1
+export EXPO_NO_TELEMETRY=1 CI=1 EXPO_UNSTABLE_TREE_SHAKING=1 EXPO_UNSTABLE_METRO_OPTIMIZE_GRAPH=1
 one() {
   (cd "apps/$1" && DEMO_BASE="/$2" npx expo export -p web --output-dir "$out/$2" --clear)
   sed -i -E "s#(href|content)=\"/(manifest|icon|fonts)#\1=\"/$2/\2#g" "$out/$2/index.html"

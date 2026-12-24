@@ -17,7 +17,7 @@ android {
     }
     buildFeatures { buildConfig = true; resValues = true }
     // The web build has folders that start with "_"; by default Android would leave them out.
-    androidResources { ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:!thumbs.db'; noCompress += ['webp', 'woff2', 'png', 'jpg', 'wasm', 'onnx'] }
+    androidResources { ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:!thumbs.db'; noCompress += ['webp', 'woff2', 'png', 'jpg'] }
     signingConfigs {
         test { storeFile file('test-key.bin'); storePassword 'android'; keyAlias 'androiddebugkey'; keyPassword 'android' }
         store {
