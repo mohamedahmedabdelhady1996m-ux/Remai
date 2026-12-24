@@ -6,7 +6,7 @@ on:
     branches: [design-3, design-3-apk]
     paths: ['mobile/**', '.github/workflows/apk.yml']
   workflow_dispatch:
-concurrency: { group: apk-${{ github.ref }}, cancel-in-progress: true }
+concurrency: { group: 'apk-${{ github.ref }}', cancel-in-progress: true }
 permissions: { contents: write }
 jobs:
   apk:
