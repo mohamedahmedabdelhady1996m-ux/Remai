@@ -31,7 +31,7 @@ const span = (s: string) => [...s].reduce((n, ch) => n + (ch === ' ' ? 0.22 : NA
 /** One word, as large as the poster allows, for the star to stand in front of. */
 export function PosterTitle({ text, world, width, max = 190 }: { text: string; world: World; width: number; max?: number }) {
   const word = text.split(' ')[0], size = Math.min(max, (width * 0.96) / span(word));
-  return <Text accessible={false} numberOfLines={1} style={{ fontFamily: font.title, fontSize: size, lineHeight: size * 1.2, color: '#FFF', textAlign: 'center', textShadowColor: world.deep, textShadowOffset: { width: 0, height: Math.max(3, size * 0.045) }, textShadowRadius: 0.5 }}>{word}</Text>;
+  return <Text accessible={false} numberOfLines={1} style={{ fontFamily: font.title, fontSize: size, lineHeight: size * 1.7, marginVertical: -size * 0.25, color: '#FFF', textAlign: 'center', textShadowColor: world.deep, textShadowOffset: { width: 0, height: Math.max(3, size * 0.045) }, textShadowRadius: 0.5 }}>{word}</Text>;
 }
 
 /** The piece on its own when there is a cut-out, or its photo as a small print. */

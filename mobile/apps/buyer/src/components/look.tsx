@@ -29,7 +29,7 @@ export function Look({ p, extras, i, y, width, height, top, open }: { p: Product
     <View style={{ width, height, overflow: 'hidden', backgroundColor: world.bg, scrollSnapAlign: 'start' } as object}>
       {cut ? <Backdrop world={world} size={height * 1.7} top={height * 0.46} />
         : <><Photo path={photosOf(p)[0]} style={StyleSheet.absoluteFill} contentPosition="top" /><LinearGradient colors={[`${world.bg}CC`, `${world.bg}00`]} style={{ position: 'absolute', top: 0, left: 0, right: 0, height: '45%' }} /></>}
-      <Animated.View pointerEvents="none" style={[{ position: 'absolute', top: top + 82, left: 0, right: 0 }, title]}><PosterTitle text={p.name} world={world} width={width} max={Math.min(height * 0.25, 220)} /></Animated.View>
+      <Animated.View pointerEvents="none" style={[{ position: 'absolute', top: top + 94, left: 0, right: 0 }, title]}><PosterTitle text={p.name} world={world} width={width} max={Math.min(height * 0.225, 200)} /></Animated.View>
       <Animated.View style={[{ position: 'absolute', left: -width * 0.05, right: -width * 0.05, bottom: LEDGE - 14, height: Math.min(height * 0.6, height - LEDGE - top - 74) }, star]}>
         <Press depth={0.98} accessibilityRole="link" accessibilityLabel={`${p.name}، ${money(p.price)}`} onPress={() => see(p)} style={{ flex: 1 }}>
           {cut ? <Photo path={cut} contentFit="contain" contentPosition="bottom" priority={i ? 'normal' : 'high'} style={{ flex: 1, backgroundColor: 'transparent' }} /> : <View style={{ flex: 1 }} />}
