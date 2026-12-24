@@ -44,10 +44,10 @@ function out(x){x=x<0?0:x>1?1:x;return 1-Math.pow(1-x,2.6)}
 function draw(t){var b=away>=0?t-away-FALL:-1,O,D=0,K=2,X,S,E,l,c,z=o.w*d,y=(H/2+o.y)*d;
   if(wrap&&away<0)O=t<.8?1-ease(t/.8):0;else O=b<0?0:ease(b/LONG)*.4+out(b/LONG)*.6;
   if(away>=0){D=ease((t-away)/.42);K=1.2-1.4*ease((b-.40)/.60)}
-  if(wrap)t-=.6;E=.5+.5*ease(t/.7);S=-.3+1.9*ease((t-.1)/1.35);X=t-.85;l=ease((t-.1)/.7);c=ease((t-.65)/.8);
+  if(wrap)t-=.6;E=.85+.15*ease(t/.7);S=-.3+1.9*ease((t-.1)/1.35);X=t-.85;l=.55+.45*ease((t-.1)/.7);c=.45+.55*ease((t-.65)/.8);
   if(t>2.4){var q=(t-2.4)%4.6,w=q<2.2?ease(q/2.2):1;S=-.3+1.9*w;X=q-1.0;l=1-.45*Math.sin(Math.PI*Math.min(1,q/2.6));c=1-.45*Math.sin(Math.PI*Math.min(1,Math.max(0,q-1.1)/2.6))} // she is still waiting: the lamp goes round again
   gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);
-  var base=t>2.4?1:0; // once lit it stays lit: later passes of the lamp only add to it
+  var base=t>2.4?1:.30; // once lit it stays lit: later passes of the lamp only add to it
   gl.uniform2f(u.Z,cv.width,cv.height);gl.uniform4f(u.V,cv.width/2,y,z,z*1.07);gl.uniform1f(u.E,E);gl.uniform1f(u.S,S);gl.uniform1f(u.G,Math.max(0,l*.55+c*.45));gl.uniform3f(u.W,(.40+.60*l)*(1-.55*D),(.28+.52*c)*(1-.55*D),0);gl.uniform2f(u.J,16.4/room[0],17.548/room[1]);gl.uniform1f(u.O,O);gl.uniform1f(u.K,K);gl.uniform1f(u.T,t);gl.uniform1f(u.X,X);
   // how far the furthest corner is from the shaft, so that it is just wide enough at the end
   var cx=cv.width/2+z*.005,cy=y-z*1.07*.069,far=0;[0,cv.width].forEach(function(a){[0,cv.height].forEach(function(c){far=Math.max(far,Math.abs((a-cx)*.766-(c-cy)*.643)/z)})});

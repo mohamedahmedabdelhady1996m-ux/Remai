@@ -23,7 +23,7 @@
 /* The entrance. The gold logo stands here from the first paint and never moves; entrance.js plays the light over it
    once the first look is ready behind it. `scene` plays it, and the order confirmation uses it as well. */
 (function(){
-var N=navigator,D=document,still=matchMedia('(prefers-reduced-motion: reduce)').matches,V='?v=12',weak=N.deviceMemory<4,code=null;
+var N=navigator,D=document,still=matchMedia('(prefers-reduced-motion: reduce)').matches,V='?v=13',weak=N.deviceMemory<4,code=null;
 function load(){return code||(code=new Promise(function(ok,no){var s=D.createElement('script');s.src=R.base+'entrance.js'+V;s.onload=ok;s.onerror=function(){code=null;no()};D.head.appendChild(s)}))}
 /* Where the photograph of the logo stands: how wide, and how far from the middle. */
 function place(W,H){return[Math.min(W*.82,H*.62),W>H?0:-H*.03]}
