@@ -3,6 +3,7 @@ import { Pressable, View } from 'react-native';
 import Animated, { Easing, useAnimatedStyle, useReducedMotion, useSharedValue, withDelay, withTiming } from '@remai/core/src/anim';
 import { ChevronUp } from '@remai/core/src/icons';
 import { Photo, Press, Txt, c, font, money, type Product } from '@remai/core';
+import { openProduct } from '../lib/morph';
 import { useTakeLook } from './look-sheet';
 
 /** Each line rises into place from behind its own edge, one after the other. */
@@ -15,12 +16,44 @@ function Rise({ go, i, children }: { go: boolean; i: number; children: React.Rea
 }
 
 /** What is said over a look: its name, its price, and one button for all of it. */
+/** The same on a computer, where the words have half of the window: the name in very large letters and every piece of the look. */
+export function DeskWords({ p, extras, go, onOpen, W }: { p: Product; extras: Product[]; go: boolean; onOpen: () => void; W: number }) {
+  const all = [p, ...extras], look = useTakeLook(all), total = all.reduce((n, x) => n + x.price, 0), size = Math.round(Math.max(48, Math.min(104, W * (p.name.length > 15 ? 0.05 : 0.06))));
+  return (
+    <View style={{ gap: 34 }} pointerEvents="box-none">
+      <Pressable accessibilityRole="link" accessibilityLabel={`${p.name}، ${money(p.price)}`} onPress={onOpen}>
+        <Rise go={go} i={0}><Txt v="hero" numberOfLines={3} style={{ fontSize: size, lineHeight: Math.round(size * 1.34), paddingBottom: Math.round(size * 0.24), marginBottom: -Math.round(size * 0.1) }}>{p.name}</Txt></Rise>
+        <Rise go={go} i={1}><Txt color={c.goldLight} style={{ fontFamily: font.title, fontSize: 26, lineHeight: 42 }}>{money(p.price)}</Txt></Rise>
+      </Pressable>
+      {extras.length ? (
+        <Rise go={go} i={2}>
+          <View style={{ flexDirection: 'row', gap: 18 }}>
+            {extras.map((x) => (
+              <Press key={x.id} accessibilityRole="link" accessibilityLabel={`${x.name}، ${money(x.price)}`} onPress={(e) => openProduct(x.id, e.currentTarget)} style={{ width: 132, gap: 8 }}>
+                <View {...({ dataSet: { photo: '' } } as object)} style={{ borderRadius: 4, overflow: 'hidden' }}><Photo path={x.images[0]} small style={{ width: 132, height: 168 }} /></View>
+                <View><Txt color="#FFF" numberOfLines={1}>{x.name}</Txt><Txt color="#E9D3CF">{money(x.price)}</Txt></View>
+              </Press>
+            ))}
+          </View>
+        </Rise>
+      ) : null}
+      <Rise go={go} i={3}>
+        <Press accessibilityRole="button" onPress={look.go} style={{ width: '100%', maxWidth: 420, minHeight: 62, borderRadius: 31, backgroundColor: '#FFF', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 28 }}>
+          <Txt color="#1D1214" style={{ fontFamily: font.medium, fontSize: 17 }}>{extras.length ? 'خدي الطلّة كاملة' : 'ضيفيها للسلة'}</Txt>
+          <Txt color="#1D1214" style={{ fontFamily: font.title, fontSize: 17 }}>{money(total)}</Txt>
+        </Press>
+      </Rise>
+      {look.sheet}
+    </View>
+  );
+}
+
 export function LookWords({ p, extras, go, hint, onOpen }: { p: Product; extras: Product[]; go: boolean; hint: boolean; onOpen: () => void }) {
   const all = [p, ...extras], look = useTakeLook(all), total = all.reduce((n, x) => n + x.price, 0);
   return (
     <View style={{ paddingHorizontal: 22, gap: 18 }} pointerEvents="box-none">
       <Pressable accessibilityRole="link" accessibilityLabel={`${p.name}، ${money(p.price)}`} onPress={onOpen}>
-        <Rise go={go} i={0}><Txt v="hero" numberOfLines={2} style={{ fontSize: p.name.length > 15 ? 36 : 42, lineHeight: p.name.length > 15 ? 52 : 60 }}>{p.name}</Txt></Rise>
+        <Rise go={go} i={0}><Txt v="hero" numberOfLines={2} style={{ fontSize: p.name.length > 15 ? 36 : 42, lineHeight: p.name.length > 15 ? 52 : 60, paddingBottom: 9, marginBottom: -6 }}>{p.name}</Txt></Rise>
         <Rise go={go} i={1}><Txt color="#FFF" style={{ fontFamily: font.title, fontSize: 17, lineHeight: 28 }}>{money(p.price)}</Txt></Rise>
       </Pressable>
       <Rise go={go} i={2}>

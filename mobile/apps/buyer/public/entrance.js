@@ -1,6 +1,6 @@
 /* The entrance: the mark is a solid drawn live by the screen it is on, so its edge is as sharp as that screen, at any size.
    Light walks over the gold, the silk behind it is snatched off the whole window, and the camera goes through the mark. */
-window.remaiEntrance=function(box,o){ // o: dir, v, scale, rate, weak, tick(seconds, ended), ready(), fail()
+window.remaiEntrance=function(box,o){ // o: dir, v, scale, from, pause, up, far, rate, weak, tick(seconds, ended), ready(), fail()
 var D=document,c=D.createElement('canvas'),gl=c.getContext('webgl2',{alpha:true,premultipliedAlpha:true,antialias:true,powerPreference:'high-performance'}),live=true,raf=0;
 if(!gl||typeof DecompressionStream==='undefined'){o.fail();return{stop:function(){}}}
 function sh(t,s){var x=gl.createShader(t);gl.shaderSource(x,'#version 300 es\nprecision highp float;'+s);gl.compileShader(x);if(!gl.getShaderParameter(x,gl.COMPILE_STATUS))console.error(gl.getShaderInfoLog(x));return x}
@@ -79,32 +79,32 @@ var ds,DN=o.weak?90:170;(function(){var P=new Float32Array(DN*3),Q=new Float32Ar
 var GL=[[344,366,3,1],[515,-279,3,.8],[-24,-138,46,.75],[-92,18,16,.6],[694,-430,8,.5]],sv=vao(),sb=buf(0,3,new Float32Array(3),0,0,gl.DYNAMIC_DRAW);
 function tex(im,u,mip){var t=gl.createTexture();gl.activeTexture(gl.TEXTURE0+u);gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,im);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,mip?gl.MIRRORED_REPEAT:gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,mip?gl.MIRRORED_REPEAT:gl.CLAMP_TO_EDGE);if(mip)gl.generateMipmap(gl.TEXTURE_2D);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,mip?gl.LINEAR_MIPMAP_LINEAR:gl.LINEAR)}
 var FL=2.2,ZF=6,SR=1.78,sc=o.scale||Math.max(2,Math.min(3,devicePixelRatio||1));
-function fit(){var r=box.getBoundingClientRect();W=r.width;H=r.height;var a=W/H;var k=Math.min(sc,Math.sqrt((o.weak?3.2e6:8.5e6)/(W*H)));c.width=Math.round(W*k);c.height=Math.round(H*k);gl.viewport(0,0,c.width,c.height);ZF=Math.max(2.7*FL/1.2,3.55*FL/(1.54*a));if(a!==A){A=a;if(!cloth)weave()}}
+function fit(){var r=box.getBoundingClientRect();W=r.width;H=r.height;var a=W/H;var k=Math.min(sc,Math.sqrt((o.weak?2e6:8.5e6)/(W*H)));c.width=Math.round(W*k);c.height=Math.round(H*k);gl.viewport(0,0,c.width,c.height);ZF=(o.far||1)*Math.max(2.7*FL/1.2,3.55*FL/(1.54*a));if(a!==A){A=a;if(!cloth)weave()}}
 var ez=function(x){x=x<0?0:x>1?1:x;return x*x*x*(x*(x*6-15)+10)},mx=0,my=0,tx=0,ty=0;
-var GO=2.72,END=4.05;
+var GO=2.72,END=4.05,held=0,free=!o.pause,UP=o.up||0; // pause: it waits there, still alive, until told to leave
 function mul(a,b){var r=[];for(var j=0;j<3;j++)for(var i=0;i<3;i++)r.push(a[i]*b[j*3]+a[3+i]*b[j*3+1]+a[6+i]*b[j*3+2]);return r}
 function norm(v){var l=Math.hypot(v[0],v[1],v[2]);return[v[0]/l,v[1]/l,v[2]/l]}function cross(a,b){return[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]]}
-function draw(t){
+function draw(t){var T=t+held;
   // where she stands: before the whole mark, then with her eye almost on the metal, then back, then through it
-  var i=ez((t-.10)/.75),u=ez((t-1.25)/1.15),k=i*(1-u),m=Math.min(Math.max((t-.35)/1.5,0),1),d=ez((t-(GO+.18))/1.05);
+  var i=ez((t-.10)/.75),u=ez((t-1.25)/1.15),k=i*(1-u),m=Math.min(Math.max((t-.35)/1.5,0),1),d=ez((t-(GO+.18))/1.05),lift=UP*(1-d);
   var near=[-.62+1.25*m,-.06-.30*m+.05*Math.sin(m*3),.92+.10*m],nat=[-.36+1.02*m,.16-.42*m,.02],far=[0,0,ZF*(1.02-.02*ez(t/2.6))-d*(ZF+.9)],fat=[0,0,far[2]-5];
-  far[0]=fat[0]=.52*d;far[1]=fat[1]=-.02*d;
+  far[0]=fat[0]=.52*d;far[1]=fat[1]=-.02*d-lift*ZF/FL;
   var C=[],Q=[];for(var j=0;j<3;j++){C[j]=far[j]+(near[j]-far[j])*k;Q[j]=(d>0?fat[j]:0)+(nat[j]-(d>0?fat[j]:0))*k}
   var f=norm([Q[0]-C[0],Q[1]-C[1],Q[2]-C[2]]),ro=.30*k,x=norm(cross(f,[Math.sin(ro),Math.cos(ro),0])),y=cross(x,f),B=[x[0],x[1],x[2],y[0],y[1],y[2],-f[0],-f[1],-f[2]];
-  var hold=ez((t-1.9)/.5)*(1-d),ry=-.30*(1-u)*i+.05*Math.sin(t*1.1)*u+mx*.30*hold,rx=.05*Math.sin(t*.9)*u+my*.20*hold,cy=Math.cos(ry),sy=Math.sin(ry),cx=Math.cos(rx),sx=Math.sin(rx);
+  var hold=ez((t-1.9)/.5)*(1-d),ry=-.30*(1-u)*i+.05*Math.sin(T*1.1)*u+mx*.30*hold,rx=.05*Math.sin(T*.9)*u+my*.20*hold,cy=Math.cos(ry),sy=Math.sin(ry),cx=Math.cos(rx),sx=Math.sin(rx);
   var R=mul([1,0,0,0,cx,sx,0,-sx,cx],[cy,0,-sy,0,1,0,sy,0,cy]),lit=ez((t-1.25)/1.0),room=.10+.90*ez((t-1.05)/1.1),sw=-1.35+2.9*Math.min(1,Math.max(0,(t+.05)/2.55)),ig=ez(t/.35);
   gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.enable(gl.DEPTH_TEST);gl.disable(gl.BLEND);
   function cam(g){gl.uniform3fv(g.C,C);gl.uniformMatrix3fv(g.B,false,B);gl.uniform2f(g.F,FL/A,FL)}
   if(cloth<2){gl.depthMask(false);gl.useProgram(silk.g);var full=(ZF+1.2)/FL,z=(C[2]+1.2)/FL/full,sx2=(C[0]+(f[0]/-f[2])*(C[2]+1.2))/(2*full*A)*(1-d),sy2=-(C[1]+(f[1]/-f[2])*(C[2]+1.2))/(2*full)*(1-d);if(d>0||cloth)z=1;
-    var cv=A>SR?[1,SR/A]:[A/SR,1];gl.uniform1f(silk.A,A);gl.uniform4f(silk.V,sx2,sy2,z,0);gl.uniform4f(silk.K,lit,(sw-.2)*.42,-.05,2.2*k);gl.uniform4f(silk.G,cv[0]*.96,cv[1]*.96,full*2*A/4.25,full*2/3.25);gl.uniform1f(silk.T,t);gl.uniform1f(silk.E,.62*lit*(1-d));gl.uniform1i(silk.S,0);gl.uniform1i(silk.H,1);gl.bindVertexArray(clv);gl.drawElements(gl.TRIANGLES,cl.k,gl.UNSIGNED_SHORT,0);gl.depthMask(true);gl.clear(gl.DEPTH_BUFFER_BIT)}
-  gl.useProgram(gold.g);cam(gold);gl.uniform1i(gold.D,2);gl.uniform1f(gold.Y,mapped);gl.uniformMatrix3fv(gold.R,false,R);gl.uniform4f(gold.L,ig*(1-.55*u),sw,room,k);gl.uniform2f(gold.M,mx+t*.32,my);gl.uniform1f(gold.T,t);gl.bindVertexArray(mark);gl.drawElements(gl.TRIANGLES,marks,gl.UNSIGNED_SHORT,0);
+    var cv=A>SR?[1,SR/A]:[A/SR,1];gl.uniform1f(silk.A,A);gl.uniform4f(silk.V,sx2,sy2,z,0);gl.uniform4f(silk.K,lit,(sw-.2)*.42,-.05,2.2*k);gl.uniform4f(silk.G,cv[0]*.96,cv[1]*.96,full*2*A/4.25,full*2/3.25);gl.uniform1f(silk.T,T);gl.uniform1f(silk.E,.62*lit*(1-d));gl.uniform1i(silk.S,0);gl.uniform1i(silk.H,1);gl.bindVertexArray(clv);gl.drawElements(gl.TRIANGLES,cl.k,gl.UNSIGNED_SHORT,0);gl.depthMask(true);gl.clear(gl.DEPTH_BUFFER_BIT)}
+  gl.useProgram(gold.g);cam(gold);gl.uniform1i(gold.D,2);gl.uniform1f(gold.Y,mapped);gl.uniformMatrix3fv(gold.R,false,R);gl.uniform4f(gold.L,ig*(1-.55*u),sw,room,k);gl.uniform2f(gold.M,mx+T*.32,my);gl.uniform1f(gold.T,T);gl.bindVertexArray(mark);gl.drawElements(gl.TRIANGLES,marks,gl.UNSIGNED_SHORT,0);
   gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);
-  gl.useProgram(dust.g);cam(dust);var bu=t>GO?(t-GO):0;gl.uniform1f(dust.T,t);gl.uniform1f(dust.Q,bu);gl.uniform1f(dust.H,c.height);gl.uniform1f(dust.R,Math.hypot(C[0]-Q[0],C[1]-Q[1],k>.02?C[2]-Q[2]:C[2]));gl.uniform1f(dust.O,.9*ez((t-.15)/.8)*(1-ez((t-GO-.55)/.6)));gl.bindVertexArray(ds);gl.drawArrays(gl.POINTS,0,DN);
+  gl.useProgram(dust.g);cam(dust);var bu=t>GO?(t-GO):0;gl.uniform1f(dust.T,T);gl.uniform1f(dust.Q,bu);gl.uniform1f(dust.H,c.height);gl.uniform1f(dust.R,Math.hypot(C[0]-Q[0],C[1]-Q[1],k>.02?C[2]-Q[2]:C[2]));gl.uniform1f(dust.O,.9*ez((t-.15)/.8)*(1-ez((t-GO-.55)/.6)));gl.bindVertexArray(ds);gl.drawArrays(gl.POINTS,0,DN);
   gl.useProgram(star.g);cam(star);gl.uniformMatrix3fv(star.R,false,R);gl.uniform1f(star.H,c.height*Math.min(1,ZF/Math.max(.8,C[2])*.9));gl.bindVertexArray(sv);gl.disable(gl.DEPTH_TEST);
-  for(j=0;j<GL.length;j++){var q=GL[j],I=q[3]*Math.pow(Math.max(0,Math.sin((t-1.55-j*.17)*3.6)),6)*ez((t-1.6)/.4)*(1-ez((t-GO-.4)/.3));if(I<.02)continue;gl.bindBuffer(gl.ARRAY_BUFFER,sb);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(q.slice(0,3)),gl.DYNAMIC_DRAW);gl.uniform1f(star.I,.24*I);gl.drawArrays(gl.POINTS,0,1)}
+  for(j=0;j<GL.length;j++){var q=GL[j],I=q[3]*Math.pow(Math.max(0,Math.sin((T-1.55-j*.17)*(held?1.4:3.6))),6)*ez((t-1.6)/.4)*(1-ez((t-GO-.4)/.3));if(I<.02)continue;gl.bindBuffer(gl.ARRAY_BUFFER,sb);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(q.slice(0,3)),gl.DYNAMIC_DRAW);gl.uniform1f(star.I,.24*I);gl.drawArrays(gl.POINTS,0,1)}
   gl.depthMask(true)}
-var t=0,last=0,going=false,slow=0;
-function advance(dt){t+=dt;if(t>=GO&&cloth<2){cloth=1;for(var r=dt,s;r>1e-4;r-=s){s=Math.min(r,1/60);step(s)}if(cl.t>1.25)cloth=2}mx+=(tx-mx)*Math.min(1,dt*5);my+=(ty-my)*Math.min(1,dt*5);draw(t)}
+var t=o.from||0,last=0,going=false,slow=0;
+function advance(dt){if(!free&&t+dt>o.pause){held+=t+dt-o.pause;t=o.pause}else t+=dt;if(t>=GO&&cloth<2){cloth=1;for(var r=dt,s;r>1e-4;r-=s){s=Math.min(r,1/60);step(s)}if(cl.t>1.25)cloth=2}mx+=(tx-mx)*Math.min(1,dt*5);my+=(ty-my)*Math.min(1,dt*5);draw(t)}
 function frame(now){if(!live)return;raf=requestAnimationFrame(frame);var g=last?Math.min(now-last,50):16;last=now;advance(Math.max(.004,g/1000)*(o.rate||1));
   if(g>24&&++slow===6&&sc>1.25){slow=0;sc=Math.max(1.25,sc-.5);fit();draw(t)}o.tick(t,t>=END)}
 function mouse(e){if(e.pointerType==='mouse'){tx=e.clientX/innerWidth*2-1;ty=e.clientY/innerHeight*2-1}}
@@ -112,5 +112,5 @@ function size(){fit();if(going)draw(t)}addEventListener('resize',size);
 function stop(){if(!live)return;removeEventListener('resize',size);live=false;cancelAnimationFrame(raf);removeEventListener('pointermove',mouse);c.remove();var x=gl.getExtension('WEBGL_lose_context');if(x)x.loseContext()}
 function pic(u){return fetch(o.dir+u).then(function(r){if(!r.ok)throw r.status;return r.blob()}).then(function(b){return createImageBitmap(b)})}
 c.style.cssText='position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .25s';box.appendChild(c);fit();SR=A>1?16/9:1080/2340;
-Promise.all([fetch(o.dir+'mark.bin'+(o.v||'')).then(function(r){if(!r.ok)throw r.status;return new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()}),pic((A>1?'silk-wide.webp':'silk-tall.webp')+(o.v||'')),pic('shade.webp'+(o.v||''))]).then(function(a){if(!live)return;unpack(a[0]);tex(a[1],0,true);tex(a[2],1);bake();draw(0);o.ready()}).catch(function(e){if(live){console.warn(e);stop();o.fail()}});
-return{stop:stop,go:function(){if(going||!live)return;going=true;c.style.opacity=1;addEventListener('pointermove',mouse,{passive:true});raf=requestAnimationFrame(frame)},at:function(s){c.style.transition='none';c.style.opacity=1;while(t<s-1e-6)advance(Math.min(1/60,s-t));},canvas:c}};
+Promise.all([fetch(o.dir+'mark.bin'+(o.v||'')).then(function(r){if(!r.ok)throw r.status;return new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()}),pic((A>1?'silk-wide.webp':'silk-tall.webp')+(o.v||'')),pic('shade.webp'+(o.v||''))]).then(function(a){if(!live)return;unpack(a[0]);tex(a[1],0,true);tex(a[2],1);bake();draw(t);o.ready()}).catch(function(e){if(live){console.warn(e);stop();o.fail()}});
+return{stop:stop,leave:function(){free=true},go:function(){if(going||!live)return;going=true;c.style.opacity=1;addEventListener('pointermove',mouse,{passive:true});raf=requestAnimationFrame(frame)},at:function(s){c.style.transition='none';c.style.opacity=1;while(t<s-1e-6)advance(Math.min(1/60,s-t));},canvas:c}};

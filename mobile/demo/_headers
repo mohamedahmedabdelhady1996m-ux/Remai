@@ -14,8 +14,6 @@
   Cache-Control: public, max-age=31536000, immutable
 /owner/fonts/*
   Cache-Control: public, max-age=31536000, immutable
-/shop/*.mp4
-  Cache-Control: public, max-age=31536000, immutable
 /shop/*.bin
   Cache-Control: public, max-age=31536000, immutable
 /shop/silk-*

@@ -33,8 +33,8 @@ export function LikeButton({ id, size = 38, dark }: { id: string; size?: number;
 }
 
 /** One piece across the whole page, its name set large over the photograph. */
-export function FeatureCard({ p, width }: { p: Product; width: number }) {
-  const off = saving(p), gone = !inStock(p), height = Math.round(width * 1.18);
+export function FeatureCard({ p, width, height = Math.round(width * 1.18) }: { p: Product; width: number; height?: number }) {
+  const off = saving(p), gone = !inStock(p);
   return (
     <View style={{ width }}>
       <Press depth={0.985} accessibilityRole="link" accessibilityLabel={`${p.name}، ${money(p.price)}${gone ? '، خلصت' : ''}`} onPress={(e) => openProduct(p.id, e.currentTarget)}>
@@ -44,7 +44,7 @@ export function FeatureCard({ p, width }: { p: Product; width: number }) {
           </View>
           <LinearGradient colors={['rgba(23,6,13,0)', 'rgba(23,6,13,0.82)']} style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: height * 0.46 }} />
           <View style={{ position: 'absolute', left: 20, right: 20, bottom: 18, gap: 2 }}>
-            <Txt v="hero" numberOfLines={2} style={{ fontSize: 34, lineHeight: 48 }}>{p.name}</Txt>
+            <Txt v="hero" numberOfLines={2} style={width > 580 ? { fontSize: 54, lineHeight: 76, paddingBottom: 12, marginBottom: -8 } : { fontSize: 34, lineHeight: 48, paddingBottom: 7, marginBottom: -5 }}>{p.name}</Txt>
             <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 12 }}><Price p={p} big light />{gone || off > 0 ? <Txt color="#FFF">{gone ? 'خلصت' : `وفّري ${off}%`}</Txt> : null}</View>
           </View>
         </View>

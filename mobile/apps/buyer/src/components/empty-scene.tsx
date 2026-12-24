@@ -4,6 +4,8 @@ import { router } from 'expo-router';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Button, Photo, Txt, c, photo } from '@remai/core';
+import { useWide } from '../lib/wide';
+import { Backdrop } from './backdrop';
 import { ambient } from '../lib/ambient';
 import { useFeatured } from '../lib/data';
 
@@ -12,6 +14,18 @@ export function EmptyScene({ name, title, text, pick }: { name: string; title: s
   const { top } = useSafeAreaInsets();
   const looks = useFeatured().data ?? [], p = looks[pick % (looks.length || 1)];
   useEffect(() => { if (p) ambient(photo(p.images[0], true)); }, [p]);
+  const { wide, W, left, w } = useWide();
+  if (wide) return (
+    <View style={{ flex: 1, backgroundColor: c.tissue, overflow: 'hidden' }}>
+      {p ? <Backdrop uri={photo(p.images[0], true)} frame={{ left, w }} /> : null}
+      {p ? <View {...({ dataSet: { near: '' } } as object)} style={{ position: 'absolute', top: 0, bottom: 0, left, width: w, overflow: 'hidden' }}><Photo path={p.images[0]} contentPosition="top" style={{ width: '100%', height: '100%' }} /></View> : null}
+      <View style={{ position: 'absolute', top: top, bottom: 0, left: left + w + W * 0.06, right: '6%', justifyContent: 'center', gap: 14 }}>
+        <Txt v="hero" accessibilityRole="header" style={{ fontSize: Math.min(84, W * 0.05), lineHeight: Math.min(84, W * 0.05) * 1.36 }}>{title}</Txt>
+        <Txt color="#F3E2DC" style={{ fontSize: 20, lineHeight: 36 }}>{text}</Txt>
+        <Button title="اتفرجي على المتجر" onPress={() => router.navigate('/shop')} style={{ marginTop: 26, alignSelf: 'flex-start', minWidth: 300, minHeight: 60, borderRadius: 30 }} />
+      </View>
+    </View>
+  );
   return (
     <View style={{ flex: 1, backgroundColor: c.tissue, overflow: 'hidden' }}>
       {p ? <View {...({ dataSet: { near: '' } } as object)} style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }}><Photo path={p.images[0]} contentPosition="top" style={{ width: '100%', height: '100%' }} /></View> : null}

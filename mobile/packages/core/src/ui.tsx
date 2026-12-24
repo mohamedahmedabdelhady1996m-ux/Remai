@@ -126,7 +126,7 @@ export function Bar({ title, back, right }: { title?: ReactNode; back?: boolean;
   const { top } = useSafeAreaInsets();
   return (
     <View style={{ backgroundColor: bar.light ? c.tissue : c.box, paddingTop: top }}>
-      <View style={s.bar}>
+      <View style={[s.bar, s.column]}>
         {back ? <IconButton icon={ChevronRight} label="رجوع" color={bar.light ? c.ink : c.goldLight} size={26} onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} /> : null}
         <View style={{ flex: 1, paddingHorizontal: back ? 0 : 8 }}>
           {typeof title === 'string' ? <Text accessibilityRole="header" numberOfLines={1} style={{ fontFamily: font.title, fontSize: bar.light ? 26 : 19, lineHeight: 42, color: bar.light ? c.ink : '#FFF' }}>{title}</Text> : title}
@@ -141,8 +141,8 @@ export function Page({ children, footer, bg = c.tissue, refresh }: { children: R
   const { bottom } = useSafeAreaInsets();
   return (
     <KeyboardAvoidingView style={{ flex: 1, minHeight: 0, backgroundColor: bg }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-      <ScrollView keyboardShouldPersistTaps="handled" refreshControl={refresh} contentContainerStyle={{ padding: 16, gap: 16, paddingBottom: footer ? 24 : 32 + bottom }}>{children}</ScrollView>
-      {footer ? <View style={[s.footer, { paddingBottom: 12 + bottom }]}>{footer}</View> : null}
+      <ScrollView keyboardShouldPersistTaps="handled" refreshControl={refresh} contentContainerStyle={[s.column, { padding: 16, gap: 16, paddingBottom: footer ? 24 : 32 + bottom }]}>{children}</ScrollView>
+      {footer ? <View style={[s.footer, { paddingBottom: 12 + bottom }]}><View style={[s.column, { gap: 10 }]}>{footer}</View></View> : null}
     </KeyboardAvoidingView>
   );
 }
@@ -173,7 +173,7 @@ export function Sheet({ open, onClose, title, children, footer }: { open: boolea
       <Rtl>
         <KeyboardAvoidingView style={{ flex: 1, justifyContent: 'flex-end' }} behavior="padding" enabled={Platform.OS !== 'web'}>
           <Pressable accessibilityLabel="قفل" onPress={onClose} style={[StyleSheet.absoluteFill, { backgroundColor: 'rgba(0,0,0,0.55)' }]} />
-          <View accessibilityViewIsModal style={[s.sheet, { paddingBottom: 20 + bottom }]}>
+          <View accessibilityViewIsModal style={[s.sheet, s.column, { paddingBottom: 20 + bottom }]}>
             <View style={{ flexDirection: 'row', alignItems: 'center' }}>
               <Txt v="heading" style={{ flex: 1 }}>{title}</Txt>
               <IconButton icon={X} label="قفل النافذة" onPress={onClose} />
@@ -241,7 +241,9 @@ const s = StyleSheet.create({
   step: { width: 44, height: 42, alignItems: 'center', justifyContent: 'center' },
   card: { backgroundColor: c.paper, borderRadius: 6, padding: 16, gap: 10 },
   bar: { minHeight: 56, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 8 },
-  footer: { backgroundColor: c.paper, borderTopWidth: 1, borderColor: c.line, paddingHorizontal: 16, paddingTop: 12, gap: 10 },
+  footer: { backgroundColor: c.paper, borderTopWidth: 1, borderColor: c.line, paddingHorizontal: 16, paddingTop: 12 },
+  /** On a computer, pages to read and fill in keep to a comfortable width. */
+  column: { width: '100%', maxWidth: 660, alignSelf: 'center' },
   sheet: { backgroundColor: c.paper, borderTopStartRadius: 18, borderTopEndRadius: 18, paddingHorizontal: 20, paddingTop: 12, gap: 10, maxHeight: '88%' },
-  note: { position: 'absolute', start: 16, end: 16, borderWidth: 1, borderColor: c.gold, borderRadius: 14, paddingVertical: 12, paddingHorizontal: 18 },
+  note: { position: 'absolute', start: 16, end: 16, borderWidth: 1, borderColor: c.gold, borderRadius: 14, paddingVertical: 12, paddingHorizontal: 18, maxWidth: 528, marginHorizontal: 'auto' },
 });

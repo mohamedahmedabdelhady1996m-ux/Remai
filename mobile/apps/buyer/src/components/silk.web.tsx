@@ -3,11 +3,12 @@ import { Cloth, NX, NY, pace } from '../lib/cloth';
 
 /** `air` says how the photograph moves: where the cloth is and which way it folds, and how far each thing stands. */
 export type Sheet = { uri: string; silk: string; air?: string };
-type Props = { sheets: Sheet[]; at: number; onAt: (i: number) => void; onPull: (k: number) => void; onTap: (i: number) => void; peek?: boolean; onReady?: () => void; jump?: { to: number }; alive?: boolean };
+/** `frame` says where the sheet hangs when it is not the whole window. Pulled, it flies over all of it. */
+type Props = { sheets: Sheet[]; at: number; onAt: (i: number) => void; onPull: (k: number) => void; onTap: (i: number) => void; peek?: boolean; onReady?: () => void; jump?: { to: number }; alive?: boolean; frame?: { left: number; w: number } };
 
 const VERT = `
-attribute vec3 p, n; attribute vec2 uv; uniform float A, S; varying vec3 N, P; varying vec2 U;
-void main(){ N = n; P = p; U = uv; float w = 3.4 - p.z; gl_Position = vec4(p.x * 3.4 / A, p.y * 3.4, (-p.z * .2 - S) * w, w); }`;
+attribute vec3 p, n; attribute vec2 uv; uniform float A, S; uniform vec2 Q; varying vec3 N, P; varying vec2 U;
+void main(){ N = n; P = p; U = uv; float w = 3.4 - p.z; gl_Position = vec4(p.x * 3.4 / A * Q.x + Q.y * w, p.y * 3.4, (-p.z * .2 - S) * w, w); }`;
 const FRAG = `
 precision highp float;
 varying vec3 N, P; varying vec2 U; uniform sampler2D T; uniform vec3 K; uniform vec4 F; uniform float D, O;
@@ -67,7 +68,7 @@ function plain(el: HTMLElement, page: HTMLElement, live: Live, turn: { current: 
 export function Silk(props: Props) {
   const holder = useRef<HTMLDivElement>(null);
   const live = useRef(props); live.current = props;
-  const key = props.sheets.map((s) => s.uri).join();
+  const key = props.sheets.map((s) => s.uri).join() + (props.frame ? [props.frame.left, props.frame.w] : '');
   useEffect(() => {
     const el = holder.current!; const canvas = document.createElement('canvas');
     Object.assign(canvas.style, { position: 'absolute', inset: '0', width: '100%', height: '100%', touchAction: 'none' }); const page = el.parentElement!; // the words over the photograph can be pulled as well
@@ -78,7 +79,7 @@ export function Silk(props: Props) {
     // Two of them: the plain one while the silk is pulled or lies still, and the one with the wind, which costs more.
     const made = (frag: string) => {
       const g = gl.createProgram()!; gl.attachShader(g, sh(gl.VERTEX_SHADER, VERT)); gl.attachShader(g, sh(gl.FRAGMENT_SHADER, frag)); ['p', 'n', 'uv'].forEach((n, i) => gl.bindAttribLocation(g, i, n)); gl.linkProgram(g);
-      const U = (n: string) => gl.getUniformLocation(g, n); return { g, A: U('A'), S: U('S'), K: U('K'), F: U('F'), D: U('D'), O: U('O'), W: U('W'), J: U('J'), T: U('T'), M: U('M') };
+      const U = (n: string) => gl.getUniformLocation(g, n); return { g, A: U('A'), S: U('S'), Q: U('Q'), K: U('K'), F: U('F'), D: U('D'), O: U('O'), W: U('W'), J: U('J'), T: U('T'), M: U('M') };
     };
     const calm = made(FRAG); let windy: typeof calm | null = null;
     const buf = (n: string, size: number, data: Float32Array | null) => { const b = gl.createBuffer()!, a = ['p', 'n', 'uv'].indexOf(n); gl.bindBuffer(gl.ARRAY_BUFFER, b); if (data) gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW); gl.enableVertexAttribArray(a); gl.vertexAttribPointer(a, size, gl.FLOAT, false, 0, 0); return b; };
@@ -107,18 +108,18 @@ export function Silk(props: Props) {
       else fetch(sheets[i].uri).then((r) => (r.ok ? r.blob() : Promise.reject(r.status))).then((b) => createImageBitmap(b)).then((im) => later(im, im.width, im.height)).catch(plainly);
     };
     const queue: (() => void)[] = [];
-    let W = 0, H = 0, A = 0.46, cloth: Cloth, dead = false, raf = 0, inside = false, last = 0, time = 0, dirty = 0, at = live.current.at, top = at; // `top` is the sheet the cloth is; `at` is the look she is on
+    let W = 0, H = 0, A = 0.46, full = 0, left = 0, cloth: Cloth, dead = false, raf = 0, inside = false, last = 0, time = 0, dirty = 0, at = live.current.at, top = at; // `top` is the sheet the cloth is; `at` is the look she is on
     // Standing still the photograph always has every pixel the screen can show: it is drawn once. Only moving silk may use fewer.
     const FULL = Math.min(devicePixelRatio || 1, 3); let swift = Math.min(FULL, pace.weak ? 1.5 : 2), sharp = FULL;
     // Nothing is drawn while nothing moves: `draws` asks for frames, and the loop stops by itself.
     // There is one loop only: a frame that asks for more drawing while it is being drawn must not start a second.
     const again = () => { if (!raf && !dead) raf = requestAnimationFrame(frame); };
     const draws = (n: number) => { dirty = Math.max(dirty, n); if (!raf && !inside) { last = 0; again(); } };
-    const fit = () => { canvas.width = Math.round(W * sharp); canvas.height = Math.round(H * sharp); gl.viewport(0, 0, canvas.width, canvas.height); };
+    const fit = () => { canvas.width = Math.round(full * sharp); canvas.height = Math.round(H * sharp); gl.viewport(0, 0, canvas.width, canvas.height); };
     const size = () => {
       const b = el.getBoundingClientRect(); if (!b.width || !b.height) return;
-      const w = Math.round(b.width * sharp), h = Math.round(b.height * sharp); if (cloth && canvas.width === w && canvas.height === h) return draws(2);
-      W = b.width; H = b.height; fit(); if (!cloth || A !== W / H) { A = W / H; cloth = new Cloth(A); flat = new Cloth(A); } draws(2);
+      const f = live.current.frame, w = Math.round(b.width * sharp), h = Math.round(b.height * sharp); if (cloth && canvas.width === w && canvas.height === h && W === (f?.w ?? b.width)) return draws(2);
+      W = f?.w ?? b.width; H = b.height; full = b.width; left = f?.left ?? 0; canvas.style.transformOrigin = `${left + W / 2}px 50%`; fit(); if (!cloth || A !== W / H) { A = W / H; cloth = new Cloth(A); flat = new Cloth(A); } draws(2);
     };
 
     const draw = (i: number, c: Cloth, depth: number, zoom: number, dim: number) => {
@@ -126,7 +127,7 @@ export function Silk(props: Props) {
       const ta = x.w / x.h, fx = ta > A ? A / ta : 1, fy = ta > A ? 1 : ta / A;
       const blown = !!x.air && breath > 0, u = blown ? (windy ??= made('#define AIR\n' + FRAG)) : calm; gl.useProgram(u.g);
       if (blown) { gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, x.air!); gl.activeTexture(gl.TEXTURE0); gl.uniform1i(u.M, 1); gl.uniform1f(u.J, breath); gl.uniform3f(u.W, time + 3, tilt.x, tilt.y); }
-      gl.bindTexture(gl.TEXTURE_2D, x.t); gl.uniform3fv(u.K, rgb(sheets[i].silk)); gl.uniform4f(u.F, 0.5, ta > A ? 0.5 : fy / 2 + (1 - fy) * 0.3, fx / zoom, fy / zoom); gl.uniform1f(u.D, dim); gl.uniform1f(u.S, depth); gl.uniform1f(u.A, A); gl.uniform1f(u.O, 1);
+      gl.bindTexture(gl.TEXTURE_2D, x.t); gl.uniform3fv(u.K, rgb(sheets[i].silk)); gl.uniform4f(u.F, 0.5, ta > A ? 0.5 : fy / 2 + (1 - fy) * 0.3, fx / zoom, fy / zoom); gl.uniform1f(u.D, dim); gl.uniform1f(u.S, depth); gl.uniform1f(u.A, A); gl.uniform1f(u.O, 1); gl.uniform2f(u.Q, W / full, (2 * left + W) / full - 1);
       gl.bindBuffer(gl.ARRAY_BUFFER, bp); gl.bufferData(gl.ARRAY_BUFFER, c.p, gl.DYNAMIC_DRAW); gl.bindBuffer(gl.ARRAY_BUFFER, bn); gl.bufferData(gl.ARRAY_BUFFER, c.n, gl.DYNAMIC_DRAW);
       gl.drawElements(gl.TRIANGLES, idx.length, gl.UNSIGNED_SHORT, 0);
     };
@@ -204,9 +205,9 @@ export function Silk(props: Props) {
     load(at);
 
     // hands
-    let from: { x: number; y: number; t: number; up: boolean | null } | null = null, lx = 0, ly = 0, vy = 0, lt = 0;
-    const X = (e: PointerEvent) => ((e.clientX - el.getBoundingClientRect().left) / W * 2 - 1) * A, Y = (e: PointerEvent) => 1 - ((e.clientY - el.getBoundingClientRect().top) / H) * 2;
-    const down = (e: PointerEvent) => { if (at >= sheets.length || !e.isPrimary || (e.target as Element).closest('[role=dialog],[aria-modal]')) return; if (cloth.mode === 'away' || cloth.mode === 'back') finish(); from = { x: X(e), y: Y(e), t: e.timeStamp, up: null }; lx = from.x; ly = from.y; lt = e.timeStamp; vy = 0; };
+    let from: { x: number; y: number; t: number; up: boolean | null } | null = null, lx = 0, ly = 0, vy = 0, lt = 0, aside = 0; // aside: how far from the sheet the hand took hold
+    const X = (e: PointerEvent) => ((e.clientX - el.getBoundingClientRect().left - left) / W * 2 - 1) * A - aside, Y = (e: PointerEvent) => 1 - ((e.clientY - el.getBoundingClientRect().top) / H) * 2;
+    const down = (e: PointerEvent) => { if (at >= sheets.length || !e.isPrimary || (e.target as Element).closest('[role=dialog],[aria-modal]')) return; if (cloth.mode === 'away' || cloth.mode === 'back') finish(); aside = 0; { const x = X(e); aside = x - Math.max(-A * .9, Math.min(A * .9, x)); } from = { x: X(e), y: Y(e), t: e.timeStamp, up: null }; lx = from.x; ly = from.y; lt = e.timeStamp; vy = 0; };
     const move = (e: PointerEvent) => {
       if (!from) return; const x = X(e), y = Y(e), dy = y - from.y;
       if (from.up === null) {
@@ -224,7 +225,7 @@ export function Silk(props: Props) {
     };
     const up = (e: PointerEvent) => {
       if (!from) return; const f = from; from = null;
-      if (f.up === null) { if (e.target === canvas && e.type === 'pointerup' && e.timeStamp - f.t < 450) live.current.onTap(at); return; }
+      if (f.up === null) { if (e.target === canvas && Math.abs(aside) < A * .1 && e.type === 'pointerup' && e.timeStamp - f.t < 450) live.current.onTap(at); return; }
       dragged = e.timeStamp; draws(2);
       if (f.up) { if (ly - f.y > 0.42 || vy > 0.9 || Math.abs(lx - f.x) > A * 0.9) { cloth.toss(); at++; tell(); } else { cloth.settle(); live.current.onPull(0); } }
       else if (f.y - ly > 0.3 || vy < -0.9) { at--; cloth.settle(); tell(); } else { cloth.toss(); }

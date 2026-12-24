@@ -4,13 +4,14 @@ import { Heart } from '@remai/core/src/icons';
 import { Bar, Empty, Failed, Loading, Page } from '@remai/core';
 import { ProductCard } from '../components/product-card';
 import { useCardWidth } from '../components/product-grid';
+import { useWide } from '../lib/wide';
 import { useBag } from '../lib/bag';
 import { useProductsById } from '../lib/data';
 
 export default function Liked() {
   const liked = useBag((s) => s.liked);
   const q = useProductsById(liked, 'liked');
-  const w = useCardWidth();
+  const cw = useCardWidth(), { wide } = useWide(), w = wide ? 202 : cw;
   const list = liked.map((id) => q.data?.find((p) => p.id === id)).filter((p) => !!p);
   return (
     <View style={{ flex: 1 }}>

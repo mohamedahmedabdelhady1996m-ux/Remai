@@ -5,13 +5,14 @@ import { useQueryClient } from '@tanstack/react-query';
 import { MessageCircle } from '@remai/core/src/icons';
 import { Bar, Button, Card, Chip, Failed, Line, Loading, Page, Photo, RETURN_NAME, RibbonProgress, Sheet, Stepper, Tag, Txt, c, call, confirm, dayTime, money, notify, notifyError, num, waLink, type OrderItem } from '@remai/core';
 import { Wrap } from '../../components/wrap';
+import { useWide } from '../../lib/wide';
 import { useOrder, useSettings } from '../../lib/data';
 
 const REASONS = ['المقاس مش مناسب', 'فيها عيب', 'مختلفة عن الصورة', 'غيّرت رأيي'];
 
 export default function OrderScreen() {
   const { id, fresh } = useLocalSearchParams<{ id: string; fresh?: string }>();
-  const qc = useQueryClient();
+  const qc = useQueryClient(), { wide } = useWide();
   const q = useOrder(Number(id));
   const settings = useSettings().data;
   const [busy, setBusy] = useState(false);
@@ -23,12 +24,12 @@ export default function OrderScreen() {
   const o = q.data;
   const gift = wrapped ? (
     <Wrap leaving={leaving} onGone={() => { setWrapped(false); router.setParams({ fresh: undefined }); }}>
-      <View style={{ flex: 1, paddingHorizontal: 28, paddingBottom: 34, justifyContent: 'flex-end', gap: 30 }}>
+      <View style={{ flex: 1, paddingHorizontal: 28, paddingBottom: 34, justifyContent: 'flex-end', gap: wide ? 20 : 30 }}>
         <View style={{ gap: 6 }}>
           <Txt v="hero" style={{ textAlign: 'center' }}>طلبك اتلفّ بالحرير</Txt>
           <Txt color="#FFF" style={{ textAlign: 'center', fontSize: 16, lineHeight: 28 }}>{`رقم الطلب ${id}. هنكلمك${o ? ` على ${o.phone}` : ''} نأكّد معاكي قبل الشحن.`}</Txt>
         </View>
-        <Button kind="light" title="تابعي طلبك" disabled={leaving} onPress={() => setLeaving(true)} />
+        <Button kind="light" title="تابعي طلبك" disabled={leaving} style={wide ? { alignSelf: 'center', width: 340 } : null} onPress={() => setLeaving(true)} />
       </View>
     </Wrap>
   ) : null;

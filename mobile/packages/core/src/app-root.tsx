@@ -14,14 +14,15 @@ if (Platform.OS !== 'web') { I18nManager.allowRTL(true); I18nManager.forceRTL(tr
 
 const base = Platform.OS === 'web' ? 'transparent' : c.box; // on the web the page behind shows until the app is ready
 
-export function AppRoot({ children, ready = true }: { children: ReactNode; ready?: boolean }) {
+/** `wide`: on a computer this app takes the whole window. Otherwise it keeps to one column there. */
+export function AppRoot({ children, ready = true, wide }: { children: ReactNode; ready?: boolean; wide?: boolean }) {
   const letters = useLetters(), show = letters && ready;
   useEffect(() => { if (show) SplashScreen.hideAsync().catch(() => {}); }, [show]);
   return (
     <SafeAreaProvider style={{ backgroundColor: base }}>
       <QueryClientProvider client={queryClient}>
         <StatusBar style="light" />
-        <Rtl style={{ width: '100%', maxWidth: Platform.OS === 'web' ? 560 : undefined, alignSelf: 'center' }}>{show ? <>{children}<Host /></> : <View style={{ flex: 1, backgroundColor: base }} />}</Rtl>
+        <Rtl style={{ width: '100%', maxWidth: Platform.OS === 'web' && !wide ? 560 : undefined, alignSelf: 'center' }}>{show ? <>{children}<Host /></> : <View style={{ flex: 1, backgroundColor: base }} />}</Rtl>
       </QueryClientProvider>
     </SafeAreaProvider>
   );
