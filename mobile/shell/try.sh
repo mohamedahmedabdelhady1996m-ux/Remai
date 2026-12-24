@@ -14,7 +14,6 @@ adb forward tcp:9222 "localabstract:$port"
 timeout 200 node "$(dirname "$0")/try-studio.mjs" 2>&1 | tee "$out/studio.txt"
 adb logcat -d | grep -iE "lowmemory|killing|crash|FATAL" | tail -30 > "$out/studio-log.txt"
 adb uninstall com.remai.owner
-git log -1 --format=%s | grep -q "studio only" && exit 0 # a quick round while working on the studio
 for x in buyer:com.remai.shop owner:com.remai.owner; do
   n="${x%%:*}"; id="${x##*:}"
   adb install -r "$1/remai-$n.apk"
