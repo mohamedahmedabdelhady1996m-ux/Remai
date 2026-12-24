@@ -10,6 +10,7 @@ export class Cloth {
   p = new Float32Array(N * 3); q = new Float32Array(N * 3); home = new Float32Array(N * 3); n = new Float32Array(N * 3);
   mode: 'flat' | 'held' | 'away' | 'back' = 'flat';
   t = 0; // seconds in this mode
+  care = 7; // passes over the links each step; fewer on a weak phone
   private dx = 0; private dy = 0; private grip = new Float32Array(N); private off = new Float32Array(N * 2); private hx = 0; private hy = 0; private vx = 0;
 
   constructor(public aspect: number) {
@@ -54,7 +55,7 @@ export class Cloth {
       p[i] = x + vx + ax * d2; p[i + 1] = y + vy + ay * d2; p[i + 2] = z + vz + az * d2;
       if (held && grip[k] > 0.02) { const g = grip[k] * 0.55; p[i] += (this.hx + off[k * 2] * 0.86 - p[i]) * g; p[i + 1] += (this.hy + off[k * 2 + 1] * 0.92 - p[i + 1]) * g; p[i + 2] += (0.16 * grip[k] - p[i + 2]) * g; }
     }
-    const rounds = back ? 3 : 7;
+    const rounds = back ? 3 : this.care;
     for (let r = 0; r < rounds; r++) { this.links(1, 0, this.dx, 1); this.links(0, 1, this.dy, 1); this.links(1, 1, Math.hypot(this.dx, this.dy), 0.4); this.links(-1, 1, Math.hypot(this.dx, this.dy), 0.4); this.links(3, 0, this.dx * 3, 0.3); this.links(0, 3, this.dy * 3, 0.45); if (r % 3 === 0) { this.links(6, 0, this.dx * 6, 0.12); this.links(0, 8, this.dy * 8, 0.3); } }
     this.normals();
     if (back) { let far = 0; for (let i = 0; i < N * 3; i += 7) far = Math.max(far, Math.abs(p[i] - home[i])); if ((far < 0.002 && this.t > 0.3) || this.t > 1.6) this.lay(); }

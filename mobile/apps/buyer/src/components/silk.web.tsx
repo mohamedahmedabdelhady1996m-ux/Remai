@@ -79,7 +79,7 @@ export function Silk(props: Props) {
       gl.drawElements(gl.TRIANGLES, idx.length, gl.UNSIGNED_SHORT, 0);
     };
     let flat = new Cloth(A), top = at; // `top` is the sheet the cloth is; `at` is the look she is on
-    let shy = false, wait = 0, lifting = false; const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let slow = 0, shy = false, wait = 0, lifting = false; const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
     let shown = 0; // how much of the sheet below is bare
     const drift = (s: number) => 1.055 + 0.05 * (1 - Math.exp(-s / 7));
     const go = (to: number, side = 0) => {
@@ -105,7 +105,7 @@ export function Silk(props: Props) {
         else { if (!lifting) { lifting = true; top = at; cloth.lay(); cloth.hold(A * 0.62, -0.86); } const e = Math.sin((k * Math.PI) / 2); cloth.move(A * 0.62 - 0.16 * e, -0.86 + 0.24 * e); }
       }
       const moving = cloth.mode !== 'flat';
-      if (moving) { const steps = Math.max(1, Math.round(dt / 0.0111)); for (let i = 0; i < steps; i++) cloth.step(0.0111, time); }
+      if (moving) { const steps = Math.max(1, Math.round(dt / 0.0111)); const t0 = performance.now(); for (let i = 0; i < steps; i++) cloth.step(0.0111, time); slow = slow * 0.8 + ((performance.now() - t0) / steps) * 0.2; if (slow > 4.5 && cloth.care > 3) cloth.care--; }
       if (cloth.mode === 'away' && cloth.gone) finish();
       const all = at >= sheets.length && !moving; canvas.style.pointerEvents = all ? 'none' : 'auto'; canvas.style.visibility = all ? 'hidden' : 'visible'; page.style.touchAction = all ? '' : 'none'; page.style.userSelect = all ? '' : 'none';
       if (all) return;
