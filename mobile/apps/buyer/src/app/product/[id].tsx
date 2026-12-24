@@ -23,7 +23,7 @@ export default function ProductScreen() {
 }
 
 function Details({ p }: { p: Product }) {
-  const w = Math.min(useWindowDimensions().width, 560);
+  const win = useWindowDimensions(), w = Math.min(win.width, 560);
   const { top, bottom } = useSafeAreaInsets();
   const settings = useSettings().data;
   const add = useBag((s) => s.add);
@@ -42,7 +42,7 @@ function Details({ p }: { p: Product }) {
   const sold = !inStock(p);
   const others = useProducts({ category: p.category_id }).data?.pages[0]?.filter((x) => x.id !== p.id).slice(0, 6) ?? [];
   const cw = useCardWidth();
-  const H = Math.round(w * 1.5);
+  const H = Math.round(Math.min(w * 1.5, Math.max(win.height - 262, w))); // the name and price stay in sight on a short phone
   const shots = p.images;
   const [lens, setLens] = useState(false);
   const catalog = useCatalog().data, shelves = useCategories().data;

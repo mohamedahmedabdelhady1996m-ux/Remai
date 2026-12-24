@@ -31,6 +31,18 @@ void main(){
 }`;
 const rgb = (h: string) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255);
 
+type Live = { current: Props };
+/** Without WebGL the looks are ordinary photographs, turned with the same swipe. */
+function plain(el: HTMLElement, page: HTMLElement, live: Live, turn: { current: ((to: number) => void) | null }) {
+  const show = (i: number) => { const s = live.current.sheets[i]; el.style.background = s ? `${s.silk} url("${s.uri}") center 30% / cover` : 'none'; page.style.touchAction = s ? 'none' : ''; };
+  let y = NaN;
+  const go = (d: number) => { const to = live.current.at + d; if (live.current.at < live.current.sheets.length && to >= 0) live.current.onAt(to); };
+  const down = (e: PointerEvent) => { y = e.clientY; }, up = (e: PointerEvent) => { const d = e.clientY - y; if (Math.abs(d) > 60) go(d < 0 ? 1 : -1); }, wheel = (e: WheelEvent) => { if (Math.abs(e.deltaY) > 30) go(e.deltaY > 0 ? 1 : -1); };
+  page.addEventListener('pointerdown', down); page.addEventListener('pointerup', up); page.addEventListener('wheel', wheel, { passive: true });
+  turn.current = show; show(live.current.at);
+  return () => { page.removeEventListener('pointerdown', down); page.removeEventListener('pointerup', up); page.removeEventListener('wheel', wheel); page.style.touchAction = ''; turn.current = null; };
+}
+
 /** Photographs printed on sheets of silk, one over the other. Pull the top one and it comes away as cloth, showing the next. */
 export function Silk(props: Props) {
   const holder = useRef<HTMLDivElement>(null);
@@ -40,7 +52,7 @@ export function Silk(props: Props) {
     const el = holder.current!; const canvas = document.createElement('canvas');
     Object.assign(canvas.style, { position: 'absolute', inset: '0', width: '100%', height: '100%', touchAction: 'none' }); const page = el.parentElement!; // the words over the photograph can be pulled as well
     const gl = canvas.getContext('webgl', { alpha: true, antialias: true, premultipliedAlpha: true, powerPreference: 'high-performance' });
-    if (!gl) return;
+    if (!gl) return plain(el, page, live, turn);
     el.appendChild(canvas);
     const sh = (t: number, s: string) => { const x = gl.createShader(t)!; gl.shaderSource(x, s); gl.compileShader(x); if (!gl.getShaderParameter(x, gl.COMPILE_STATUS)) console.error(gl.getShaderInfoLog(x)); return x; };
     const g = gl.createProgram()!; gl.attachShader(g, sh(gl.VERTEX_SHADER, VERT)); gl.attachShader(g, sh(gl.FRAGMENT_SHADER, FRAG)); gl.linkProgram(g); gl.useProgram(g);
