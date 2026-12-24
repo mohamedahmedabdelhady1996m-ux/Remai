@@ -15,4 +15,9 @@ for x in buyer:com.remai.shop owner:com.remai.owner; do
   wait $rec; adb pull /sdcard/$n.mp4 "$out/$n.mp4"
   adb logcat -d | grep -iE "chromium|AndroidRuntime|remai" | tail -80 > "$out/$n-log.txt"
 done
+# The studio inside Android's own browser: a debug build lets us ask it for one cut-out.
+adb uninstall com.remai.owner; adb install "$1/owner-debug.apk"
+adb shell am start -W -n com.remai.owner/com.remai.shell.MainActivity; sleep 8
+adb forward tcp:9222 "localabstract:webview_devtools_remote_$(adb shell pidof com.remai.owner | tr -d '\r')"
+timeout 200 node "$(dirname "$0")/try-studio.mjs" 2>&1 | tee "$out/studio.txt"
 true

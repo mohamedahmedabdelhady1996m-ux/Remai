@@ -33,9 +33,10 @@ jobs:
         run: |
           export BUILD_NUMBER=$((GITHUB_RUN_NUMBER + 100))
           if [ -n "$KEYSTORE_BASE64" ]; then echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/remai.keystore"; export KEYSTORE_FILE="$RUNNER_TEMP/remai.keystore"; fi
-          gradle assembleRelease --no-daemon --warning-mode none
+          gradle assembleRelease assembleOwnerDebug --no-daemon --warning-mode none
           cp app/build/outputs/apk/buyer/release/app-buyer-release.apk "$RUNNER_TEMP/remai-buyer.apk"
           cp app/build/outputs/apk/owner/release/app-owner-release.apk "$RUNNER_TEMP/remai-owner.apk"
+          cp app/build/outputs/apk/owner/debug/app-owner-debug.apk "$RUNNER_TEMP/owner-debug.apk"
       - name: Publish
         env: { GH_TOKEN: '${{ github.token }}' }
         run: |
@@ -46,7 +47,7 @@ jobs:
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
       - name: Try the apps on an emulator
-        timeout-minutes: 9
+        timeout-minutes: 12
         id: emulator
         continue-on-error: true
         uses: reactivecircus/android-emulator-runner@v2
