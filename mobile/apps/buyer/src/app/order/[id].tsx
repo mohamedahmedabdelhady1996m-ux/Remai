@@ -3,7 +3,8 @@ import { Linking, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useQueryClient } from '@tanstack/react-query';
 import { MessageCircle } from '@remai/core/src/icons';
-import { Bar, Button, GiftBox, Card, Chip, Failed, Line, Loading, Page, Photo, RETURN_NAME, RibbonProgress, Sheet, Stepper, Tag, Txt, c, call, confirm, dayTime, money, notify, notifyError, num, waLink, type OrderItem } from '@remai/core';
+import { Bar, Button, Card, Chip, Failed, Line, Loading, Page, Photo, RETURN_NAME, RibbonProgress, Sheet, Stepper, Tag, Txt, c, call, confirm, dayTime, money, notify, notifyError, num, waLink, type OrderItem } from '@remai/core';
+import { Wrap } from '../../components/wrap';
 import { useOrder, useSettings } from '../../lib/data';
 
 const REASONS = ['المقاس مش مناسب', 'فيها عيب', 'مختلفة عن الصورة', 'غيّرت رأيي'];
@@ -21,15 +22,15 @@ export default function OrderScreen() {
   const [leaving, setLeaving] = useState(false);
   const o = q.data;
   const gift = wrapped ? (
-    <GiftBox mode="wrap" logo={require('../../../assets/mark.webp')} leaving={leaving} onGone={() => { setWrapped(false); router.setParams({ fresh: undefined }); }}>
-      <View style={{ flex: 1, paddingHorizontal: 28, paddingBottom: 34, justifyContent: 'space-between' }}>
+    <Wrap leaving={leaving} onGone={() => { setWrapped(false); router.setParams({ fresh: undefined }); }}>
+      <View style={{ flex: 1, paddingHorizontal: 28, paddingBottom: 34, justifyContent: 'flex-end', gap: 30 }}>
         <View style={{ gap: 6 }}>
-          <Txt v="hero" style={{ textAlign: 'center' }}>طلبك اتلفّ بشريطه</Txt>
-          <Txt color="#E9D9D4" style={{ textAlign: 'center', fontSize: 16, lineHeight: 28 }}>{`رقم الطلب ${id}. هنكلمك${o ? ` على ${o.phone}` : ''} نأكّد معاكي قبل الشحن.`}</Txt>
+          <Txt v="hero" style={{ textAlign: 'center' }}>طلبك اتلفّ بالحرير</Txt>
+          <Txt color="#FFF" style={{ textAlign: 'center', fontSize: 16, lineHeight: 28 }}>{`رقم الطلب ${id}. هنكلمك${o ? ` على ${o.phone}` : ''} نأكّد معاكي قبل الشحن.`}</Txt>
         </View>
-        <Button kind="gold" title="تابعي طلبك" style={{ borderRadius: 28 }} disabled={leaving} onPress={() => setLeaving(true)} />
+        <Button kind="light" title="تابعي طلبك" disabled={leaving} onPress={() => setLeaving(true)} />
       </View>
-    </GiftBox>
+    </Wrap>
   ) : null;
   if (!o) return <View style={{ flex: 1 }}>{gift}<Bar back title={`طلب ${id}`} />{q.isError ? <Failed error={q.error} retry={() => q.refetch()} /> : <Loading />}</View>;
 
@@ -61,7 +62,7 @@ export default function OrderScreen() {
             const back = o.shop_returns.filter((r) => r.item_id === i.id);
             return (
               <View key={i.id} style={{ flexDirection: 'row', gap: 12 }}>
-                <Photo path={i.image} small style={{ width: 74, height: 96, borderRadius: 14 }} />
+                <Photo path={i.image} small style={{ width: 74, height: 99, borderRadius: 4 }} />
                 <View style={{ flex: 1, gap: 2 }}>
                   <Txt v="strong">{i.name}</Txt>
                   <Txt v="small">{[i.color, i.size, `\u200f${i.qty} × ${num(i.unit_price)}`].filter(Boolean).join('، ')}</Txt>

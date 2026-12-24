@@ -1,17 +1,16 @@
-// A cinema with a raspberry velvet curtain and a gold sign. Behind it, every look brings a colour world of its own
-// (apps/buyer/src/lib/world.ts); these are the colours that stay the same around them.
+// Silk and gold. Photographs carry the colour; around them everything is ivory, ink and one deep wine.
 export const c = {
-  box: '#2B0718',
-  tissue: '#FFF3F5',
+  box: '#35091A',
+  tissue: '#FBF6F3',
   paper: '#FFFFFF',
   ink: '#1D1214',
   muted: '#75626A',
-  line: '#F3DCE2',
+  line: '#EADFDA',
   goldLight: '#F5D88F',
   gold: '#C98F3F',
   goldInk: '#7F5314',
-  rose: '#C4104B',
-  velvet: '#D1124F',
+  rose: '#B01243',
+  velvet: '#8E1238',
   roseTint: '#F9E1E4',
   green: '#23664A',
   greenTint: '#DFF0E7',
@@ -22,7 +21,8 @@ export const c = {
 export const satin = ['#7C4D17', '#D9A552', '#FBE7B2', '#D3994A', '#F0CD84', '#8A591F'] as const;
 
 export const font = {
-  title: 'Rakkas_400Regular', // drawn after hand-painted Egyptian film posters, for names and headlines
+  light: 'Alexandria_200ExtraLight', // very large, for the name of a look
+  title: 'Alexandria_300Light', // names and headlines
   body: 'Alexandria_400Regular',
   medium: 'Alexandria_500Medium',
   bold: 'Alexandria_700Bold',

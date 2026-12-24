@@ -13,13 +13,13 @@ import { errorText, photo } from './format';
 
 // ------------------------------------------------------------------ text
 const T = StyleSheet.create({
-  hero: { fontFamily: font.title, fontSize: 46, lineHeight: 60, color: '#FFF' },
-  title: { fontFamily: font.title, fontSize: 31, lineHeight: 42, color: c.ink },
-  heading: { fontFamily: font.title, fontSize: 23, lineHeight: 32, color: c.ink },
+  hero: { fontFamily: font.light, fontSize: 40, lineHeight: 56, color: '#FFF' },
+  title: { fontFamily: font.title, fontSize: 25, lineHeight: 38, color: c.ink },
+  heading: { fontFamily: font.title, fontSize: 19, lineHeight: 30, color: c.ink },
   body: { fontFamily: font.body, fontSize: 14.5, lineHeight: 24, color: c.ink },
-  strong: { fontFamily: font.bold, fontSize: 14.5, lineHeight: 24, color: c.ink },
+  strong: { fontFamily: font.medium, fontSize: 14.5, lineHeight: 24, color: c.ink },
   small: { fontFamily: font.body, fontSize: 13, lineHeight: 20, color: c.muted },
-  number: { fontFamily: font.bold, fontSize: 26, lineHeight: 36, color: c.ink },
+  number: { fontFamily: font.title, fontSize: 26, lineHeight: 36, color: c.ink },
 });
 const RLM = '\u200f'; // makes lines that start with a Latin size or code still read right to left
 export function Txt({ v = 'body', color, style, children, ...p }: TextProps & { v?: keyof typeof T; color?: string }) {
@@ -33,17 +33,17 @@ export function Rtl({ children, style }: { children: ReactNode; style?: StylePro
 }
 
 // ------------------------------------------------------------------ actions
-type Kind = 'primary' | 'gold' | 'outline' | 'plain' | 'danger';
+type Kind = 'primary' | 'gold' | 'light' | 'outline' | 'plain' | 'danger';
 export function Button({ title, kind = 'primary', icon: Icon, busy, disabled, style, ...p }:
   Omit<PressableProps, 'style' | 'children'> & { title: string; kind?: Kind; icon?: LucideIcon; busy?: boolean; style?: StyleProp<ViewStyle> }) {
   const off = disabled || busy;
-  const fg = { primary: '#FFFFFF', gold: c.box, outline: c.ink, plain: c.goldInk, danger: c.rose }[kind];
+  const fg = { primary: '#FFFFFF', gold: c.box, light: c.ink, outline: c.ink, plain: c.goldInk, danger: c.rose }[kind];
   return (
     <Pressable accessibilityRole="button" accessibilityState={{ disabled: !!off, busy: !!busy }} disabled={off} {...p}
       style={({ pressed }) => [s.btn, s[kind], { opacity: disabled && !busy ? 0.4 : 1, transform: [{ scale: pressed ? 0.97 : 1 }] }, style]}>
       {busy ? <ActivityIndicator color={fg} /> : <>
         {Icon ? <Icon size={19} color={fg} /> : null}
-        <Text style={{ fontFamily: font.bold, fontSize: 15.5, lineHeight: 24, color: fg, textAlign: 'center' }}>{title}</Text>
+        <Text style={{ fontFamily: font.medium, fontSize: 15.5, lineHeight: 24, color: fg, textAlign: 'center' }}>{title}</Text>
       </>}
     </Pressable>
   );
@@ -119,15 +119,17 @@ export function Tag({ title, tone = 'gold' }: { title: string; tone?: 'gold' | '
   const [bg, fg] = { gold: [c.goldTint, c.goldInk], green: [c.greenTint, c.green], rose: [c.roseTint, c.rose], plain: [c.tissue, c.muted] }[tone];
   return <View style={{ backgroundColor: bg, borderRadius: 6, paddingHorizontal: 8, paddingVertical: 2, alignSelf: 'flex-start' }}><Txt v="small" color={fg} style={{ fontFamily: font.medium }}>{title}</Txt></View>;
 }
-/** Black top bar: page name, back when there is somewhere to go back to, optional action. */
+/** The store's bar is light; the owner's stays dark. */
+export const bar = { light: false };
+/** Top bar: page name, back when there is somewhere to go back to, optional action. */
 export function Bar({ title, back, right }: { title?: ReactNode; back?: boolean; right?: ReactNode }) {
   const { top } = useSafeAreaInsets();
   return (
-    <View style={{ backgroundColor: c.box, paddingTop: top }}>
+    <View style={{ backgroundColor: bar.light ? c.tissue : c.box, paddingTop: top }}>
       <View style={s.bar}>
-        {back ? <IconButton icon={ChevronRight} label="رجوع" color={c.goldLight} size={26} onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} /> : null}
+        {back ? <IconButton icon={ChevronRight} label="رجوع" color={bar.light ? c.ink : c.goldLight} size={26} onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} /> : null}
         <View style={{ flex: 1, paddingHorizontal: back ? 0 : 8 }}>
-          {typeof title === 'string' ? <Text accessibilityRole="header" numberOfLines={1} style={{ fontFamily: font.title, fontSize: 23, lineHeight: 38, color: '#FFF' }}>{title}</Text> : title}
+          {typeof title === 'string' ? <Text accessibilityRole="header" numberOfLines={1} style={{ fontFamily: font.title, fontSize: bar.light ? 26 : 19, lineHeight: 42, color: bar.light ? c.ink : '#FFF' }}>{title}</Text> : title}
         </View>
         {right}
       </View>
@@ -224,21 +226,22 @@ const s = StyleSheet.create({
   btn: { minHeight: 54, borderRadius: 27, paddingHorizontal: 20, paddingVertical: 12, flexDirection: 'row', gap: 8, alignItems: 'center', justifyContent: 'center' },
   primary: { backgroundColor: c.velvet },
   gold: { backgroundColor: c.goldLight },
-  outline: { borderWidth: 1.5, borderColor: c.ink },
+  light: { backgroundColor: '#FFF' },
+  outline: { borderWidth: 1, borderColor: c.ink },
   plain: {},
   danger: { backgroundColor: c.roseTint },
   iconBtn: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
   chip: { minHeight: 40, minWidth: 44, borderRadius: 20, paddingHorizontal: 16, alignItems: 'center', justifyContent: 'center', backgroundColor: c.paper, borderWidth: 1, borderColor: c.line },
   chipOn: { backgroundColor: c.velvet, borderColor: c.velvet },
-  input: { minHeight: 50, borderRadius: 12, borderWidth: 1.5, borderColor: c.line, backgroundColor: c.paper, paddingHorizontal: 14, paddingVertical: 11, fontFamily: font.body, fontSize: 16, color: c.ink, ...(Platform.OS === 'web' ? ({ outlineStyle: 'none' } as unknown as TextStyle) : null) },
+  input: { minHeight: 50, borderRadius: 4, borderWidth: 1, borderColor: c.line, backgroundColor: c.paper, paddingHorizontal: 14, paddingVertical: 11, fontFamily: font.body, fontSize: 16, color: c.ink, ...(Platform.OS === 'web' ? ({ outlineStyle: 'none' } as unknown as TextStyle) : null) },
   toggle: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 48 },
   track: { width: 52, height: 30, borderRadius: 15, backgroundColor: '#CDBDBE', padding: 3 },
   knob: { width: 24, height: 24, borderRadius: 12, backgroundColor: c.paper },
-  stepper: { alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', borderWidth: 1, borderColor: c.line, borderRadius: 12, backgroundColor: c.paper },
+  stepper: { alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', borderWidth: 1, borderColor: c.line, borderRadius: 22, backgroundColor: c.paper },
   step: { width: 44, height: 42, alignItems: 'center', justifyContent: 'center' },
-  card: { backgroundColor: c.paper, borderRadius: 24, padding: 16, gap: 10 },
+  card: { backgroundColor: c.paper, borderRadius: 6, padding: 16, gap: 10 },
   bar: { minHeight: 56, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 8 },
   footer: { backgroundColor: c.paper, borderTopWidth: 1, borderColor: c.line, paddingHorizontal: 16, paddingTop: 12, gap: 10 },
-  sheet: { backgroundColor: c.paper, borderTopStartRadius: 34, borderTopEndRadius: 34, paddingHorizontal: 20, paddingTop: 12, gap: 10, maxHeight: '88%' },
+  sheet: { backgroundColor: c.paper, borderTopStartRadius: 18, borderTopEndRadius: 18, paddingHorizontal: 20, paddingTop: 12, gap: 10, maxHeight: '88%' },
   note: { position: 'absolute', start: 16, end: 16, borderWidth: 1, borderColor: c.gold, borderRadius: 14, paddingVertical: 12, paddingHorizontal: 18 },
 });

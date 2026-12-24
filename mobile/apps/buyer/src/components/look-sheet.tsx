@@ -1,11 +1,10 @@
 import { useState } from 'react';
 import { Pressable, ScrollView, View } from 'react-native';
 import { Check } from '@remai/core/src/icons';
-import { Button, Press, Sheet, Txt, c, font, money, notify, tick, type Product } from '@remai/core';
+import { Button, Photo, Press, Sheet, Txt, c, font, money, notify, tick, type Product } from '@remai/core';
 import { useBag } from '../lib/bag';
-import { SWATCH, mySize, onSale, sizesOf, useSizes, worldOf } from '../lib/world';
+import { SWATCH, mySize, onSale, sizesOf, useSizes } from '../lib/world';
 import { flyToBag } from './fly';
-import { Piece } from './stage';
 
 type Pick = { on: boolean; size: string; color: string };
 const colors = (p: Product) => [...new Set(onSale(p).map((v) => v.color).filter(Boolean))];
@@ -44,10 +43,10 @@ function LookSheet({ list, color, close }: { list: Product[]; color?: string; cl
   return (
     <Sheet open onClose={close} title="الطلّة كاملة" footer={<Button title={!chosen.length ? 'اختاري قطعة على الأقل' : missing ? `اختاري مقاس ${missing.name.split(' ')[0]}` : `ضيفي للسلة، ${money(total)}`} disabled={!chosen.length || !!missing} onPress={() => { close(); take(list, picks); }} />}>
       {list.map((p) => {
-        const k = picks[p.id], w = worldOf(p), sizes = sizesOf(p), shades = colors(p);
+        const k = picks[p.id], sizes = sizesOf(p), shades = colors(p);
         return (
           <View key={p.id} style={{ flexDirection: 'row', gap: 14, alignItems: 'center', opacity: k.on ? 1 : 0.5 }}>
-            <View style={{ width: 84, height: 100, borderRadius: 22, backgroundColor: w.bg, alignItems: 'center', justifyContent: 'center' }}><Piece p={p} w={74} h={88} /></View>
+            <Photo path={p.images[0]} small style={{ width: 84, height: 112, borderRadius: 4 }} />
             <View style={{ flex: 1, gap: 6 }}>
               <View style={{ flexDirection: 'row', gap: 8, alignItems: 'center' }}>
                 <View style={{ flex: 1 }}><Txt v="strong" numberOfLines={1}>{p.name}</Txt><Txt color={c.muted}>{money(p.price)}</Txt></View>

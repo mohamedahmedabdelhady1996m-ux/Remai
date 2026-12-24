@@ -39,3 +39,4 @@ export { default as X } from 'lucide-react-native/icons/x';
 export { default as Check } from 'lucide-react-native/icons/check';
 export { default as Sparkles } from 'lucide-react-native/icons/sparkles';
 export { default as ZoomIn } from 'lucide-react-native/icons/zoom-in';
+export { default as ChevronUp } from 'lucide-react-native/icons/chevron-up';

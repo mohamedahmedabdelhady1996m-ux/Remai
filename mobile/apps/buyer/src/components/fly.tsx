@@ -4,9 +4,7 @@ import { router, usePathname } from 'expo-router';
 import Animated, { Easing, FadeInUp, FadeOutUp, interpolate, runOnJS, useAnimatedStyle, useReducedMotion, useSharedValue, withDelay, withTiming } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { create } from 'zustand';
-import { Button, Txt, c, font, money, tick, type Product } from '@remai/core';
-import { worldOf } from '../lib/world';
-import { Piece } from './stage';
+import { Button, Photo, Txt, c, font, money, tick, type Product } from '@remai/core';
 
 type Added = { list: Product[]; detail: string; at: number };
 const useFly = create<{ fly: Added | null; added: Added | null }>(() => ({ fly: null, added: null }));
@@ -37,7 +35,7 @@ export function FlyLayer() {
         <Animated.View entering={FadeInUp.duration(260)} exiting={FadeOutUp.duration(180)} accessibilityLiveRegion="polite"
           style={{ position: 'absolute', top: top + 60, left: 12, right: 12, backgroundColor: c.paper, borderRadius: 20, padding: 12, gap: 12, boxShadow: '0 16px 44px rgba(29,18,20,0.28)' }}>
           <View style={{ flexDirection: 'row', gap: 12, alignItems: 'center' }}>
-            {added.list.slice(0, 3).map((p, i) => <View key={p.id} style={{ width: 58, height: 70, borderRadius: 18, borderWidth: 2, borderColor: c.paper, marginRight: i ? -44 : 0, backgroundColor: worldOf(p).bg, alignItems: 'center', justifyContent: 'center' }}><Piece p={p} w={50} h={60} /></View>)}
+            {added.list.slice(0, 3).map((p, i) => <Photo key={p.id} path={p.images[0]} small style={{ width: 54, height: 72, borderRadius: 4, borderWidth: 2, borderColor: c.paper, marginRight: i ? -40 : 0 }} />)}
             <View style={{ flex: 1 }}>
               <Txt v="small" color={c.green} style={{ fontFamily: font.bold }}>اتضافت للسلة</Txt>
               <Txt v="strong" numberOfLines={1}>{added.list.length > 1 ? 'الطلّة كلها بقت عندك' : added.list[0].name}</Txt>
@@ -67,5 +65,5 @@ function Flying({ p, i, last }: { p: Product; i: number; last: boolean }) {
     opacity: interpolate(k.value, [0, 0.12, 0.88, 1], [0, 1, 1, 0]),
     transform: [{ scale: interpolate(k.value, [0, 0.2, 1], [0.7, 1.05, 0.12]) }, { rotate: `${interpolate(k.value, [0, 1], [0, i % 2 ? 24 : -24])}deg` }],
   }));
-  return <Animated.View pointerEvents="none" style={[{ position: 'absolute', width: 170, height: 210, alignItems: 'center' }, st]}><Piece p={p} w={170} h={210} /></Animated.View>;
+  return <Animated.View pointerEvents="none" style={[{ position: 'absolute', width: 170, height: 210, alignItems: 'center' }, st]}><Photo path={p.images[0]} small style={{ width: 150, height: 200, borderRadius: 4 }} /></Animated.View>;
 }

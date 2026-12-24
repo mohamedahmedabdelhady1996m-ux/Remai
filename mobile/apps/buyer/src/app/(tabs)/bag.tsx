@@ -28,14 +28,14 @@ export default function BagScreen() {
           {ok && over ? <FreeShipping have={subtotal} need={over} /> : null}
           {!ok ? <Txt color={c.rose}>عدّلي القطع المتعلّم عليها علشان تكمّلي.</Txt> : null}
           {rows.map((r) => (
-            <Animated.View key={r.variantId} layout={LinearTransition.springify().damping(18)} exiting={FadeOutLeft.duration(220)} style={{ flexDirection: 'row', padding: 10, gap: 14, backgroundColor: c.paper, borderRadius: 22, boxShadow: '0 8px 24px rgba(110,50,50,0.07)' }}>
+            <Animated.View key={r.variantId} layout={LinearTransition.springify().damping(18)} exiting={FadeOutLeft.duration(220)} style={{ flexDirection: 'row', paddingBottom: 18, gap: 18, borderBottomWidth: 1, borderColor: c.line }}>
               <Pressable accessibilityRole="link" accessibilityLabel={r.product?.name ?? 'قطعة'} disabled={!r.product} onPress={() => router.push(`/product/${r.productId}`)}>
-                <Photo path={r.product?.images[0]} small style={{ width: 98, height: 130, borderRadius: 16 }} />
+                <Photo path={r.product?.images[0]} small style={{ width: 112, height: 150, borderRadius: 4 }} />
               </Pressable>
               <View style={{ flex: 1, justifyContent: 'space-between', paddingVertical: 4 }}>
                 <View>
                   <View style={{ flexDirection: 'row' }}>
-                    <Txt v="strong" numberOfLines={2} style={{ flex: 1 }}>{r.product?.name ?? 'قطعة مابقتش متاحة'}</Txt>
+                    <Txt v="heading" numberOfLines={2} style={{ flex: 1 }}>{r.product?.name ?? 'قطعة مابقتش متاحة'}</Txt>
                     <View style={{ marginTop: -10, marginLeft: -8 }}><IconButton icon={Trash2} label={`شيلي ${r.product?.name ?? 'القطعة'}`} color={c.muted} size={19} onPress={() => remove(r.variantId)} /></View>
                   </View>
                   <Txt v="small">{[r.variant?.color, r.variant?.size].filter(Boolean).join('، ')}</Txt>
@@ -63,9 +63,9 @@ function FreeShipping({ have, need }: { have: number; need: number }) {
   useEffect(() => { k.value = withSpring(part, { damping: 16, stiffness: 90 }); }, [part, k]);
   const a = useAnimatedStyle(() => ({ width: `${Math.min(100, k.value * 100)}%` }));
   return (
-    <View style={{ backgroundColor: c.box, borderRadius: 20, padding: 16, gap: 12 }}>
-      <Txt color="#FFF" style={{ textAlign: 'center' }}>{part >= 1 ? 'الشحن علينا المرة دي' : <>فاضل <Txt v="strong" color={c.goldLight}>{money(need - have)}</Txt> والشحن يبقى مجاني</>}</Txt>
-      <View style={{ height: 8, borderRadius: 4, backgroundColor: '#332A2B', overflow: 'hidden' }}><Animated.View style={[{ height: 8, borderRadius: 4, overflow: 'hidden' }, a]}><LinearGradient colors={satin} start={{ x: 0, y: 0 }} end={{ x: 0, y: 1 }} style={{ flex: 1 }} /></Animated.View></View>
+    <View style={{ gap: 10, marginBottom: 8 }}>
+      <Txt color={c.velvet}>{part >= 1 ? 'الشحن علينا المرة دي' : <>فاضل <Txt v="strong" color={c.velvet}>{money(need - have)}</Txt> والشحن يبقى مجاني</>}</Txt>
+      <View style={{ height: 3, borderRadius: 2, backgroundColor: c.line, overflow: 'hidden' }}><Animated.View style={[{ height: 3, borderRadius: 2, overflow: 'hidden' }, a]}><LinearGradient colors={satin} start={{ x: 0, y: 0 }} end={{ x: 0, y: 1 }} style={{ flex: 1 }} /></Animated.View></View>
     </View>
   );
 }

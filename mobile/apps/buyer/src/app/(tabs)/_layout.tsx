@@ -2,18 +2,20 @@ import { Tabs } from 'expo-router';
 import { House, Package, Search, ShoppingBag, UserRound, type LucideIcon } from '@remai/core/src/icons';
 import { Pop, c, font } from '@remai/core';
 import { useBagCount } from '../../lib/bag';
+import { useCurtain } from '../../lib/curtain';
 
-const icon = (I: LucideIcon) => ({ color, focused }: { color: unknown; focused: boolean }) => <Pop beat={focused}><I size={23} color={color as string} strokeWidth={focused ? 2.2 : 1.7} /></Pop>;
+const icon = (I: LucideIcon) => ({ color, focused }: { color: unknown; focused: boolean }) => <Pop beat={focused}><I size={23} color={color as string} strokeWidth={focused ? 1.9 : 1.4} /></Pop>;
 
 export default function TabsLayout() {
   const n = useBagCount();
+  const photo = useCurtain((s) => s.photo); // over a full-screen look the bar is only its icons
   return (
-    <Tabs screenOptions={{
-      headerShown: false, tabBarActiveTintColor: c.goldLight, tabBarInactiveTintColor: '#A99CA0',
-      tabBarStyle: { backgroundColor: c.box, borderTopWidth: 0, height: undefined, minHeight: 62 },
-      tabBarLabelStyle: { fontFamily: font.medium, fontSize: 12, lineHeight: 18 },
+    <Tabs screenOptions={({ route }) => { const bare = route.name === 'index' && photo; return {
+      headerShown: false, tabBarActiveTintColor: bare ? '#FFF' : c.velvet, tabBarInactiveTintColor: bare ? 'rgba(255,255,255,0.78)' : '#8B7A7F',
+      tabBarStyle: { backgroundColor: bare ? 'transparent' : c.tissue, borderTopWidth: bare ? 0 : 1, borderTopColor: c.line, elevation: 0, ...(route.name === 'index' ? { position: 'absolute' as const, left: 0, right: 0, bottom: 0 } : null), height: undefined, minHeight: 62 },
+      tabBarLabelStyle: { fontFamily: font.body, fontSize: 11, lineHeight: 17 },
       tabBarBadgeStyle: { backgroundColor: c.rose, color: '#FFF', fontFamily: font.bold, fontSize: 11 },
-    }}>
+    }; }}>
       <Tabs.Screen name="index" options={{ title: 'الرئيسية', tabBarIcon: icon(House) }} />
       <Tabs.Screen name="shop" options={{ title: 'المتجر', tabBarIcon: icon(Search) }} />
       <Tabs.Screen name="bag" options={{ title: 'السلة', tabBarIcon: icon(ShoppingBag), tabBarBadge: n || undefined }} />

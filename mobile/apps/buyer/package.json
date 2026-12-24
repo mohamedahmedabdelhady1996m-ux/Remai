@@ -11,7 +11,6 @@
   },
   "dependencies": {
     "@expo-google-fonts/alexandria": "^0.4.2",
-    "@expo-google-fonts/rakkas": "^0.4.1",
     "@react-native-async-storage/async-storage": "^2.2.0",
     "@remai/core": "*",
     "@supabase/supabase-js": "^2.121.0",

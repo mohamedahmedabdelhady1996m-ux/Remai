@@ -1,3 +1,3 @@
 import { create } from 'zustand';
-/** True from the moment the entrance curtain starts to open. */
-export const useCurtain = create<{ open: boolean }>(() => ({ open: false }));
+/** `open` once the entrance hands over to the store. `photo` while a full-screen look is behind the tab bar. */
+export const useCurtain = create<{ open: boolean; photo: boolean }>(() => ({ open: false, photo: true }));

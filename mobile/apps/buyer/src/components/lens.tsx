@@ -6,7 +6,7 @@ import { Photo, c } from '@remai/core';
 const D = 176, ZOOM = 2.3;
 
 /** A magnifying glass over the photo: it glides across the fabric once, then follows the finger. */
-export function Lens({ path, w, h, fit, bg, start }: { path: string; w: number; h: number; fit: 'cover' | 'contain'; bg: string; start: number }) {
+export function Lens({ path, w, h, start }: { path: string; w: number; h: number; start: number }) {
   const x = useSharedValue(w * 0.62), y = useSharedValue(h * start), k = useSharedValue(0);
   useEffect(() => {
     k.value = withTiming(1, { duration: 260, easing: Easing.out(Easing.back(1.6)) });
@@ -21,8 +21,8 @@ export function Lens({ path, w, h, fit, bg, start }: { path: string; w: number; 
   };
   return (
     <View style={{ position: 'absolute', left: 0, top: 0, width: w, height: h, touchAction: 'none' } as object} onStartShouldSetResponder={() => true} onMoveShouldSetResponder={() => true} onResponderTerminationRequest={() => false} onResponderGrant={move} onResponderMove={move} accessibilityLabel="عدسة تكبير">
-      <Animated.View pointerEvents="none" style={[{ position: 'absolute', left: 0, top: 0, width: D, height: D, borderRadius: D / 2, overflow: 'hidden', borderWidth: 5, borderColor: '#FFF', backgroundColor: bg, boxShadow: `0 14px 34px ${c.box}66` }, glass]}>
-        <Animated.View style={[{ position: 'absolute', left: -5, top: -5, width: w * ZOOM, height: h * ZOOM, transformOrigin: 'left top' }, inner]}><Photo path={path} contentFit={fit} contentPosition={fit === 'contain' ? 'bottom' : 'center'} style={{ width: w * ZOOM, height: h * ZOOM, backgroundColor: 'transparent' }} /></Animated.View>
+      <Animated.View pointerEvents="none" style={[{ position: 'absolute', left: 0, top: 0, width: D, height: D, borderRadius: D / 2, overflow: 'hidden', borderWidth: 3, borderColor: '#FFF', backgroundColor: c.line, boxShadow: `0 14px 34px ${c.box}66` }, glass]}>
+        <Animated.View style={[{ position: 'absolute', left: -3, top: -3, width: w * ZOOM, height: h * ZOOM, transformOrigin: 'left top' }, inner]}><Photo path={path} contentPosition="top" style={{ width: w * ZOOM, height: h * ZOOM, backgroundColor: 'transparent' }} /></Animated.View>
       </Animated.View>
     </View>
   );

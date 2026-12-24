@@ -1,10 +1,12 @@
 import { useEffect, useState } from 'react';
 import { Platform, View } from 'react-native';
 import { Stack, usePathname } from 'expo-router';
-import { AppRoot, c } from '@remai/core';
+import { AppRoot, bar, c } from '@remai/core';
 import { Entrance } from '../components/entrance';
 import { FlyLayer } from '../components/fly';
 import { useCurtain } from '../lib/curtain';
+
+bar.light = true;
 
 export default function Layout() {
   const path = usePathname();
