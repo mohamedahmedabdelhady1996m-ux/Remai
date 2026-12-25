@@ -9,6 +9,5 @@ for x in buyer:shop owner:owner; do
   rm -rf "$to"; mkdir -p "$to"
   cp -r "demo/dist/${x##*:}" "$to/"
   cp -r demo/dist/photos "$to/"
-  rm -f "$to/${x##*:}"/_headers "$to/${x##*:}"/_redirects "$to/${x##*:}"/gold-room-wide.webp
+  rm -f "$to/${x##*:}"/_headers "$to/${x##*:}"/_redirects
 done
-cp shell/app/src/buyer/assets/first.webp shell/app/src/buyer/assets/www/shop/

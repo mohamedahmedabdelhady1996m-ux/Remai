@@ -16,7 +16,7 @@ export function PagedList<T>({ query, render, id, header, empty }: { query: UseI
 }
 export function SearchBox({ value, onChange, placeholder }: { value: string; onChange: (v: string) => void; placeholder: string }) {
   return (
-    <View style={{ backgroundColor: c.box, paddingHorizontal: 16, paddingBottom: 12 }}>
+    <View style={{ backgroundColor: c.tissue, paddingHorizontal: 16, paddingBottom: 12 }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', backgroundColor: c.paper, borderRadius: 12, paddingStart: 14, minHeight: 46 }}>
         <Search size={19} color={c.muted} />
         <TextInput value={value} onChangeText={onChange} placeholder={placeholder} accessibilityLabel="بحث" placeholderTextColor={c.muted} style={{ flex: 1, minWidth: 0, minHeight: 44, paddingHorizontal: 10, fontFamily: font.body, fontSize: 16, color: c.ink, outlineStyle: 'none' } as object} />

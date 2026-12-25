@@ -1,9 +1,9 @@
-import sys;sys.path.insert(0,'/tmp/s')
+import sys;sys.path.insert(0,'/tmp/s2')
 from set import *
 # a cut-out photograph stands in the room as a card, so that the same light falls on it and it throws its own shadow
 which,col,hgt,W,H,SP,out=sys.argv[1],sys.argv[2],float(sys.argv[3]),int(sys.argv[4]),int(sys.argv[5]),int(sys.argv[6]),sys.argv[7];mode=sys.argv[8] if len(sys.argv)>8 else '';lying=mode=='obj';bust=mode=='bust';hung=mode=='hang';gain=float(sys.argv[9]) if len(sys.argv)>9 else .62
 s=reset(W,H,SP);p=room(col,arch=1.5,top=2.9)
-im=bpy.data.images.load(f'/tmp/s/c-{which}.png');iw,ih=im.size;A=np.empty(iw*ih*4,'f4');im.pixels.foreach_get(A);A=A.reshape(ih,iw,4)[...,3];ys=np.where(A.max(1)>.5)[0];xs=np.where(A.max(0)>.5)[0];y0,y1=ys[0],ys[-1];x0,x1=xs[0],xs[-1];k=hgt/(y1-y0);cx=(x0+x1)/2
+im=bpy.data.images.load(f'/tmp/s2/c-{which}.png');iw,ih=im.size;A=np.empty(iw*ih*4,'f4');im.pixels.foreach_get(A);A=A.reshape(ih,iw,4)[...,3];ys=np.where(A.max(1)>.5)[0];xs=np.where(A.max(0)>.5)[0];y0,y1=ys[0],ys[-1];x0,x1=xs[0],xs[-1];k=hgt/(y1-y0);cx=(x0+x1)/2
 base=.75 if lying else 1.1 if bust else .9 if hung else 0
 if hung:G=GOLD(.14);tube([(-2.4,0,base+hgt-.035),(2.4,0,base+hgt-.035)],.03,G)
 if lying:box((0,0,base/2),(2.6,1.3,base),p,.03,.06)

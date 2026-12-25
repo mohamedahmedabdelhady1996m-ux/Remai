@@ -7,13 +7,13 @@
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
-    "backgroundColor": "#070505",
+    "backgroundColor": "#F6D5D6",
     "ios": { "bundleIdentifier": "com.remai.shop", "supportsTablet": false, "infoPlist": { "CFBundleDevelopmentRegion": "ar", "ITSAppUsesNonExemptEncryption": false } },
     "android": {
       "package": "com.remai.shop",
       "versionCode": 1,
       "allowBackup": false,
-      "adaptiveIcon": { "foregroundImage": "./assets/adaptive.png", "backgroundColor": "#070505" }
+      "adaptiveIcon": { "foregroundImage": "./assets/adaptive.png", "backgroundColor": "#F6D5D6" }
     },
     "web": { "output": "single", "favicon": "./assets/favicon.png" },
     "plugins": [
@@ -22,7 +22,7 @@
       "expo-secure-store",
       
       ["expo-localization", { "supportsRTL": true, "forcesRTL": true }],
-      ["expo-splash-screen", { "backgroundColor": "#070505", "image": "./assets/splash.png", "imageWidth": 240 }]
+      ["expo-splash-screen", { "backgroundColor": "#F6D5D6", "image": "./assets/splash.png", "imageWidth": 240 }]
     ],
     "experiments": { "typedRoutes": false, "reactCompiler": true }
   }

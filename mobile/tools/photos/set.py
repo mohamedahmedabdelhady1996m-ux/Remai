@@ -6,7 +6,7 @@ def lin(h):
     h=h.lstrip('#');return tuple(((int(h[i:i+2],16)/255+.055)/1.055)**2.4 if int(h[i:i+2],16)>10 else int(h[i:i+2],16)/3294 for i in(0,2,4))+(1,)
 def reset(W,H,sp):
     bpy.ops.wm.read_factory_settings(use_empty=True);s=bpy.context.scene;s.render.engine='CYCLES';c=s.cycles;c.device='CPU';c.samples=sp;c.use_denoising=True;c.denoiser='OPENIMAGEDENOISE';c.max_bounces=14;c.transmission_bounces=12;c.glossy_bounces=6;c.diffuse_bounces=4;c.caustics_refractive=False;c.caustics_reflective=False;c.sample_clamp_indirect=6;c.use_adaptive_sampling=True;c.adaptive_threshold=.02
-    s.render.resolution_x=W;s.render.resolution_y=H;s.render.resolution_percentage=100;s.view_settings.view_transform='AgX';s.view_settings.look='AgX - Medium High Contrast';s.render.image_settings.file_format='PNG'
+    s.render.resolution_x=W;s.render.resolution_y=H;s.render.resolution_percentage=100;s.view_settings.view_transform='AgX';s.view_settings.look='AgX - Medium High Contrast';s.view_settings.exposure=.35;s.render.image_settings.file_format='PNG'
     w=bpy.data.worlds.new('w');s.world=w;w.use_nodes=True;return s
 def mat(name,col,rough=.5,metal=0,trans=0,ior=1.5,bump=0,scale=14,coat=0,spec=.5,sheen=0):
     m=bpy.data.materials.new(name);m.use_nodes=True;n=m.node_tree.nodes;l=m.node_tree.links;b=next(x for x in n if x.type=='BSDF_PRINCIPLED')
@@ -52,13 +52,16 @@ def group(objs,loc=(0,0,0),rot=(0,0,0),k=1,floor=None):
     return objs
 def room(col,arch=1.55,top=2.6,wall=2.1,deep=1.1):
     m=mat('plaster',lin(col),.88,bump=.24,spec=.25);prim('plane',m,size=60,location=(0,0,0)).visible_glossy=False
-    w=box((0,wall+deep/2,6),(40,deep,14),m,0);a=box((0,wall+deep/2,top/2-.5),(arch*2,deep*3,top+1),m,0);c=prim('cylinder',m,radius=arch,depth=deep*3,location=(0,wall+deep/2,top),rotation=(pi/2,0,0),vertices=200)
-    for h in(a,c):
-        b=w.modifiers.new('h','BOOLEAN');b.object=h;b.operation='DIFFERENCE';b.solver='EXACT';h.hide_render=True;h.hide_viewport=False;h.display_type='WIRE'
-    b=w.modifiers.new('v','BEVEL');b.width=.03;b.segments=3;b.limit_method='ANGLE'
+    w=box((0,wall+deep/2,6),(40,deep,14),m,0)
+    # one cutter for the whole arch, so that no seam shows where the curve starts
+    o=[(-arch,-1)]+[(-arch,top*i/12) for i in range(12)]+[(-arch*cos(pi*i/160),top+arch*sin(pi*i/160)) for i in range(161)]+[(arch,top*i/12) for i in range(11,-1,-1)]+[(arch,-1)];n=len(o)
+    h=mesh([(x,wall-deep,z) for x,z in o]+[(x,wall+deep*2,z) for x,z in o],[tuple(range(n)),tuple(range(2*n-1,n-1,-1))]+[(i,i+n,(i+1)%n+n,(i+1)%n) for i in range(n)],m)
+    bpy.context.view_layer.objects.active=h;h.select_set(True);bpy.ops.object.mode_set(mode='EDIT');bpy.ops.mesh.select_all(action='SELECT');bpy.ops.mesh.normals_make_consistent(inside=False);bpy.ops.object.mode_set(mode='OBJECT');h.select_set(False)
+    b=w.modifiers.new('h','BOOLEAN');b.object=h;b.operation='DIFFERENCE';b.solver='EXACT';h.hide_render=True;h.display_type='WIRE'
+    b=w.modifiers.new('v','BEVEL');b.width=.03;b.segments=3;b.limit_method='ANGLE';b=w.modifiers.new('n','WEIGHTED_NORMAL');b.keep_sharp=True
     prim('plane',m,size=60,location=(0,wall+deep+.35,0),rotation=(pi/2,0,0));return m
-def light(at,width=1.6,power=7.5,D=(.62,.68,-.50),u=(.64,0,-.77),shift=0,tone=(1,.76,.47),glow=.10,see=1.,soft=.7):
-    D=V(D).normalized();u=V(u).normalized();n=D.cross(u).normalized();b=bpy.data.lights.new('sun','SUN');b.energy=power;b.angle=rad(soft);b.color=tone;o=bpy.data.objects.new('sun',b);bpy.context.collection.objects.link(o);o.rotation_mode='QUATERNION';o.rotation_quaternion=(-D).to_track_quat('Z','Y')
+def light(at,width=1.6,power=7.5,D=(.62,.68,-.50),u=(.64,0,-.77),shift=0,tone=(1,.88,.76),glow=1.25,see=1.,soft=.7):
+    D=V(D).normalized();u=V(u).normalized();n=D.cross(u).normalized();b=bpy.data.lights.new('sun','SUN');b.energy=power*.42;b.angle=rad(soft);b.color=tone;o=bpy.data.objects.new('sun',b);bpy.context.collection.objects.link(o);o.rotation_mode='QUATERNION';o.rotation_quaternion=(-D).to_track_quat('Z','Y')
     k=mat('k',(0,0,0,1));c=V(at)-D*9+n*shift
     for s in(1,-1):
         q=c+n*s*(width/2);A=[q-u*40,q+u*40,q+u*40+n*s*60,q-u*40+n*s*60];p=mesh(A,[(0,1,2,3)],k,False);p.visible_camera=p.visible_diffuse=p.visible_glossy=p.visible_transmission=False

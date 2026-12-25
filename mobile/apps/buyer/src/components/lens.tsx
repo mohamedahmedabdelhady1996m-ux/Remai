@@ -21,7 +21,7 @@ export function Lens({ path, w, h, start }: { path: string; w: number; h: number
   };
   return (
     <View style={{ position: 'absolute', left: 0, top: 0, width: w, height: h, touchAction: 'none' } as object} onStartShouldSetResponder={() => true} onMoveShouldSetResponder={() => true} onResponderTerminationRequest={() => false} onResponderGrant={move} onResponderMove={move} accessibilityLabel="عدسة تكبير">
-      <Animated.View pointerEvents="none" style={[{ position: 'absolute', left: 0, top: 0, width: D, height: D, borderRadius: D / 2, overflow: 'hidden', borderWidth: 3, borderColor: '#FFF', backgroundColor: c.line, boxShadow: `0 14px 34px ${c.box}66` }, glass]}>
+      <Animated.View pointerEvents="none" style={[{ position: 'absolute', left: 0, top: 0, width: D, height: D, borderRadius: D / 2, overflow: 'hidden', borderWidth: 3, borderColor: '#FFF', backgroundColor: c.line, boxShadow: `0 14px 34px rgba(80,20,40,.3)` }, glass]}>
         <Animated.View style={[{ position: 'absolute', left: -3, top: -3, width: w * ZOOM, height: h * ZOOM, transformOrigin: 'left top' }, inner]}><Photo path={path} contentPosition="top" style={{ width: w * ZOOM, height: h * ZOOM, backgroundColor: 'transparent' }} /></Animated.View>
       </Animated.View>
     </View>

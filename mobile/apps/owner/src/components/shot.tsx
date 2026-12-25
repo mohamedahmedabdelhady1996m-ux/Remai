@@ -22,7 +22,7 @@ export function ShotSheet({ shot, first, onChange, onFirst, onClose }: { shot?: 
       {shot ? <>
         <View style={{ alignSelf: 'center', borderRadius: 18, overflow: 'hidden', backgroundColor: c.line }}>
           <Image accessibilityLabel="شكل الصورة في المتجر" source={{ uri: seen(shot) }} resizeMode="cover" style={{ width: 255, height: 340 }} />
-          {busy || shot.busy ? <View style={{ position: 'absolute', top: 12, start: 12, backgroundColor: 'rgba(10,7,5,.6)', borderRadius: 20, padding: 8 }}><ActivityIndicator color={c.goldLight} /></View> : null}
+          {busy || shot.busy ? <View style={{ position: 'absolute', top: 12, start: 12, backgroundColor: 'rgba(255,250,248,.86)', borderRadius: 20, padding: 8 }}><ActivityIndicator color={c.accent} /></View> : null}
         </View>
         {shot.busy ? <Txt v="small" style={{ textAlign: 'center' }}>بنجهّز الخلفية. كمّل بيانات المنتج وهي هتخلص لوحدها.</Txt> : shot.cut ? <>
           {!shot.cut.sure && shot.plain ? <Txt v="small" style={{ textAlign: 'center' }}>القطعة مش واضحة كفاية عن اللي وراها، فسبنا الصورة زي ما هي. تقدر تجرّب لون برضه.</Txt> : null}

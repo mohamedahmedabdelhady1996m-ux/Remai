@@ -49,7 +49,7 @@ export default function Products() {
       <PagedList query={useProducts(search, show)} id={(p) => p.id} render={(p) => <Row p={p} sample={samples.includes(p.id)} />}
         header={<View style={{ gap: 12 }}><ChipRow><Chip title="الكل" on={show === 'all'} onPress={() => setShow('all')} /><Chip title="المخفي" on={show === 'hidden'} onPress={() => setShow('hidden')} /></ChipRow>{owner && samples.length && !search && show === 'all' ? <Samples n={samples.length} /> : null}</View>}
         empty={search || show === 'hidden' ? <Empty title="مفيش منتجات هنا" /> : <Empty icon={Shirt} title="لسه مفيش منتجات" text="ضيف أول منتج بصورته وسعره ومقاساته." action="ضيف منتج" onAction={add} />} />
-      <Pressable accessibilityRole="button" accessibilityLabel="ضيف منتج" onPress={add} style={{ position: 'absolute', bottom: 18, end: 18, width: 60, height: 60, borderRadius: 30, backgroundColor: c.goldLight, borderWidth: 2, borderColor: c.box, alignItems: 'center', justifyContent: 'center' }}><Plus size={28} color={c.box} /></Pressable>
+      <Pressable accessibilityRole="button" accessibilityLabel="ضيف منتج" onPress={add} style={{ position: 'absolute', bottom: 18, end: 18, width: 60, height: 60, borderRadius: 30, backgroundColor: c.ink, borderWidth: 2, borderColor: c.paper, alignItems: 'center', justifyContent: 'center' }}><Plus size={28} color={c.onButton} /></Pressable>
     </View>
   );
 }

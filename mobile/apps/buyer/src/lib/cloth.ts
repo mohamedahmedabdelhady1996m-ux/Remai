@@ -7,7 +7,7 @@
 const nav = globalThis.navigator as (Navigator & { deviceMemory?: number }) | undefined;
 export const pace = { weak: (nav?.hardwareConcurrency ?? 8) <= 4 || (nav?.deviceMemory ?? 8) <= 3 };
 try { if (globalThis.localStorage?.getItem('remai-pace-2')) pace.weak = true; } catch { /* private browsing */ }
-export const NX = pace.weak ? 22 : 30, NY = pace.weak ? 44 : 60;
+export const NX = pace.weak ? 26 : 30, NY = pace.weak ? 52 : 60;
 const N = NX * NY, OVER = 1.05; // a little larger than the screen, so its edge never shows at rest
 
 export class Cloth {
@@ -52,7 +52,7 @@ export class Cloth {
       let ax = (home[i] - x) * pull, ay = (home[i + 1] - y) * pull, az = -z * (pull + (away ? 1 : 8));
       if (!back) {
         // air catches the cloth along its normal; slow gusts, stronger as it flies
-        const g = (away ? 7 : 2.2) * (Math.sin(x * 5.2 + y * 2.1 + time * 4) + 0.8 * Math.sin(x * 8.4 - y * 2.6 - time * 5) + 0.4 * Math.sin(x * 3 + y * 6 + time * 6));
+        const g = (away ? 6 : 1.2) * (Math.sin(x * 5.2 + y * 2.1 + time * 4) + 0.8 * Math.sin(x * 8.4 - y * 2.6 - time * 5) + 0.4 * Math.sin(x * 3 + y * 6 + time * 6));
         const drag = ((vx * n[i] + vy * n[i + 1] + vz * n[i + 2]) / dt) * 3;
         ax += n[i] * (g - drag); ay += n[i + 1] * (g - drag); az += n[i + 2] * (g - drag);
       }

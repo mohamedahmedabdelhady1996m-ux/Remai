@@ -28,7 +28,7 @@ export default function OrderScreen() {
       <View style={{ flex: 1, paddingHorizontal: 28, paddingBottom: 34, justifyContent: 'flex-end', gap: wide ? 20 : 30 }}>
         <View style={{ gap: 6 }}>
           <Txt v="hero" style={{ textAlign: 'center' }}>طلبك بقى عندنا</Txt>
-          <Txt color="#FFF" style={{ textAlign: 'center', fontSize: 16, lineHeight: 28 }}>{`رقم الطلب ${id}. هنكلمك${o ? ` على ${o.phone}` : ''} نأكّد معاكي قبل الشحن.`}</Txt>
+          <Txt color={c.ink} style={{ textAlign: 'center', fontSize: 16, lineHeight: 28 }}>{`رقم الطلب ${id}. هنكلمك${o ? ` على ${o.phone}` : ''} نأكّد معاكي قبل الشحن.`}</Txt>
         </View>
         <Button title="تابعي طلبك" disabled={leaving} style={wide ? { alignSelf: 'center', width: 340 } : null} onPress={() => setLeaving(true)} />
       </View>

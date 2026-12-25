@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Platform, Pressable, StyleSheet, View, useWindowDimensions, type PressableProps, type StyleProp, type ViewStyle } from 'react-native';
 import Animated, { Easing, cancelAnimation, interpolate, runOnJS, useAnimatedStyle, useReducedMotion, useSharedValue, withDelay, withRepeat, withSequence, withSpring, withTiming, type SharedValue } from './anim';
 import { LinearGradient } from 'expo-linear-gradient';
-import { Image, type ImageSource } from 'expo-image';
+import { Mark } from './mark';
 import * as Haptics from 'expo-haptics';
 import { c, satin } from './theme';
 import { Txt } from './ui';
@@ -70,7 +70,7 @@ function Band({ upright, k, at, length }: { upright?: boolean; k: SharedValue<nu
   const W = 34;
   const a = useAnimatedStyle(() => ({ transform: [upright ? { scaleY: k.value } : { scaleX: k.value }] }));
   return (
-    <Animated.View style={[{ position: 'absolute', boxShadow: '0 6px 22px rgba(0,0,0,0.55)' },
+    <Animated.View style={[{ position: 'absolute', boxShadow: '0 6px 22px rgba(80,20,40,0.30)' },
       upright ? { left: at - W / 2, top: 0, width: W, height: length, transformOrigin: 'top' } : { top: at - W / 2, left: 0, height: W, width: length, transformOrigin: 'right' }, a]}>
       <LinearGradient colors={satin} start={{ x: 0, y: 0 }} end={upright ? { x: 1, y: 0 } : { x: 0, y: 1 }} style={{ flex: 1 }} />
     </Animated.View>
@@ -87,11 +87,11 @@ function Spark({ a, d, s, k }: { a: number; d: number; s: number; t: number; k: 
 }
 
 /**
- * The store is a gift box seen from above: two halves of a black lid held by a gold ribbon, with the logo as its bow.
+ * The store is a gift box seen from above: two halves of a powder lid held by a satin ribbon, with the logo as its bow.
  * `open` plays when the app starts: the ribbon slips off and the lid parts over the shop.
  * `wrap` plays when an order is placed: the lid closes over the bag, the ribbon runs round it and is tied.
  */
-export function GiftBox({ mode, logo, children, leaving, onGone }: { mode: 'open' | 'wrap'; logo: ImageSource | number; children?: ReactNode; leaving?: boolean; onGone: () => void }) {
+export function GiftBox({ mode, children, leaving, onGone }: { mode: 'open' | 'wrap'; children?: ReactNode; leaving?: boolean; onGone: () => void }) {
   const win = useWindowDimensions();
   const [box, setBox] = useState({ w: Math.min(win.width, Platform.OS === 'web' ? 560 : win.width), h: win.height });
   const still = useReducedMotion();
@@ -143,7 +143,7 @@ export function GiftBox({ mode, logo, children, leaving, onGone }: { mode: 'open
       <View style={{ position: 'absolute', left: box.w / 2, top: mid, alignItems: 'center', justifyContent: 'center', width: 0, height: 0 }}>
         {mode === 'wrap' ? SPARKS.map((s, i) => <Spark key={i} {...s} k={spark} />) : null}
         <Animated.View style={[{ position: 'absolute', width: R * 2, height: R * 2, borderRadius: R, backgroundColor: c.box, alignItems: 'center', justifyContent: 'center', boxShadow: `0 0 0 1.5px ${c.gold}, 0 10px 40px rgba(0,0,0,0.8)` }, knot]}>
-          <Image source={logo} accessibilityLabel="ريماي" contentFit="contain" style={{ width: R * 1.5, height: R * 1.14 }} />
+          <Mark width={R * 1.5} />
         </Animated.View>
       </View>
       {children ? <Animated.View style={[{ position: 'absolute', left: 0, right: 0, top: mid + R + 14, bottom: 0 }, words]}>{children}</Animated.View> : null}

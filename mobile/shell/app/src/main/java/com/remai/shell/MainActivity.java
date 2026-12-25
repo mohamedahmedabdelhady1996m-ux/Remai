@@ -5,9 +5,13 @@ import android.app.Activity;
 import android.content.ActivityNotFoundException;
 import android.content.ClipData;
 import android.content.Intent;
-import android.graphics.Bitmap;
-import android.graphics.BitmapFactory;
-import android.graphics.Matrix;
+import android.content.Context;
+import android.graphics.Canvas;
+import android.graphics.Color;
+import android.graphics.Paint;
+import android.graphics.Path;
+import android.graphics.RadialGradient;
+import android.graphics.Shader;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
@@ -24,28 +28,30 @@ import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.webkit.RenderProcessGoneDetail;
 import android.widget.FrameLayout;
-import android.widget.ImageView;
 
 import androidx.core.content.FileProvider;
 import androidx.core.graphics.Insets;
+import androidx.core.graphics.PathParser;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
 
+import java.io.BufferedReader;
 import java.io.ByteArrayInputStream;
 import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-/** Shows the app that is packed in the APK. The first thing on screen is the room of the entrance, drawn by Android itself, so there is no blank moment. */
+/** Shows the app that is packed in the APK. The first thing on screen is the page of the entrance with the logo in ink, drawn by Android itself from outlines, so there is no blank moment and no picture. */
 public class MainActivity extends Activity {
     private static final String HOST = "appassets.androidplatform.net", ORIGIN = "https://" + HOST;
     private static final int PICK = 1;
-    private static final float LOGO_AT = .47f; // the logo's middle, down the screen: the same as in the web entrance
     private static final Map<String, String> TYPES = new HashMap<>();
     static {
         String[] t = {"html", "text/html", "js", "text/javascript", "css", "text/css", "json", "application/json", "webmanifest", "application/manifest+json", "webp", "image/webp", "png", "image/png",
@@ -55,7 +61,7 @@ public class MainActivity extends Activity {
 
     private FrameLayout root;
     private WebView web;
-    private ImageView room;
+    private View room;
     private ValueCallback<Uri[]> picked;
     private Uri shot;
     private volatile String insets = "{\"top\":0,\"right\":0,\"bottom\":0,\"left\":0}";
@@ -65,16 +71,13 @@ public class MainActivity extends Activity {
         super.onCreate(null);
         if (BuildConfig.DEBUG) WebView.setWebContentsDebuggingEnabled(true); // for try-studio.mjs; never in the APKs people get
         WindowCompat.setDecorFitsSystemWindows(getWindow(), false);
-        WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView()).setAppearanceLightStatusBars(false);
-        WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView()).setAppearanceLightNavigationBars(false);
+        WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView()).setAppearanceLightStatusBars(true);
+        WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView()).setAppearanceLightNavigationBars(true);
         if (Build.VERSION.SDK_INT >= 29) getWindow().setNavigationBarContrastEnforced(false);
         root = new FrameLayout(this);
-        root.setBackgroundColor(0xFF0B0908);
+        root.setBackgroundColor(0xFFF6D5D6);
         setContentView(root);
-        room = new ImageView(this);
-        room.setScaleType(ImageView.ScaleType.MATRIX);
-        room.setImageBitmap(photo());
-        room.addOnLayoutChangeListener((v, l, t, r, b, a1, a2, a3, a4) -> place(r - l, b - t));
+        room = new First(this);
         open();
         root.addView(room, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         ViewCompat.setOnApplyWindowInsetsListener(root, (v, all) -> {
@@ -90,26 +93,43 @@ public class MainActivity extends Activity {
         root.postDelayed(this::reveal, 9000); // whatever happens, never leave the picture over the app
     }
 
-    private Bitmap photo() {
-        try (InputStream in = getAssets().open("first.webp")) { return BitmapFactory.decodeStream(in); } catch (IOException e) { return null; }
-    }
-    /** As wide as the screen, with the logo exactly where the web entrance draws it. */
-    private void place(int w, int h) {
-        if (room == null || room.getDrawable() == null || w == 0) return;
-        float iw = room.getDrawable().getIntrinsicWidth(), ih = room.getDrawable().getIntrinsicHeight(), k = w / iw;
-        Matrix m = new Matrix(); m.setScale(k, k); m.postTranslate(0, h * LOGO_AT - ih * k * LOGO_AT);
-        room.setImageMatrix(m);
+    /** The logo from first.txt, exactly where the web entrance draws it (place() in the buyer's index.html). Each line: colour, x, y, outline. */
+    private class First extends View {
+        private final List<Path> paths = new ArrayList<>();
+        private final List<Integer> colours = new ArrayList<>();
+        private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG), page = new Paint(Paint.DITHER_FLAG);
+        First(Context c) {
+            super(c);
+            try (BufferedReader in = new BufferedReader(new InputStreamReader(getAssets().open("first.txt"), StandardCharsets.UTF_8))) {
+                for (String line; (line = in.readLine()) != null; ) {
+                    String[] p = line.split(" ", 4);
+                    Path path = PathParser.createPathFromPathData(p[3]);
+                    path.setFillType(Path.FillType.EVEN_ODD);
+                    path.offset(Float.parseFloat(p[1]), Float.parseFloat(p[2]));
+                    paths.add(path); colours.add(Color.parseColor(p[0]));
+                }
+            } catch (IOException | RuntimeException e) { /* the page alone will do */ }
+        }
+        @Override protected void onSizeChanged(int w, int h, int a, int b) {
+            if (w > 0) page.setShader(new RadialGradient(w * .42f, h * .34f, h * .72f, new int[]{0xFFF8DCDB, 0xFFF2C6CA, 0xFFE8B1B9}, new float[]{0, .6f, 1}, Shader.TileMode.CLAMP));
+        }
+        @Override protected void onDraw(Canvas c) {
+            float w = getWidth(), h = getHeight(), k = Math.min(w * .9f, h * .62f) / 1560;
+            c.drawRect(0, 0, w, h, page);
+            c.translate(w / 2 - 722 * k, h * .42f - 672 * k); c.scale(k, k);
+            for (int i = 0; i < paths.size(); i++) { paint.setColor(colours.get(i)); c.drawPath(paths.get(i), paint); }
+        }
     }
     private void reveal() {
         if (room == null) return;
-        ImageView r = room; room = null;
-        r.animate().alpha(0).setDuration(BuildConfig.HOME.equals("/shop/") ? 120 : 420).withEndAction(() -> { root.removeView(r); r.setImageBitmap(null); });
+        View r = room; room = null;
+        r.animate().alpha(0).setDuration(BuildConfig.HOME.equals("/shop/") ? 120 : 420).withEndAction(() -> root.removeView(r));
     }
 
     @SuppressLint({"SetJavaScriptEnabled"})
     private void open() {
         web = new WebView(this);
-        web.setBackgroundColor(0xFF0B0908);
+        web.setBackgroundColor(0xFFF6D5D6);
         web.setOverScrollMode(View.OVER_SCROLL_NEVER);
         web.setVerticalScrollBarEnabled(false);
         web.setHorizontalScrollBarEnabled(false);

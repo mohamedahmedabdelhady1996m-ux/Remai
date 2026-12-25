@@ -9,3 +9,4 @@ export * from './app-root';
 export * from './install-hint';
 export * from './motion';
 export { shellReady } from './shell';
+export * from './mark';

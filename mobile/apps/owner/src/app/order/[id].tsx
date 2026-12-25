@@ -34,7 +34,7 @@ export default function OrderScreen() {
   };
   return (
     <View style={{ flex: 1 }}>
-      <Bar back title={`طلب ${o.id}`} right={<IconButton icon={Share2} label="ابعت بيانات التوصيل" color="#FFF" onPress={() => Share.share({ message: label(o) }).catch(() => {})} />} />
+      <Bar back title={`طلب ${o.id}`} right={<IconButton icon={Share2} label="ابعت بيانات التوصيل" color={c.ink} onPress={() => Share.share({ message: label(o) }).catch(() => {})} />} />
       <Page footer={next ? <Button title={next.title} busy={busy} onPress={() => move(next.to, next.done)} />
         : owner && o.status === 'delivered' && !o.cash_received_at ? <Button title={`استلمت ${money(o.total)}`} busy={busy} onPress={() => run(() => call('receive_cash', { p_orders: [o.id] }), 'الفلوس اتسجلت في الخزنة')} /> : undefined}>
         <Card>

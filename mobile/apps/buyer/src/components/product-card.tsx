@@ -12,11 +12,11 @@ export const inStock = (p: Product) => p.product_variants.some((v) => v.active &
 export const saving = (p: Product) => (p.compare_at_price ? Math.round((1 - p.price / p.compare_at_price) * 100) : 0);
 
 export function Price({ p, big, light }: { p: Product; big?: boolean; light?: boolean }) {
-  const now = light ? c.goldLight : p.compare_at_price ? c.accent : c.ink;
+  const now = light ? c.accent : p.compare_at_price ? c.accent : c.ink;
   return (
     <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 8, flexWrap: 'wrap' }}>
       <Txt style={big ? { fontFamily: font.title, fontSize: 22, lineHeight: 34 } : undefined} color={now}>{money(p.price)}</Txt>
-      {p.compare_at_price ? <Txt v="small" color={light ? '#CFC2B0' : c.muted} style={{ textDecorationLine: 'line-through', fontSize: big ? 16 : 13 }}>{num(p.compare_at_price)}</Txt> : null}
+      {p.compare_at_price ? <Txt v="small" color={light ? c.ink : c.muted} style={{ textDecorationLine: 'line-through', fontSize: big ? 16 : 13 }}>{num(p.compare_at_price)}</Txt> : null}
     </View>
   );
 }
@@ -27,7 +27,7 @@ export function LikeButton({ id, size = 38, dark }: { id: string; size?: number;
   return (
     <Pressable accessibilityRole="button" accessibilityLabel={liked ? 'شيليها من المفضلة' : 'ضيفيها للمفضلة'} accessibilityState={{ selected: liked }} hitSlop={6} onPress={() => { tick(); like(id); }}
       style={{ width: size, height: size, borderRadius: size / 2, alignItems: 'center', justifyContent: 'center', }}>
-      <Pop beat={liked}><Heart size={size * 0.5} color={liked ? c.rose : dark ? c.ink : '#FFF'} fill={liked ? c.rose : dark ? 'none' : 'rgba(40,10,20,0.18)'} strokeWidth={1.8} /></Pop>
+      <Pop beat={liked}><Heart size={size * 0.5} color={liked ? c.rose : dark ? c.ink : c.ink} fill={liked ? c.rose : dark ? 'none' : 'rgba(255,250,248,0.55)'} strokeWidth={1.8} /></Pop>
     </Pressable>
   );
 }
@@ -42,10 +42,10 @@ export function FeatureCard({ p, width, height = Math.round(width * 1.18) }: { p
           <View {...({ dataSet: { drift: '' } } as object)} style={{ position: 'absolute', left: 0, right: 0, top: -height * 0.07, height: height * 1.14 }}>
             <Photo path={p.images[0]} contentPosition="top" style={{ width, height: height * 1.14, opacity: gone ? 0.5 : 1 }} recyclingKey={p.id} />
           </View>
-          <LinearGradient colors={['rgba(10,7,5,0)', 'rgba(10,7,5,0.82)']} style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: height * 0.46 }} />
+          <LinearGradient colors={['rgba(252,244,242,0)', 'rgba(252,244,242,0.95)']} style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: height * 0.46 }} />
           <View style={{ position: 'absolute', left: 20, right: 20, bottom: 18, gap: 2 }}>
             <Txt v="hero" numberOfLines={2} style={width > 580 ? { fontSize: 54, lineHeight: 76, paddingBottom: 12, marginBottom: -8 } : { fontSize: 34, lineHeight: 48, paddingBottom: 7, marginBottom: -5 }}>{p.name}</Txt>
-            <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 12 }}><Price p={p} big light />{gone || off > 0 ? <Txt color="#FFF">{gone ? 'خلصت' : `وفّري ${off}%`}</Txt> : null}</View>
+            <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 12 }}><Price p={p} big light />{gone || off > 0 ? <Txt color={c.ink}>{gone ? 'خلصت' : `وفّري ${off}%`}</Txt> : null}</View>
           </View>
         </View>
       </Press>
@@ -64,7 +64,7 @@ export function ProductCard({ p, width, tall }: { p: Product; width: number; tal
         <View {...RISE} style={{ borderRadius: 4, overflow: 'hidden', width, height, backgroundColor: c.line }}>
           <Photo path={p.images[0]} small={width < 200} style={{ width, height, opacity: gone ? 0.5 : 1 }} recyclingKey={p.id} />
           {gone || off > 0 ? (
-            <View style={{ position: 'absolute', bottom: 10, right: 10, backgroundColor: gone ? c.box : c.velvet, borderRadius: 3, paddingHorizontal: 9, paddingVertical: 2 }}>
+            <View style={{ position: 'absolute', bottom: 10, right: 10, backgroundColor: gone ? c.muted : c.velvet, borderRadius: 3, paddingHorizontal: 9, paddingVertical: 2 }}>
               <Txt v="small" color="#FFF" style={{ fontFamily: font.body, fontSize: 12 }}>{gone ? 'خلصت' : `وفّري ${off}%`}</Txt>
             </View>
           ) : null}

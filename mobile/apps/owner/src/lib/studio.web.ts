@@ -7,10 +7,14 @@ export const canStage = typeof navigator === 'undefined' || ((navigator as { dev
 
 /** The walls: reflectance in linear light, and the colour of the button that picks it. */
 export const TONES = [
-  { name: 'كراميل', dot: '#B0733B', lin: [0.47, 0.205, 0.075] }, { name: 'رملي', dot: '#CDB591', lin: [0.62, 0.46, 0.30] },
-  { name: 'وردي', dot: '#C08A80', lin: [0.56, 0.27, 0.225] }, { name: 'نبيتي', dot: '#6E2230', lin: [0.215, 0.028, 0.045] },
-  { name: 'زمردي', dot: '#1F5F4A', lin: [0.022, 0.150, 0.092] }, { name: 'بترولي', dot: '#23626B', lin: [0.025, 0.145, 0.170] },
-  { name: 'كحلي', dot: '#2A3E66', lin: [0.030, 0.062, 0.165] }, { name: 'فحمي', dot: '#4A4540', lin: [0.085, 0.074, 0.064] },
+  { name: 'وردي', dot: '#EDBFC3', lin: [0.847, 0.521, 0.546] },
+  { name: 'بودرة', dot: '#F3DAD2', lin: [0.896, 0.701, 0.644] },
+  { name: 'خوخي', dot: '#F0CBB4', lin: [0.871, 0.597, 0.456] },
+  { name: 'زبدي', dot: '#F2E0B6', lin: [0.888, 0.745, 0.468] },
+  { name: 'نعناعي', dot: '#CDE2D4', lin: [0.61, 0.761, 0.658] },
+  { name: 'سماوي', dot: '#C8DBEC', lin: [0.578, 0.708, 0.839] },
+  { name: 'لافندر', dot: '#DBC9E5', lin: [0.708, 0.584, 0.784] },
+  { name: 'نبيتي', dot: '#8E3B50', lin: [0.27, 0.044, 0.08] },
 ] as const;
 const HERE = `${typeof location === 'undefined' ? '' : location.origin}${process.env.EXPO_BASE_URL ?? ''}/cut/`;
 const SIDE = 768, W = 1200, H = 1600;
@@ -79,7 +83,7 @@ export function measure(rgb: Uint8ClampedArray, w: number, h: number, mask: Uint
   c.tone = suits(c); return c;
 }
 
-/** The wall that suits a piece: its own colour, deeper or calmer, so that one colour fills the picture; gold and silver get a jewel tone. */
+/** The wall that suits a piece: its own colour in a pale tint, so that one colour fills the picture; gold stands on rose and silver on sky. */
 function suits({ rgb, a, box: [x0, y0, x1, y1], w, stand }: Cut) {
   let n = 0, sx = 0, sy = 0, light = 0, vivid = 0;
   for (let y = y0; y < y1; y += 3) for (let x = x0; x < x1; x += 3) {
@@ -90,13 +94,13 @@ function suits({ rgb, a, box: [x0, y0, x1, y1], w, stand }: Cut) {
   }
   light /= n || 1; vivid /= n || 1;
   const hue = (Math.atan2(sy, sx) * 180 / Math.PI + 360) % 360;
-  if (vivid < 0.13) return light > 0.62 ? 0 : light < 0.32 ? 1 : stand === 'obj' ? 6 : 1; // white, black, silver
-  if (hue > 13 && hue < 62) return stand === 'obj' && light > 0.55 ? 4 : 0; // gold; tan and cream
+  if (vivid < 0.13) return light > 0.62 ? 0 : light < 0.32 ? 1 : stand === 'obj' ? 5 : 1; // white, black, silver
+  if (hue > 13 && hue < 62) return stand === 'obj' && light > 0.55 ? 0 : 2; // gold; tan and cream
   if (hue >= 62 && hue < 165) return 4;
-  if (hue >= 165 && hue < 205) return 5;
-  if (hue >= 205 && hue < 262) return 6;
-  if (hue >= 262 && hue < 335) return light > 0.5 ? 2 : 3;
-  return light > 0.6 && vivid < 0.42 ? 2 : 3;
+  if (hue >= 165 && hue < 205) return 4;
+  if (hue >= 205 && hue < 262) return 5;
+  if (hue >= 262 && hue < 318) return 6;
+  return 0;
 }
 
 const rooms = new Map<Stand, Promise<Uint8ClampedArray>>();
@@ -137,12 +141,12 @@ export async function stage(cut: Cut, tone = cut.tone, stand = cut.stand): Promi
     const al = p[i * 4 + 3] / 255, dim = LIN[part[i]], sun = LIN[part[n + i]], hit = LIN[part[2 * n + i]] / 0.40;
     let r = 0, gr = 0, b = 0;
     if (al < 1) {
-      const sh = 1 - 0.86 * Math.min(1, at(S, X, Y)), ao = (1 - 0.72 * Math.min(1, at(C, X, Y) * 1.7)) * (1 - 0.22 * at(round, X, Y)), A = dim * 1.9 * ao, B = sun * 2.05 * sh * ao, grain = 1 + (((X * 7919 + Y * 104729) * 2654435761 >>> 0) / 4294967296 - 0.5) * 0.035;
-      r = (A * 1.06 + B * 1.10) * T[0] * grain; gr = (A * 0.98 + B * 0.985) * T[1] * grain; b = (A * 0.92 + B * 0.84) * T[2] * grain;
+      const sh = 1 - 0.80 * Math.min(1, at(S, X, Y)), ao = (1 - 0.55 * Math.min(1, at(C, X, Y) * 1.7)) * (1 - 0.14 * at(round, X, Y)) * (1 - 0.13 * at(S, X, Y)), A = 0.75 * Math.pow(dim / 0.061, 0.45) * ao, B = sun * 1.02 * sh * ao, grain = 1 + (((X * 7919 + Y * 104729) * 2654435761 >>> 0) / 4294967296 - 0.5) * 0.035;
+      r = (A * 1.02 + B * 1.06) * T[0] * grain; gr = (A * 0.97 + B * 0.99) * T[1] * grain; b = (A * 0.97 + B * 0.90) * T[2] * grain;
       const bounce = (A + B) * 0.012; r += bounce; gr += bounce * 0.9; b += bounce * 0.8;
     }
     if (al > 0) {
-      const lit = Math.min(1, hit), f = 0.74 + 0.34 * lit; // out of the shaft it is dimmer, never dark: this is still a shop
+      const lit = Math.min(1, hit), f = 0.90 + 0.16 * lit; // daylight everywhere, and a little more of it in the shaft
       const R = LIN[p[i * 4]] * f * (1 + 0.035 * lit), G = LIN[p[i * 4 + 1]] * f, B = LIN[p[i * 4 + 2]] * f * (1 - 0.06 * lit);
       r = r * (1 - al) + R * al; gr = gr * (1 - al) + G * al; b = b * (1 - al) + B * al;
     }

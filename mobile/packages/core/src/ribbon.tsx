@@ -38,7 +38,7 @@ export function RibbonProgress({ status }: { status: OrderStatus }) {
       {/* Drawn left to right, then mirrored so it unrolls in reading direction. */}
       <View style={{ transform: [{ scaleX: -1 }] }}>
         <Svg width="100%" height={58} viewBox="-26 0 358 58">
-          <Defs><LinearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><Stop offset="0" stopColor={c.goldLight} /><Stop offset="0.5" stopColor={c.gold} /><Stop offset="1" stopColor="#8E5A1E" /></LinearGradient></Defs>
+          <Defs><LinearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><Stop offset="0" stopColor={c.goldLight} /><Stop offset="0.5" stopColor={c.gold} /><Stop offset="1" stopColor="#B4425F" /></LinearGradient></Defs>
           <Path d={wave} stroke={c.line} strokeWidth={3} fill="none" strokeLinecap="round" />
           <APath animatedProps={drawn} d={wave} stroke={c.gold} strokeWidth={7} fill="none" strokeLinecap="round" strokeDasharray="330 900" />
           {STOPS.slice(0, 3).map((x, i) => (

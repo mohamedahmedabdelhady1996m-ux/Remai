@@ -4,7 +4,7 @@ import { Cloth, NX, NY, pace } from '../lib/cloth';
 /** `air` says how the photograph moves: where the cloth is and which way it folds, and how far each thing stands. */
 export type Sheet = { uri: string; silk: string; air?: string };
 /** `frame` says where the sheet hangs when it is not the whole window. Pulled, it flies over all of it. */
-type Props = { sheets: Sheet[]; at: number; onAt: (i: number) => void; onPull: (k: number) => void; onTap: (i: number) => void; peek?: boolean; onReady?: () => void; jump?: { to: number }; alive?: boolean; frame?: { left: number; w: number } };
+type Props = { sheets: Sheet[]; at: number; onAt: (i: number) => void; onPull: (k: number) => void; onTap: (i: number) => void; onReady?: () => void; jump?: { to: number }; alive?: boolean; frame?: { left: number; w: number } };
 
 const VERT = `
 attribute vec3 p, n; attribute vec2 uv; uniform float A, S; uniform vec2 Q; varying vec3 N, P; varying vec2 U;
@@ -34,7 +34,7 @@ void main(){
   vec3 n = normalize(N); bool back = n.z < 0.; if (back) n = -n;
   vec3 v = normalize(vec3(-P.xy, 3.4 - P.z)), l = normalize(vec3(-.45, .62, .64)), l2 = normalize(vec3(.7, -.1, .7));
   float bend = clamp(1. - n.z, 0., 1.);                              // 0 where it lies flat, so the photograph is untouched
-  float lit = 1. + (dot(n, l) - l.z) * .85 + (dot(n, l2) - l2.z) * .25;
+  float lit = 1. + (dot(n, l) - l.z) * .62 + (dot(n, l2) - l2.z) * .2;
   // satin: the light stretches along the weave
   vec3 h = normalize(l + v); float along = dot(normalize(vec3(1., 0., -n.x / max(n.z, .2))), h), satin = pow(max(1. - along * along, 0.), 26.) * max(dot(n, l), 0.);
   float shine = (ph(n, h, 38.) * .34 + satin * .20) * smoothstep(.004, .10, bend);
@@ -42,9 +42,10 @@ void main(){
   vec3 base = back ? K * .92 : photo(q);
   if (back) { lit = .62 + lit * .5; shine *= 1.5; }
   lit = lit > .6 ? lit : .6 - (.6 - lit) * .5;
-  vec3 col = base * lit; vec3 room = max(vec3(1.) - col, 0.);          // light only fills the room left, so pale photographs never burn out
+  vec3 col = base * mix(vec3(.84, .62, .68), vec3(1.), clamp(lit, 0., 1.)); // its shadows are rose, never grey
+  vec3 room = max(vec3(1.) - col, 0.);          // light only fills the room left, so pale photographs never burn out
   if (lit > 1.) col = base + (1. - base) * (1. - exp(-(lit - 1.) * base * 1.1));
-  col += room * mix(vec3(1., .95, .9), base + .3, .6) * shine * 1.15;
+  col += room * mix(vec3(1., .95, .9), base + .3, .6) * shine * .62;
   col += K * pow(1. - max(dot(n, v), 0.), 3.) * .35;                 // the edge glows with the colour of the silk
   gl_FragColor = vec4(col * D, 1.) * O;
 }`;
@@ -72,7 +73,7 @@ export function Silk(props: Props) {
   useEffect(() => {
     const el = holder.current!; const canvas = document.createElement('canvas');
     Object.assign(canvas.style, { position: 'absolute', inset: '0', width: '100%', height: '100%', touchAction: 'none' }); const page = el.parentElement!; // the words over the photograph can be pulled as well
-    const gl = canvas.getContext('webgl', { alpha: true, antialias: !pace.weak, premultipliedAlpha: true, powerPreference: 'high-performance' });
+    const gl = canvas.getContext('webgl', { alpha: true, antialias: true, premultipliedAlpha: true, powerPreference: 'high-performance' });
     if (!gl) { live.current.onReady?.(); return plain(el, page, live, turn); }
     el.appendChild(canvas);
     const sh = (t: number, s: string) => { const x = gl.createShader(t)!; gl.shaderSource(x, s); gl.compileShader(x); if (!gl.getShaderParameter(x, gl.COMPILE_STATUS)) console.error(gl.getShaderInfoLog(x)); return x; };
@@ -110,7 +111,7 @@ export function Silk(props: Props) {
     const queue: (() => void)[] = [];
     let W = 0, H = 0, A = 0.46, full = 0, left = 0, cloth: Cloth, dead = false, raf = 0, inside = false, last = 0, time = 0, dirty = 0, at = live.current.at, top = at; // `top` is the sheet the cloth is; `at` is the look she is on
     // Standing still the photograph always has every pixel the screen can show: it is drawn once. Only moving silk may use fewer.
-    const FULL = Math.min(devicePixelRatio || 1, 3); let swift = Math.min(FULL, pace.weak ? 1.5 : 2), sharp = FULL;
+    const FULL = Math.min(devicePixelRatio || 1, 3); let swift = Math.min(FULL, pace.weak ? 1.75 : 2.25), sharp = FULL;
     // Nothing is drawn while nothing moves: `draws` asks for frames, and the loop stops by itself.
     // There is one loop only: a frame that asks for more drawing while it is being drawn must not start a second.
     const again = () => { if (!raf && !dead) raf = requestAnimationFrame(frame); };
@@ -134,7 +135,7 @@ export function Silk(props: Props) {
     // The wind. It rises once the curtain is open, and it is the first thing to go if the phone can't keep up.
     let breath = 0, air = LIVE.length - 1, seen = true, pulse = 0, count = 0; const tilt = { x: 0, y: 0 }, lean = { x: 0, y: 0, by: false };
     const blowing = () => !still && air >= 0 && seen && !document.hidden && !!live.current.alive && at < sheets.length && !!tex[at]?.air;
-    let flat: Cloth, slow = 0, beat = 0, frames = 0, first = true, wait = 0, lifting = false;
+    let flat: Cloth, slow = 0, beat = 0, frames = 0, first = true;
 
     // At rest the photograph drifts closer. The canvas is one still picture then, and the browser moves it at no cost.
     const NEAR = 1.055, DRIFT = 0.045; let zoom = NEAR, drift: Animation | null = null;
@@ -151,18 +152,11 @@ export function Silk(props: Props) {
     };
     const finish = () => { if (cloth.mode === 'away') { top = at; cloth.lay(); zoom = NEAR; } else if (cloth.mode === 'back') cloth.lay(); draws(2); };
     const tell = () => { for (const i of [at, at + 1, at - 1]) load(i); live.current.onAt(at); draws(2); };
-    // Once, a corner lifts by itself, to show that the photograph is silk and can be pulled.
-    const lift = () => { if (!from && !at && !still && cloth.mode === 'flat') { stir(); lifting = true; wait = time; top = at; cloth.lay(); cloth.hold(A * 0.62, -0.86); draws(2); } };
 
     const frame = (now: number) => { raf = 0; if (dead) return; inside = true; turnOver(now); inside = false; if (dirty > 0) again(); };
     const turnOver = (now: number) => {
       // Two frames can carry the same time, and a step of no length would tear the cloth apart.
       const gap = last ? now - last : 16.7, dt = Math.max(0.004, Math.min(gap / 1000, 0.034)); last = now; time += dt;
-      if (lifting) {
-        const k = (time - wait) / 1.15;
-        if (from || at || cloth.mode !== 'held') lifting = false;
-        else if (k >= 1) { lifting = false; cloth.settle(); } else { const e = Math.sin((k * Math.PI) / 2); cloth.move(A * 0.62 - 0.16 * e, -0.86 + 0.24 * e); }
-      }
       const wind = blowing(); const pulled = cloth.mode !== 'flat'; breath += ((wind && !pulled ? 1 : 0) - breath) * Math.min(1, dt * (pulled ? 9 : 1.6)); // in her hand it is the cloth that moves, and the wind would only cost frames
       if (breath < (pulled ? 0.04 : 0.004) && !(wind && !pulled)) breath = 0;
       if (!lean.by) { lean.x = Math.sin(time * 0.5) * 0.7; lean.y = Math.cos(time * 0.37) * 0.5; } tilt.x += (lean.x - tilt.x) * Math.min(1, dt * 3); tilt.y += (lean.y - tilt.y) * Math.min(1, dt * 3);
@@ -179,7 +173,7 @@ export function Silk(props: Props) {
       const want = moving ? swift : breath > 0 ? Math.min(FULL, LIVE[Math.max(air, 0)]) : FULL; if (sharp !== want) { sharp = want; fit(); }
       dirty--;
       const shown = moving ? Math.min(1, Math.max(0, (cloth.p[(NY - 1) * NX * 3 + 1 + (NX >> 1) * 3] + 1.05) / 2.1)) : 0; // how much of the sheet below is bare
-      if (!lifting) live.current.onPull(shown);
+      live.current.onPull(shown);
       gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
       // The nearest first, so that what it covers is never worked out.
       if (top < sheets.length) draw(top, cloth, 0, zoom, 1);
@@ -192,7 +186,7 @@ export function Silk(props: Props) {
         again(); return;
       }
       // Resting.
-      if (frames > 40 && beat > 24 && swift > 1.2) { swift = Math.max(1.2, swift - 0.4); try { localStorage.setItem('remai-pace-2', '1'); } catch { /* private browsing */ } } // it struggled: fewer pixels in the next pull
+      if (frames > 40 && beat > 24 && swift > 1.6) { swift = Math.max(1.6, swift - 0.3); try { localStorage.setItem('remai-pace-2', '1'); } catch { /* private browsing */ } } // it struggled: fewer pixels in the next pull
       if (frames > 40) { frames = 0; beat = 0; }
     };
     size(); const watch = new ResizeObserver(size); watch.observe(el);
@@ -213,7 +207,7 @@ export function Silk(props: Props) {
       if (from.up === null) {
         if (Math.hypot(x - from.x, dy) < 0.025) return;
         try { page.setPointerCapture(e.pointerId); } catch { /* a pointer that already left */ }
-        lifting = false; stir();
+        stir();
         from.up = dy > 0 || Math.abs(x - from.x) > Math.abs(dy) * 1.2;
         if (from.up) { top = at; cloth.lay(); cloth.hold(from.x, from.y); }
         else if (at > 0) { top = at - 1; zoom = NEAR; load(top); cloth.above(); cloth.hold(from.x, 1.1); }
@@ -236,13 +230,12 @@ export function Silk(props: Props) {
     const wheel = (e: WheelEvent) => { if (at >= sheets.length) return; e.preventDefault(); if (e.timeStamp - quiet < 700 || Math.abs(e.deltaY) < 12) return; quiet = e.timeStamp; go(at + (e.deltaY > 0 ? 1 : -1)); };
     const on: [string, (e: never) => void, AddEventListenerOptions?][] = [['pointerdown', down], ['pointermove', move], ['pointerup', up], ['pointercancel', up], ['click', click, { capture: true }], ['wheel', wheel, { passive: false }]];
     for (const [n, f, o] of on) page.addEventListener(n, f as EventListener, o);
-    wakeUp.current = () => draws(2); turn.current = go; peekAt.current = () => setTimeout(lift, 2200);
-    return () => { dead = true; for (const [n, f, o] of on) page.removeEventListener(n, f as EventListener, o); page.style.touchAction = ''; turn.current = null; peekAt.current = null; cancelAnimationFrame(raf); watch.disconnect(); eye.disconnect(); document.removeEventListener('visibilitychange', wake); removeEventListener('pointermove', mouse); removeEventListener('deviceorientation', turned); wakeUp.current = null; canvas.remove(); gl.getExtension('WEBGL_lose_context')?.loseContext(); };
+    wakeUp.current = () => draws(2); turn.current = go;
+    return () => { dead = true; for (const [n, f, o] of on) page.removeEventListener(n, f as EventListener, o); page.style.touchAction = ''; turn.current = null; cancelAnimationFrame(raf); watch.disconnect(); eye.disconnect(); document.removeEventListener('visibilitychange', wake); removeEventListener('pointermove', mouse); removeEventListener('deviceorientation', turned); wakeUp.current = null; canvas.remove(); gl.getExtension('WEBGL_lose_context')?.loseContext(); };
   }, [key]);
   // Buttons and the page underneath can turn the sheets too.
-  const turn = useRef<((to: number) => void) | null>(null), peekAt = useRef<(() => ReturnType<typeof setTimeout>) | null>(null);
+  const turn = useRef<((to: number) => void) | null>(null);
   const wakeUp = useRef<(() => void) | null>(null); useEffect(() => { if (props.alive) wakeUp.current?.(); }, [props.alive]);
   useEffect(() => { if (props.jump) turn.current?.(props.jump.to); }, [props.jump]);
-  useEffect(() => { if (!props.peek) return; const t = peekAt.current?.(); return () => clearTimeout(t); }, [props.peek]);
   return <div ref={holder} data-silk="" data-photo="" style={{ position: 'absolute', inset: 0, overflow: 'hidden', pointerEvents: 'none' }} />;
 }

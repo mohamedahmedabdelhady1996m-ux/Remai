@@ -14,7 +14,7 @@ import { errorText, photo } from './format';
 
 // ------------------------------------------------------------------ text
 const T = StyleSheet.create({
-  hero: { fontFamily: font.light, fontSize: 40, lineHeight: 56, color: '#FFF' },
+  hero: { fontFamily: font.light, fontSize: 40, lineHeight: 56, color: c.ink },
   title: { fontFamily: font.title, fontSize: 25, lineHeight: 38, color: c.ink },
   heading: { fontFamily: font.title, fontSize: 19, lineHeight: 30, color: c.ink },
   body: { fontFamily: font.body, fontSize: 14.5, lineHeight: 24, color: c.ink },
@@ -87,7 +87,7 @@ export function Toggle({ label, hint, value, onChange }: { label: string; hint?:
   return (
     <Pressable accessibilityRole="switch" accessibilityLabel={label} accessibilityState={{ checked: value }} onPress={() => onChange(!value)} style={s.toggle}>
       <View style={{ flex: 1 }}><Txt>{label}</Txt>{hint ? <Txt v="small">{hint}</Txt> : null}</View>
-      <View style={[s.track, value && { backgroundColor: c.box }]}><View style={[s.knob, value && { backgroundColor: c.goldLight, marginStart: 22 }]} /></View>
+      <View style={[s.track, value && { backgroundColor: c.accent }]}><View style={[s.knob, value && { backgroundColor: '#FFF', marginStart: 22 }]} /></View>
     </Pressable>
   );
 }
@@ -128,11 +128,11 @@ export const bar = { light: false };
 export function Bar({ title, back, right }: { title?: ReactNode; back?: boolean; right?: ReactNode }) {
   const { top } = useSafeAreaInsets();
   return (
-    <View style={{ backgroundColor: bar.light ? c.page : c.box, paddingTop: top }}>
+    <View style={{ backgroundColor: bar.light ? c.page : c.tissue, paddingTop: top }}>
       <View style={[s.bar, s.column]}>
-        {back ? <IconButton icon={ChevronRight} label="رجوع" color={bar.light ? c.ink : c.goldLight} size={26} onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} /> : null}
+        {back ? <IconButton icon={ChevronRight} label="رجوع" color={c.ink} size={26} onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} /> : null}
         <View style={{ flex: 1, paddingHorizontal: back ? 0 : 8 }}>
-          {typeof title === 'string' ? <Text accessibilityRole="header" numberOfLines={1} style={{ fontFamily: font.title, fontSize: bar.light ? 26 : 19, lineHeight: 42, color: bar.light ? c.ink : '#FFF' }}>{title}</Text> : title}
+          {typeof title === 'string' ? <Text accessibilityRole="header" numberOfLines={1} style={{ fontFamily: font.title, fontSize: bar.light ? 26 : 19, lineHeight: 42, color: c.ink }}>{title}</Text> : title}
         </View>
         {right}
       </View>
@@ -175,7 +175,7 @@ export function Sheet({ open, onClose, title, children, footer }: { open: boolea
     <Modal visible={open} transparent animationType="slide" onRequestClose={onClose}>
       <Rtl>
         <KeyboardAvoidingView style={{ flex: 1, justifyContent: 'flex-end' }} behavior="padding" enabled={Platform.OS !== 'web'}>
-          <Pressable accessibilityLabel="قفل" onPress={onClose} style={[StyleSheet.absoluteFill, { backgroundColor: 'rgba(0,0,0,0.55)' }]} />
+          <Pressable accessibilityLabel="قفل" onPress={onClose} style={[StyleSheet.absoluteFill, { backgroundColor: 'rgba(42,11,23,0.42)' }]} />
           <View accessibilityViewIsModal style={[s.sheet, s.column, { paddingBottom: 20 + bottom }]}>
             <View style={{ flexDirection: 'row', alignItems: 'center' }}>
               <Txt v="heading" style={{ flex: 1 }}>{title}</Txt>
@@ -217,7 +217,7 @@ export function Host() {
         <Button title="رجوع" kind="plain" onPress={() => end(false)} />
       </Sheet>
       {note ? (
-        <View pointerEvents="none" style={[s.note, { top: 64 + top, backgroundColor: note.bad ? c.rose : c.box }]} accessibilityLiveRegion="polite">
+        <View pointerEvents="none" style={[s.note, { top: 64 + top, backgroundColor: note.bad ? c.rose : c.ink }]} accessibilityLiveRegion="polite">
           <Txt color="#FFF" style={{ textAlign: 'center', fontFamily: font.medium }}>{note.text}</Txt>
         </View>
       ) : null}
@@ -238,7 +238,7 @@ const s = StyleSheet.create({
   chipOn: { backgroundColor: c.button, borderColor: c.button },
   input: { minHeight: 50, borderRadius: 4, borderWidth: 1, borderColor: c.line, backgroundColor: c.paper, paddingHorizontal: 14, paddingVertical: 11, fontFamily: font.body, fontSize: 16, color: c.ink, ...(Platform.OS === 'web' ? ({ outlineStyle: 'none' } as unknown as TextStyle) : null) },
   toggle: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 48 },
-  track: { width: 52, height: 30, borderRadius: 15, backgroundColor: c.onButton === '#FFFFFF' ? '#CDBDBE' : c.line, padding: 3 },
+  track: { width: 52, height: 30, borderRadius: 15, backgroundColor: c.onButton === '#FFFFFF' ? '#CDBDBE' : '#E3CBCC', padding: 3 },
   knob: { width: 24, height: 24, borderRadius: 12, backgroundColor: c.paper },
   stepper: { alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', borderWidth: 1, borderColor: c.line, borderRadius: 22, backgroundColor: c.paper },
   step: { width: 44, height: 42, alignItems: 'center', justifyContent: 'center' },

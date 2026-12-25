@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="onyx">#0B0908</color>
-    <style name="Remai" parent="android:Theme.Material.NoActionBar">
-        <item name="android:windowBackground">@color/onyx</item>
-        <item name="android:colorAccent">#E9C88E</item>
+    <color name="powder">#F6D5D6</color>
+    <style name="Remai" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/powder</item>
+        <item name="android:colorAccent">#A63558</item>
         <item name="android:statusBarColor">@android:color/transparent</item>
         <item name="android:navigationBarColor">@android:color/transparent</item>
     </style>

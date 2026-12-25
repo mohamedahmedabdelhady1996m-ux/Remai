@@ -5,7 +5,7 @@ import type { Tone } from './tone';
 const known = new Map<string, Tone>();
 const plain = (): Tone => ({ deep: c.paper, clear: `${c.paper}00` });
 
-/** The colour of the room in a photograph, taken down until ivory letters read on it: a ruby photograph makes a ruby page. */
+/** The colour of the room in a photograph, taken up until ink reads on it: a ruby photograph makes a rose page. */
 function read(im: HTMLImageElement): Tone {
   const N = 16, cv = document.createElement('canvas'); cv.width = cv.height = N;
   const x = cv.getContext('2d', { willReadFrequently: true })!; x.drawImage(im, 0, 0, N, N);
@@ -17,7 +17,7 @@ function read(im: HTMLImageElement): Tone {
   r /= sum * 255; g /= sum * 255; b /= sum * 255;
   const max = Math.max(r, g, b), min = Math.min(r, g, b), k = max - min;
   const hue = !k ? 30 : max === r ? 60 * (((g - b) / k + 6) % 6) : max === g ? 60 * ((b - r) / k + 2) : 60 * ((r - g) / k + 4);
-  const S = Math.min(0.46, (k / (max + 0.05)) * 0.62), L = 0.085, a = S * L;
+  const S = Math.min(0.62, (k / (max + 0.05)) * 1.5), L = 0.945, a = S * (1 - L);
   const f = (n: number) => { const t = (n + hue / 30) % 12; return Math.round((L - a * Math.max(-1, Math.min(t - 3, 9 - t, 1))) * 255); }, rgb = [f(0), f(8), f(4)].join(',');
   return { deep: `rgb(${rgb})`, clear: `rgba(${rgb},0)` };
 }

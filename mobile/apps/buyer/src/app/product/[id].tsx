@@ -84,11 +84,11 @@ function Details({ p }: { p: Product }) {
               {lens ? <Lens path={shots[at]} w={w} h={H} start={0.38} /> : null}
             </Animated.View>
           </Animated.View>
-          <LinearGradient pointerEvents="none" colors={['rgba(10,7,5,0.3)', 'rgba(10,7,5,0)']} style={{ position: 'absolute', top: 0, left: 0, right: 0, height: 120 }} />
+          <LinearGradient pointerEvents="none" colors={['rgba(252,244,242,0.6)', 'rgba(252,244,242,0)']} style={{ position: 'absolute', top: 0, left: 0, right: 0, height: 120 }} />
           {wide ? null : <LinearGradient pointerEvents="none" colors={[tone.clear, tone.deep] as [string, string]} style={{ position: 'absolute', bottom: 0, left: 0, right: 0, height: 150 }} />}
           {shots.length ? (
-            <Press accessibilityRole="button" accessibilityLabel={lens ? 'شيلي العدسة' : 'قرّبي على القماش'} onPress={() => { tick(); setLens(!lens); }} style={{ position: 'absolute', left: 22, bottom: 22, minHeight: 44, borderRadius: 22, backgroundColor: 'rgba(247,239,227,0.94)', flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 16 }}>
-              {lens ? <X size={19} color="#1C130A" /> : <ZoomIn size={19} color="#1C130A" />}<Txt color="#1C130A" style={{ fontFamily: font.medium }}>{lens ? 'تمام' : 'قرّبي'}</Txt>
+            <Press accessibilityRole="button" accessibilityLabel={lens ? 'شيلي العدسة' : 'قرّبي على القماش'} onPress={() => { tick(); setLens(!lens); }} style={{ position: 'absolute', left: 22, bottom: 22, minHeight: 44, borderRadius: 22, backgroundColor: 'rgba(255,250,248,0.94)', flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 16 }}>
+              {lens ? <X size={19} color={c.ink} /> : <ZoomIn size={19} color={c.ink} />}<Txt color={c.ink} style={{ fontFamily: font.medium }}>{lens ? 'تمام' : 'قرّبي'}</Txt>
             </Press>
           ) : null}
         </View>
@@ -121,8 +121,8 @@ function Details({ p }: { p: Product }) {
                 const on = x === color; const off = !has(x, '');
                 return (
                   <Press key={x} accessibilityRole="button" accessibilityLabel={x} accessibilityState={{ selected: on, disabled: off }} disabled={off} onPress={() => chooseColor(x)}
-                    style={{ flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 46, paddingHorizontal: SWATCH[x] ? 8 : 16, paddingLeft: 16, borderRadius: 23, borderWidth: 1, borderColor: on ? c.goldInk : 'rgba(247,239,227,0.22)', opacity: off ? 0.35 : 1 }}>
-                    {SWATCH[x] ? <View style={{ width: 30, height: 30, borderRadius: 15, backgroundColor: SWATCH[x], borderWidth: 1, borderColor: 'rgba(255,255,255,0.38)' }} /> : null}
+                    style={{ flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 46, paddingHorizontal: SWATCH[x] ? 8 : 16, paddingLeft: 16, borderRadius: 23, borderWidth: 1, borderColor: on ? c.goldInk : 'rgba(42,11,23,0.18)', opacity: off ? 0.35 : 1 }}>
+                    {SWATCH[x] ? <View style={{ width: 30, height: 30, borderRadius: 15, backgroundColor: SWATCH[x], borderWidth: 1, borderColor: 'rgba(42,11,23,0.16)' }} /> : null}
                     <Txt style={{ fontFamily: on ? font.medium : font.body }}>{x}</Txt>
                   </Press>
                 );
@@ -135,7 +135,7 @@ function Details({ p }: { p: Product }) {
                 const on = x === size; const off = !has(color, x);
                 return (
                   <Press key={x} depth={0.88} accessibilityRole="button" accessibilityLabel={x} accessibilityState={{ selected: on, disabled: off }} disabled={off} onPress={() => { tick(); setSize(x); setQty(1); keep(p, x); }}
-                    style={{ minWidth: 56, height: 52, paddingHorizontal: 14, borderRadius: 26, alignItems: 'center', justifyContent: 'center', backgroundColor: on ? c.ink : 'transparent', borderWidth: 1, borderColor: on ? c.ink : 'rgba(247,239,227,0.22)' }}>
+                    style={{ minWidth: 56, height: 52, paddingHorizontal: 14, borderRadius: 26, alignItems: 'center', justifyContent: 'center', backgroundColor: on ? c.ink : 'transparent', borderWidth: 1, borderColor: on ? c.ink : 'rgba(42,11,23,0.18)' }}>
                     <Txt color={on ? c.tissue : off ? c.muted : c.ink} style={{ fontFamily: on ? font.medium : font.body, textDecorationLine: off ? 'line-through' : 'none' }}>{x}</Txt>
                   </Press>
                 );
@@ -165,7 +165,7 @@ function Details({ p }: { p: Product }) {
     </>
   );
   const buy = (
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 16, backgroundColor: wide ? 'transparent' : tone.deep, paddingHorizontal: wide ? 0 : 20, paddingTop: 12, paddingBottom: 12 + bottom, borderTopWidth: 1, borderColor: 'rgba(247,239,227,0.14)', ...melt }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 16, backgroundColor: wide ? 'transparent' : tone.deep, paddingHorizontal: wide ? 0 : 20, paddingTop: 12, paddingBottom: 12 + bottom, borderTopWidth: 1, borderColor: 'rgba(42,11,23,0.08)', ...melt }}>
         <View><Txt v="small">الإجمالي</Txt><Txt v="strong" style={{ fontSize: 18 }}>{money(p.price * qty)}</Txt></View>
         <Button title={sold ? 'خلصت' : 'ضيفيها للسلة'} icon={sold ? undefined : ShoppingBag} disabled={sold} onPress={addToBag} style={{ flex: 1, borderRadius: 28 }} />
       </View>
@@ -185,7 +185,7 @@ function Details({ p }: { p: Product }) {
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
           <View style={{ flex: 1 }}>{buy}</View>
           <LikeButton id={p.id} size={52} />
-          <IconButton icon={Share2} label="شاركي القطعة" size={21} color="#FFF" onPress={share} />
+          <IconButton icon={Share2} label="شاركي القطعة" size={21} color={c.ink} onPress={share} />
         </View>
       </View>
     </View>
@@ -201,16 +201,16 @@ function Details({ p }: { p: Product }) {
       </Animated.ScrollView>
 
       <Animated.View pointerEvents="none" style={[{ position: 'absolute', top: 0, left: 0, right: 0, height: top + 60, backgroundColor: tone.deep, paddingTop: top + 10, paddingRight: 62, paddingLeft: 160 }, bar]}>
-        <Txt v="heading" color="#FFF" numberOfLines={1} style={{ lineHeight: 40 }}>{p.name}</Txt>
+        <Txt v="heading" color={c.ink} numberOfLines={1} style={{ lineHeight: 40 }}>{p.name}</Txt>
       </Animated.View>
       <View pointerEvents="box-none" style={{ position: 'absolute', top: top + 8, left: 12, right: 12, flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-        <IconButton icon={ChevronRight} label="رجوع" size={26} color="#FFF" onPress={goBack} />
+        <IconButton icon={ChevronRight} label="رجوع" size={26} color={c.ink} onPress={goBack} />
         <View style={{ flex: 1 }} pointerEvents="none" />
-        <IconButton icon={Share2} label="شاركي القطعة" size={20} color="#FFF" onPress={share} />
+        <IconButton icon={Share2} label="شاركي القطعة" size={20} color={c.ink} onPress={share} />
         <LikeButton id={p.id} size={44} />
         <Pressable accessibilityRole="button" accessibilityLabel={`السلة، فيها ${n}`} onPress={() => router.navigate('/bag')}>
           <Pop beat={n}>
-            <View style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }}><ShoppingBag size={21} color="#FFF" strokeWidth={1.6} /></View>
+            <View style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }}><ShoppingBag size={21} color={c.ink} strokeWidth={1.6} /></View>
             {n ? <View style={{ position: 'absolute', top: 0, right: -2, minWidth: 20, height: 20, borderRadius: 10, backgroundColor: c.accent, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 5 }}><Txt style={{ fontFamily: font.bold, fontSize: 12, lineHeight: 18 }} color={c.onButton}>{n}</Txt></View> : null}
           </Pop>
         </Pressable>

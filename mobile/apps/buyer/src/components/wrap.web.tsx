@@ -4,7 +4,7 @@ import { c } from '@remai/core';
 import { useCurtain } from '../lib/curtain';
 import { player } from './film';
 
-/** The order is placed: the room goes dark and the gold mark is lit over it. `leaving` lets a shaft of light open the store again. */
+/** The order is placed: satin comes down over the store and a bow is tied on it. `leaving` sweeps it up again. */
 export function Wrap({ children, leaving, onGone }: { children: ReactNode; leaving: boolean; onGone: () => void }) {
   const holder = useRef<HTMLDivElement>(null), [said, say] = useState(false), scene = useRef<ReturnType<typeof player.scene> | null>(null), gone = useRef(onGone); gone.current = onGone;
   useEffect(() => { useCurtain.setState({ veil: true }); return () => useCurtain.setState({ veil: false }); }, []);
@@ -25,7 +25,7 @@ export function Wrap({ children, leaving, onGone }: { children: ReactNode; leavi
   return (
     <View style={[StyleSheet.absoluteFill, { zIndex: 40 }]}>
       <div ref={holder} style={{ position: 'absolute', inset: 0, overflow: 'hidden' }} />
-      <div style={{ position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column', opacity: on ? 1 : 0, transform: on ? 'none' : 'translateY(24px)', transition: 'opacity .7s, transform .9s cubic-bezier(.16,1,.3,1)', background: 'linear-gradient(rgba(7,5,5,0) 52%, rgba(7,5,5,.6))' }}>{children}</div>
+      <div style={{ position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column', opacity: on ? 1 : 0, transform: on ? 'none' : 'translateY(24px)', transition: 'opacity .7s, transform .9s cubic-bezier(.16,1,.3,1)', background: 'linear-gradient(rgba(255,246,244,0) 46%, rgba(255,246,244,.72))' }}>{children}</div>
     </View>
   );
 }

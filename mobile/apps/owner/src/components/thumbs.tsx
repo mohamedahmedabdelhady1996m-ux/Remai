@@ -8,7 +8,7 @@ export function Thumbs({ items, max = 3, size = 54, edge = c.paper }: { items: O
   return (
     <View style={{ flexDirection: 'row' }}>
       {items.slice(0, max).map((i, n) => <Photo key={i.id} path={i.image} small accessible={false} style={[box, { marginStart: n ? -size * 0.42 : 0 }]} />)}
-      {more > 0 ? <View style={[box, { marginStart: -size * 0.42, backgroundColor: c.box, alignItems: 'center', justifyContent: 'center' }]}><Txt v="strong" color={c.goldLight}>+{num(more)}</Txt></View> : null}
+      {more > 0 ? <View style={[box, { marginStart: -size * 0.42, backgroundColor: c.box, alignItems: 'center', justifyContent: 'center' }]}><Txt v="strong" color={c.accent}>+{num(more)}</Txt></View> : null}
     </View>
   );
 }

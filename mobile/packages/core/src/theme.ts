@@ -24,7 +24,7 @@ export const c = {
 };
 
 /** Light across a satin ribbon, edge to edge. */
-export const satin = ['#7C4D17', '#D9A552', '#FBE7B2', '#D3994A', '#F0CD84', '#8A591F'] as const;
+export const satin = ['#B4425F', '#E07C94', '#FFE3E4', '#DE7890', '#F3B3BF', '#B4425F'] as const;
 
 export const font = {
   light: 'Alexandria_200ExtraLight', // very large, for the name of a look

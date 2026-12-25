@@ -1,12 +1,11 @@
 import { memo, startTransition, useEffect, useMemo, useRef, useState } from 'react';
 import { Linking, Platform, Pressable, ScrollView, View, type GestureResponderEvent } from 'react-native';
 import { router } from 'expo-router';
-import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import Animated, { useAnimatedStyle, useSharedValue, withTiming } from '@remai/core/src/anim';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Search, ShoppingBag } from '@remai/core/src/icons';
-import { Button, Empty, Failed, IconButton, InstallHint, Loading, Photo, Pop, Press, Txt, c, font, money, notifyError, photo, waLink, type Department, type Product } from '@remai/core';
+import { Button, Empty, Failed, IconButton, InstallHint, Loading, Mark, Photo, Pop, Press, Txt, c, font, money, notifyError, photo, waLink, type Department, type Product } from '@remai/core';
 import { Backdrop } from '../../components/backdrop';
 import { DeskWords, LookWords } from '../../components/look-words';
 import { ProductCard } from '../../components/product-card';
@@ -78,7 +77,7 @@ export default function Home() {
     : settings?.announcement || (settings?.free_shipping_over ? `الشحن مجاني للطلبات من ${money(settings.free_shipping_over)}` : '');
   const look = over ? looks[at] : null;
   const tone = useTone(looks?.length ? photo(looks[Math.min(at, looks.length - 1)].p.images[0], true) : undefined);
-  const ink = over ? '#FFF' : c.ink;
+  const ink = c.ink;
 
   return (
     <View style={{ flex: 1, overflow: 'hidden', backgroundColor: c.tissue }}>
@@ -90,8 +89,8 @@ export default function Home() {
       )}
 
       {wide && sheets.length ? <Animated.View pointerEvents="none" style={[{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }, room]}><Backdrop uri={photo(looks![Math.min(at, looks!.length - 1)].p.images[0], true)} frame={frame} /></Animated.View> : null}
-      {sheets.length ? <Silk frame={frame} sheets={sheets} at={at} jump={jump} alive={open} peek={open && !touched} onReady={() => useCurtain.setState({ ready: true })} onAt={turned} onPull={(k) => { pull.value = k; }} onTap={open_} /> : null}
-      {look && wide && open && !touched ? <Animated.View pointerEvents="none" style={[{ position: 'absolute', bottom: 26, left, width: w, alignItems: 'center' }, words]}><View style={{ backgroundColor: 'rgba(10,7,5,0.5)', borderRadius: 20, paddingHorizontal: 20, paddingVertical: 7 }}><Txt color="#FFF">اسحبي الصورة بالماوس، أو لفّي العجلة</Txt></View></Animated.View> : null}
+      {sheets.length ? <Silk frame={frame} sheets={sheets} at={at} jump={jump} alive={open} onReady={() => useCurtain.setState({ ready: true })} onAt={turned} onPull={(k) => { pull.value = k; }} onTap={open_} /> : null}
+      {look && wide && open && !touched ? <Animated.View pointerEvents="none" style={[{ position: 'absolute', bottom: 26, left, width: w, alignItems: 'center' }, words]}><View style={{ backgroundColor: 'rgba(255,250,248,0.86)', borderRadius: 20, paddingHorizontal: 20, paddingVertical: 7 }}><Txt color={c.ink}>اسحبي الصورة بالماوس، أو لفّي العجلة</Txt></View></Animated.View> : null}
       {look && wide ? (
         <Animated.View pointerEvents="box-none" style={[{ position: 'absolute', top: 76, bottom: 0, left: left + w + W * 0.06, right: '6%', justifyContent: 'center', gap: H > 760 ? 54 : 30 }, words]}>
           <DeskWords key={look.p.id} {...look} go={open} onOpen={() => open_(at)} W={W} />
@@ -105,14 +104,15 @@ export default function Home() {
         <>
           <Animated.View pointerEvents="none" style={[{ position: 'absolute', left: 0, right: 0, bottom: 0, height: '52%' }, words]}><LinearGradient colors={[tone.clear, tone.deep] as [string, string]} style={{ flex: 1 }} /></Animated.View>
           <Animated.View pointerEvents="box-none" style={[{ position: 'absolute', left: 0, right: 0, bottom: 78 + bottom }, words]}><LookWords key={look.p.id} {...look} go={open} onOpen={() => open_(at)} hint={!touched && at === 0} /></Animated.View>
-          <View pointerEvents="none" style={{ position: 'absolute', right: 10, top: '36%', gap: 7 }}>{looks!.map((l, i) => <View key={l.p.id} style={{ width: 2, height: i === at ? 26 : 10, borderRadius: 1, backgroundColor: '#FFF', opacity: i === at ? 1 : 0.55 }} />)}</View>
+          <View pointerEvents="none" style={{ position: 'absolute', right: 10, top: '36%', gap: 7 }}>{looks!.map((l, i) => <View key={l.p.id} style={{ width: 2, height: i === at ? 26 : 10, borderRadius: 1, backgroundColor: c.ink, opacity: i === at ? 1 : 0.55 }} />)}</View>
         </>
       ) : null}
 
-      {wide ? null : <><View pointerEvents="none" style={{ position: 'absolute', top: 0, left: 0, right: 0, height: top + 62, backgroundColor: over ? 'transparent' : c.tissue }}>{over ? <LinearGradient colors={['rgba(10,7,5,0.34)', 'rgba(10,7,5,0)']} style={{ height: top + 110 }} /> : null}</View>
+      {wide || !over ? null : <LinearGradient pointerEvents="none" colors={['rgba(252,244,242,0)', 'rgba(252,244,242,0.86)']} style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: 118 + bottom }} />}
+      {wide ? null : <><View pointerEvents="none" style={{ position: 'absolute', top: 0, left: 0, right: 0, height: top + 62, backgroundColor: over ? 'transparent' : c.tissue }}>{over ? <LinearGradient colors={['rgba(252,244,242,0.62)', 'rgba(252,244,242,0)']} style={{ height: top + 110 }} /> : null}</View>
       <View pointerEvents="box-none" style={{ position: 'absolute', top: top + 8, left: 12, right: 12, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
         <IconButton icon={Search} label="دوّري" size={22} color={ink} onPress={() => router.navigate('/shop')} />
-        <Pressable accessibilityRole="button" accessibilityLabel="ريماي، من الأول" onPress={() => turnTo(0)}><Image {...({ dataSet: { mark: '' } } as object)} source={require('../../../assets/mark-small.webp')} contentFit="contain" style={{ width: 62, height: 47 }} /></Pressable>
+        <Pressable accessibilityRole="button" accessibilityLabel="ريماي، من الأول" onPress={() => turnTo(0)}><View {...({ dataSet: { mark: '' } } as object)}><Mark width={62} /></View></Pressable>
         <Pressable accessibilityRole="button" accessibilityLabel={`السلة، فيها ${n}`} onPress={() => router.navigate('/bag')}>
           <Pop beat={n}>
             <View style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }}><ShoppingBag size={22} color={ink} strokeWidth={1.6} /></View>
@@ -173,8 +173,8 @@ function Doors({ list, all, of }: { list: ReturnType<typeof useDepartments>; all
         return (
           <Press key={d.key} depth={0.985} accessibilityRole="link" accessibilityLabel={d.name} onPress={() => openShop({ department: d.key })} style={{ flexBasis: desk ? 0 : wide ? '100%' : '45%', flexGrow: 1, height: desk ? Math.round(H * 0.72) : 260, overflow: 'hidden', backgroundColor: c.line }}>
             <View {...({ dataSet: { photo: '' } } as object)} style={{ position: 'absolute', inset: 0, overflow: 'hidden' }}><Photo path={face} contentPosition="top" style={{ width: '100%', height: '100%' }} /></View>
-            <LinearGradient colors={['rgba(10,7,5,0)', 'rgba(10,7,5,0.62)']} style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: '50%' }} />
-            <Txt v="title" color="#FFF" style={[{ position: 'absolute', bottom: 12, right: 16, left: 12 }, desk && { fontFamily: font.light, fontSize: 38, lineHeight: 56, bottom: 22, right: 26 }]}>{d.name}</Txt>
+            <LinearGradient colors={['rgba(252,244,242,0)', 'rgba(252,244,242,0.94)']} style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: '50%' }} />
+            <Txt v="title" color={c.ink} style={[{ position: 'absolute', bottom: 12, right: 16, left: 12 }, desk && { fontFamily: font.light, fontSize: 38, lineHeight: 56, bottom: 22, right: 26 }]}>{d.name}</Txt>
           </Press>
         );
       })}
@@ -187,7 +187,7 @@ function Promises({ days }: { days?: number }) {
   const list = [['ادفعي لما تستلمي', 'مش هتدفعي أي حاجة قبل ما الطلب يوصل لحد عندك.'], ['بنكلمك قبل ما نشحن', 'بنأكّد معاكي المقاس واللون والعنوان بالتليفون.'], ...(days ? [[`معاكي ${days} يوم`, 'لو القطعة ما عجبتكيش، اطلبي استرجاعها من التطبيق نفسه.']] : [])];
   return (
     <View style={[{ backgroundColor: c.box, paddingVertical: 44, paddingHorizontal: 24, gap: 26 }, wide && { flexDirection: 'row', gap: 60, paddingVertical: 72, paddingHorizontal: pad }]}>
-      {list.map(([a, b]) => <View key={a} style={[{ gap: 2 }, wide && { flex: 1 }]}><Txt v="title" color={c.goldLight}>{a}</Txt><Txt color="#CFC2B0">{b}</Txt></View>)}
+      {list.map(([a, b]) => <View key={a} style={[{ gap: 2 }, wide && { flex: 1 }]}><Txt v="title" color={c.accent}>{a}</Txt><Txt color={c.muted}>{b}</Txt></View>)}
     </View>
   );
 }

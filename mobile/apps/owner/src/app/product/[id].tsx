@@ -119,9 +119,9 @@ function Form({ p, cost, cats, owner }: { p?: Product; cost: number | null; cats
           <View key={shot?.key ?? (im as string)}>
             <Pressable accessibilityRole="button" accessibilityLabel={shot ? `خلفية صورة ${i + 1}` : i ? `خلّي صورة ${i + 1} الرئيسية` : 'الصورة الرئيسية'} onPress={() => (shot ? setOpen(shot.key) : setImages((l) => [im, ...l.filter((x) => x !== im)]))}>
               {shot ? <Image source={{ uri: seen(shot) }} resizeMode="cover" style={box} /> : <Photo path={im as string} small style={box} />}
-              {shot?.busy ? <View style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, borderRadius: 12, backgroundColor: 'rgba(10,7,5,.5)', alignItems: 'center', justifyContent: 'center', gap: 6 }}><ActivityIndicator color={c.goldLight} /><Txt v="small" color="#FFF">بنجهّزها</Txt></View> : null}
+              {shot?.busy ? <View style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, borderRadius: 12, backgroundColor: 'rgba(255,250,248,.78)', alignItems: 'center', justifyContent: 'center', gap: 6 }}><ActivityIndicator color={c.accent} /><Txt v="small" color={c.ink}>بنجهّزها</Txt></View> : null}
             </Pressable>
-            <Pressable accessibilityRole="button" accessibilityLabel={`شيل صورة ${i + 1}`} hitSlop={8} onPress={() => setImages((l) => l.filter((x) => (typeof x === 'string' ? x !== im : x.key !== shot?.key)))} style={{ position: 'absolute', top: 4, end: 4, backgroundColor: c.box, borderRadius: 14, padding: 5 }}><X size={16} color="#FFF" /></Pressable>
+            <Pressable accessibilityRole="button" accessibilityLabel={`شيل صورة ${i + 1}`} hitSlop={8} onPress={() => setImages((l) => l.filter((x) => (typeof x === 'string' ? x !== im : x.key !== shot?.key)))} style={{ position: 'absolute', top: 4, end: 4, backgroundColor: c.paper, borderRadius: 14, padding: 5 }}><X size={16} color={c.ink} /></Pressable>
           </View>
         ); })}
         {images.length < 8 ? (
