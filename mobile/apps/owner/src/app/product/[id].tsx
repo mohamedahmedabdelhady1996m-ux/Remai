@@ -7,7 +7,7 @@ import { Bar, Button, Card, Chip, ChipRow, DEPARTMENTS, Failed, Field, IconButto
 import { useAction, useCategories, useIsOwner } from '../../lib/data';
 import { dropPhotos, pickPhotos, uploadPhoto } from '../../lib/photos';
 import { canStage, cutOut, warmStudio } from '../../lib/studio';
-import { ShotSheet, paint, seen, type Shot } from '../../components/shot';
+import { ShotSheet, paint, paintHung, seen, type Shot } from '../../components/shot';
 
 const leave = () => (router.canGoBack() ? router.back() : router.replace('/products'));
 
@@ -73,14 +73,16 @@ function Form({ p, cost, cats, owner }: { p?: Product; cost: number | null; cats
   const addPhotos = async (from: 'library' | 'camera') => {
     setSource(false);
     try {
-      const added: Shot[] = (await pickPhotos(from, 8 - images.length)).map((a) => ({ key: `s${seq++}`, uri: a.uri, width: a.width, busy: canStage, plain: true, tone: 0, stand: 'obj' }));
+      const added: Shot[] = (await pickPhotos(from, 8 - images.length)).map((a) => ({ key: `s${seq++}`, uri: a.uri, width: a.width, busy: true, plain: true, tone: 0, stand: 'obj' }));
       setImages((l) => [...l, ...added]);
-      if (!canStage) return;
       for (const { key, uri } of added) { // one after the other: each takes a few seconds of the phone's full attention
         try {
+          if (!canStage) { patch(key, { view: await paintHung(uri), plain: false, busy: false }); continue; }
           const cut = await cutOut(uri, cat || dep !== DEPARTMENTS[0].key ? dep === 'clothing' : null);
-          patch(key, { cut, tone: cut.tone, stand: cut.stand, busy: false, ...(cut.sure ? { view: await paint(cut), plain: false } : null) });
-        } catch { patch(key, { busy: false }); } // the photo stays as it was taken
+          patch(key, { cut, tone: cut.tone, stand: cut.stand, busy: false, view: cut.sure ? await paint(cut) : await paintHung(uri, cut.tone), plain: false });
+        } catch { // nothing was found in it, or the phone was short of memory
+          try { patch(key, { view: await paintHung(uri), plain: false, busy: false }); } catch { patch(key, { busy: false }); }
+        }
       }
     } catch (x) {
       if ((x as { message?: string }).message === 'NO_CAMERA') notify('اسمح للتطبيق يستخدم الكاميرا من إعدادات الموبايل.', true); else notifyError(x);

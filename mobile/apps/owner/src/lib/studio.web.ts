@@ -70,16 +70,17 @@ export function measure(rgb: Uint8ClampedArray, w: number, h: number, mask: Uint
   const [, g] = sheet(w, h); g.imageSmoothingQuality = 'high'; g.drawImage(m1, 0, 0, w, h);
   const d = g.getImageData(0, 0, w, h).data, a = new Float32Array(w * h);
   for (let i = 0; i < a.length; i++) a[i] = step(0.18, 0.86, d[i * 4] / 255);
-  let x0 = w, x1 = 0, y0 = h, y1 = 0, full = 0, half = 0, low = 0, sl = 0, sr = 0;
+  let x0 = w, x1 = 0, y0 = h, y1 = 0, full = 0, half = 0, low = 0, sl = 0, sr = 0, st = 0;
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const v = a[y * w + x]; if (v > 0.5) { full++; if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; } if (v > 0.1 && v < 0.9) half++; }
-  for (let x = 0; x < w; x++) if (a[(h - 2) * w + x] > 0.5) low++;
+  for (let x = 0; x < w; x++) { if (a[(h - 2) * w + x] > 0.5) low++; if (a[w + x] > 0.5) st++; }
   for (let y = 0; y < h; y++) { sl += +(a[y * w + 1] > 0.5); sr += +(a[y * w + w - 2] > 0.5); }
   const cutLow = low > (x1 - x0) * 0.3, tall = (y1 - y0) / Math.max(1, x1 - x0);
+  const chopped = st > w * 0.03 || (!cutLow && sl + sr > h * 0.03); // the photo ends in the middle of the piece: standing in a room it would show a straight cut
   // colour just outside the edge belongs to the old background: carry the piece's own colour outwards over it
   const q = Math.max(2, Math.round(w / 420)), ch = [0, 1, 2].map((c) => { const p = new Float32Array(w * h); for (let i = 0; i < p.length; i++) p[i] = LIN[rgb[i * 4 + c]] * (a[i] > 0.97 ? 1 : 0); return soften(p, w, h, q); });
   const inside = soften(a.map((v) => (v > 0.97 ? 1 : 0)), w, h, q), clean = rgb.slice();
   for (let i = 0; i < a.length; i++) if (a[i] > 0.004 && a[i] <= 0.97 && inside[i] > 0.02) for (let c = 0; c < 3; c++) { const t = 1 - a[i] * a[i] * 0.5; clean[i * 4 + c] = out(ch[c][i] / inside[i] * t + LIN[rgb[i * 4 + c]] * (1 - t)); }
-  const c: Cut = { w, h, rgb: clean, a, box: [x0, y0, x1 + 1, y1 + 1], stand: cutLow ? 'bust' : clothes ?? tall > 1.7 ? 'full' : 'obj', tone: 0, sure: full > w * h * 0.012 && full < w * h * 0.9 && half < full * 0.45 && sl + sr < h * 0.7, edge: [sl > h * 0.04, sr > h * 0.04] };
+  const c: Cut = { w, h, rgb: clean, a, box: [x0, y0, x1 + 1, y1 + 1], stand: cutLow ? 'bust' : clothes ?? tall > 1.7 ? 'full' : 'obj', tone: 0, sure: !chopped && full > w * h * 0.012 && full < w * h * 0.9 && half < full * 0.45 && sl + sr < h * 0.7, edge: [sl > h * 0.04, sr > h * 0.04] };
   c.tone = suits(c); return c;
 }
 
@@ -153,4 +154,19 @@ export async function stage(cut: Cut, tone = cut.tone, stand = cut.stand): Promi
     p[i * 4] = out(r); p[i * 4 + 1] = out(gr); p[i * 4 + 2] = out(b); p[i * 4 + 3] = 255;
   }
   g.putImageData(img, 0, 0); return e;
+}
+
+/** When the piece cannot be told from what is behind it, nothing is cut: the whole photo hangs as a picture in the store's light, so every card still belongs to one shop. */
+export async function hang(uri: string, tone = 0): Promise<HTMLCanvasElement> {
+  const bmp = await createImageBitmap(await (await fetch(uri)).blob(), { imageOrientation: 'from-image' }), [e, x] = sheet(W, H);
+  const wall = x.createLinearGradient(0, 0, W * 0.5, H); wall.addColorStop(0, '#FFFFFF'); wall.addColorStop(0.35, TONES[tone].dot); wall.addColorStop(1, TONES[tone].dot);
+  x.fillStyle = '#FFFFFF'; x.fillRect(0, 0, W, H); x.globalAlpha = 0.9; x.fillStyle = wall; x.fillRect(0, 0, W, H); x.globalAlpha = 1;
+  const sun = x.createLinearGradient(0, H * 0.75, W, 0); sun.addColorStop(0.36, 'rgba(255,255,255,0)'); sun.addColorStop(0.44, 'rgba(255,255,255,.42)'); sun.addColorStop(0.58, 'rgba(255,255,255,.42)'); sun.addColorStop(0.66, 'rgba(255,255,255,0)');
+  x.fillStyle = sun; x.fillRect(0, 0, W, H);
+  // the photo keeps its own shape, between a square and the shape of the card
+  const shape = Math.min(1, Math.max(0.72, bmp.width / bmp.height)), w = W * 0.84, h = Math.min(H * 0.84, w / shape), l = (W - w) / 2, t = (H - h) / 2;
+  const mat = () => { x.beginPath(); x.roundRect(l, t, w, h, 44); };
+  x.shadowColor = 'rgba(70,20,38,.30)'; x.shadowBlur = 70; x.shadowOffsetX = 26; x.shadowOffsetY = 40; x.fillStyle = '#FFF'; mat(); x.fill(); x.shadowColor = 'transparent';
+  const k = Math.max(w / bmp.width, h / bmp.height); x.save(); mat(); x.clip(); x.imageSmoothingQuality = 'high'; x.drawImage(bmp, l + (w - bmp.width * k) / 2, t + (h - bmp.height * k) / 2, bmp.width * k, bmp.height * k); x.restore(); bmp.close();
+  return e;
 }

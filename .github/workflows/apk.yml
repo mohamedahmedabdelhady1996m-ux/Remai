@@ -63,4 +63,4 @@ jobs:
       - name: Keep the pictures
         if: always()
         env: { GH_TOKEN: '${{ github.token }}' }
-        run: cd "$RUNNER_TEMP" && [ -d screens ] && tar czf screens.tgz screens && gh release upload apk-design screens.tgz --clobber --repo "$GITHUB_REPOSITORY"
+        run: cd "$RUNNER_TEMP" && [ -d screens ] || exit 0; tar czf screens.tgz screens && gh release upload apk-design screens.tgz --clobber --repo "$GITHUB_REPOSITORY"
