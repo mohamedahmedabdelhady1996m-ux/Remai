@@ -37,53 +37,72 @@ function scene(box,o){var it=null,off=false,left=false;
 var R=window.remai={scene:scene,still:still,base:'/',entrance:null};
 var home=location.pathname.replace(/\/$/,'')===R.base.replace(/\/$/,'');if(!home)return;
 var RATE=1;try{if(localStorage.getItem('remai-came'))RATE=1.3;else localStorage.setItem('remai-came','1')}catch(e){} // once she knows it, it goes by faster
-/* A brand poster in two beats. First the bow is tied, larger than the page. Then two fields of colour shut over it, the poster snaps together on them (monogram, bow, name),
-   holds for a beat, and the same two fields part on the store. Two flat colours and the logo, nothing else. Only transforms and opacity move, so the phone's compositor plays it
-   by itself: a slow phone that is still busy starting the app shows it as smoothly as a fast one. */
-var T=D.documentElement,W=innerWidth,H=innerHeight,ROSE='#F6A9BA',WINE='#6B0F3A',FOOT=Math.round(H*.758),SHUT=640,DONE=SHUT+1200,NS='http://www.w3.org/2000/svg';
-var BACK='cubic-bezier(.3,1.5,.5,1)',SNAP='cubic-bezier(.7,0,.12,1)',KNOT=[728.5,680.7];
+/* Two lights, Mai and Rosa, fly round, write the monogram between them and meet in the knot of the bow: a burst of light and of the logo's own stars, the name, and the
+   light opens on the store. The logo is outlines, standing still; the lights are small soft discs. Only transforms and opacity move, so the phone's compositor plays it by itself:
+   a slow phone that is still busy starting the app shows it as smoothly as a fast one. Nothing here may use a filter, a blur or a blend mode. */
+var T=D.documentElement,W=innerWidth,H=innerHeight,cy=H*.43,K=Math.min(W*.86,H*.5)/1445,NS='http://www.w3.org/2000/svg',DEEP='#2B0524';
+var OUT='cubic-bezier(.16,.84,.3,1)',PEN='cubic-bezier(.55,.05,.25,1)',BACK='cubic-bezier(.3,1.5,.5,1)';
 function el(css,to){var e=D.createElement('div');e.style.cssText='position:absolute;'+css;to.appendChild(e);return e}
-var E=D.createElement('div');E.setAttribute('aria-label','ريماي');E.style.cssText='position:fixed;inset:0;z-index:50;overflow:hidden;direction:ltr;background:'+WINE;D.body.appendChild(E);T.classList.add('in');D.querySelector('meta[name=theme-color]').content=WINE;
-function move(e,frames,at,ms,ease){if(!still)return e.animate(frames,{delay:at/RATE,duration:ms/RATE,easing:ease,fill:'both'})}
+var E=D.createElement('div');E.setAttribute('aria-label','ريماي');E.style.cssText='position:fixed;inset:0;z-index:50;overflow:hidden;direction:ltr;background:'+DEEP;D.body.appendChild(E);T.classList.add('in');D.querySelector('meta[name=theme-color]').content=DEEP;
+function move(e,frames,at,ms,ease){if(still){var l=frames[frames.length-1];if(l.opacity===0)e.style.opacity=0;else if(l.transform)e.style.transform=l.transform;return}return e.animate(frames,{delay:at/RATE,duration:ms/RATE,easing:ease||OUT,fill:'both'})}
 function box(d){var s=D.createElementNS(NS,'svg'),p=D.createElementNS(NS,'path');s.style.cssText='position:absolute;width:0;height:0';p.setAttribute('d',d);s.appendChild(p);E.appendChild(s);var b=p.getBBox();s.remove();return{x:b.x-3,y:b.y-3,w:b.width+6,h:b.height+6}}
 function svg(d,b,fill){return'<svg width="100%" height="100%" viewBox="'+[b.x,b.y,b.w,b.h].join(' ')+'" style="display:block;position:absolute;inset:0"><path fill="'+fill+'" fill-rule="evenodd" d="'+d+'"/></svg>'}
-/* Outlines of one colour on a page: k pixels for one unit of the drawing, its corner at x, y. */
-function plate(to,k,x,y,ink){var L=el('left:'+x+'px;top:'+y+'px;width:0;height:0',to);
-  function spot(b,more){return el('left:'+b.x*k+'px;top:'+b.y*k+'px;width:'+b.w*k+'px;height:'+b.h*k+'px;'+(more||''),L)}
-  return{
-  /* Uncovered from one side (dx, dy). The cover and the shape move against each other, so the shape itself stands still. The covers are upright: a slanted one costs a weak phone many times more. */
-  cut:function(d,dx,dy,at,ms){var b=box(d),X=dx*(b.w*k+2),Y=dy*(b.h*k+2),o=spot(b,'overflow:hidden'),n=el('inset:0',o);n.innerHTML=svg(d,b,ink);
-    move(o,[{transform:'translate('+-X+'px,'+-Y+'px)'},{transform:'none'}],at,ms,SNAP);move(n,[{transform:'translate('+X+'px,'+Y+'px)'},{transform:'none'}],at,ms,SNAP)},
-  pop:function(d,at){var b=box(d),o=spot(b);o.innerHTML=svg(d,b,ink);move(o,[{transform:'scale(0) rotate(-90deg)'},{transform:'none'}],at,360,BACK)},
-  /* The bow: the tails fall, the loops open, the knot is pulled tight. */
-  tie:function(at,ms){[[[0],'scale(.2) rotate(40deg)',0],[[1],'scale(.2) rotate(-40deg)',40],[[2,3],'scale(.1) rotate(-35deg)',90],[[4,5],'scale(.1) rotate(35deg)',130],[[6],'scale(0)',60]].forEach(function(g){
-    var d=g[0].map(function(i){return LOGO.bow[i]}).join(''),b=box(d),o=spot(b,'transform-origin:'+(KNOT[0]-b.x)*k+'px '+(KNOT[1]-b.y)*k+'px');o.innerHTML=svg(d,b,ink);
-    move(o,[{transform:g[1],opacity:0},{opacity:1,offset:.1},{transform:'none',opacity:1}],at+g[2],ms,BACK)})}}}
-/* The Android app draws this page by itself, without the bow, while the web page loads (MainActivity, First). */
-var one=el('inset:0;overflow:hidden;background:'+WINE,E);
-(function(){var k=1.06*H/844,x=W*.47-KNOT[0]*k,y=H*.46-KNOT[1]*k;
-  el('inset:0',one).innerHTML='<svg width="100%" height="100%" viewBox="0 0 '+W+' '+H+'" style="display:block"><path fill="'+ROSE+'" transform="translate('+x+' '+y+') scale('+k+')" d="'+LOGO.mark.slice(0,6).join('')+'"/></svg>';
-  plate(one,k,x,y,ROSE).tie(20,380)})();
-var head=el('left:0;right:0;top:0;height:'+FOOT+'px;overflow:hidden;background:'+ROSE,E),foot=el('left:0;right:0;top:'+FOOT+'px;bottom:0;overflow:hidden;background:'+WINE,E);
-move(head,[{transform:'translateY(-100%)'},{transform:'none'}],SHUT,300,SNAP);move(foot,[{transform:'translateY(100%)'},{transform:'none'}],SHUT,300,SNAP);
-(function(){var w=Math.min(W*.95,FOOT*1.036),k=w/1411.8,m=plate(head,k,(W-w)/2-42.4*k,FOOT*.555-551.4*k,WINE);
-  [[0,1,0],[5,0,1],[1,0,1],[2,0,1],[3,0,1],[4,0,1]].forEach(function(p,i){m.cut(LOGO.mark[p[0]],p[1],p[2],SHUT+130+i*40,360)});
-  m.tie(SHUT+400,360);m.pop(LOGO.mark[6],SHUT+470);m.pop(LOGO.mark[7],SHUT+530);
-  var nw=Math.min(W-36,(H-FOOT)*2.2),kn=nw/1457.9,x=W>H?(W-nw)/2:18,n=plate(foot,kn,x-5*kn,(H-FOOT)*.46-203*kn,ROSE);
-  [0,5,2,3,4].forEach(function(i,j){n.cut(LOGO.name[i],0,-1,SHUT+200+j*45,340)});n.pop(LOGO.name[1],SHUT+440);
-  var kt=Math.min(W,H)*.27/735,t=plate(head,kt,x-362.3*kt,H*.078-410*kt,WINE);
-  LOGO.name.slice(6,15).forEach(function(d){t.cut(d,0,-1,SHUT+330,320)})})();
-var due=performance.now()+(still?600:DONE/RATE),timer=0,ready=false,opened=false,done=false,app=null;
-function shown(){if(window.RemaiShell)requestAnimationFrame(function(){requestAnimationFrame(function(){RemaiShell.ready()})})} // the Android app shows this same page before the web page is up
-function day(){D.querySelector('meta[name=theme-color]').content='#F6D5D6';if(window.RemaiShell&&RemaiShell.day)RemaiShell.day()} // the phone's own bar: light on the dark page, dark from the poster on
-var light=setTimeout(day,still?0:(SHUT+200)/RATE);
+function lockup(to,ink,cy){var L=el('left:'+(W/2-722*K)+'px;top:'+(cy-672*K)+'px;width:0;height:0',to);
+  function spot(b,x,y,more){return el('left:'+(b.x+x)*K+'px;top:'+(b.y+y)*K+'px;width:'+b.w*K+'px;height:'+b.h*K+'px;'+(more||''),L)}
+  return{L:L,ink:ink,
+  still:function(mark,name){mark.forEach(function(i){var b=box(LOGO.mark[i]);spot(b,0,0).innerHTML=svg(LOGO.mark[i],b,ink)});name.forEach(function(i){var b=box(LOGO.name[i]);spot(b,-30,1080).innerHTML=svg(LOGO.name[i],b,ink)})},
+  pen:function(i,dx,dy,at,ms){var d=LOGO.mark[i],b=box(d),x=dx*(b.w*K+2),y=dy*(b.h*K+2),o=spot(b,0,0,'overflow:hidden'),n=el('inset:0',o);n.innerHTML=svg(d,b,ink);move(o,[{transform:'translate('+-x+'px,'+-y+'px)'},{transform:'none'}],at,ms,PEN);move(n,[{transform:'translate('+x+'px,'+y+'px)'},{transform:'none'}],at,ms,PEN)},
+  rise:function(i,at,ms){var d=LOGO.name[i],b=box(d),o=spot(b,-30,1080,'overflow:hidden'),n=el('inset:0',o);n.innerHTML=svg(d,b,ink);move(n,[{transform:'translateY(104%)'},{transform:'none'}],at,ms)},
+  pop:function(i,at,ms){var b=box(LOGO.mark[i]),o=spot(b,0,0);o.innerHTML=svg(LOGO.mark[i],b,ink);move(o,[{transform:'scale(0) rotate(-90deg)'},{transform:'none'}],at,ms,BACK)},
+  bow:function(at){[[[0],'scale(.3) rotate(38deg)',0],[[1],'scale(.3) rotate(-38deg)',50],[[2,3,4,5],'scale(0) rotate(-30deg)',140],[[6,7,8,9],'scale(0) rotate(30deg)',200],[[10,11],'scale(0)',90]].forEach(function(g,n){
+    var b=g[0].map(function(i){return box(LOGO.bow[i][0])}).reduce(function(a,c){var x=Math.min(a.x,c.x),y=Math.min(a.y,c.y);return{x:x,y:y,w:Math.max(a.x+a.w,c.x+c.w)-x,h:Math.max(a.y+a.h,c.y+c.h)-y}}),o=spot(b,0,0,'transform-origin:'+(728.5-b.x)*K+'px '+(680.7-b.y)*K+'px');
+    o.innerHTML='<svg width="100%" height="100%" viewBox="'+[b.x,b.y,b.w,b.h].join(' ')+'" style="display:block"><defs>'+g[0].map(function(i){var q=LOGO.bow[i];return'<linearGradient id="eb'+i+'" gradientUnits="userSpaceOnUse" x1="'+q[1][0]+'" y1="'+q[1][1]+'" x2="'+q[1][2]+'" y2="'+q[1][3]+'">'+q[2].map(function(s){return'<stop offset="'+s[0]+'" stop-color="'+s[1]+'"/>'}).join('')+'</linearGradient>'}).join('')+'</defs>'+g[0].map(function(i){return'<path fill="url(#eb'+i+')" d="'+LOGO.bow[i][0]+'"/>'}).join('')+'</svg>';
+    move(o,[{transform:g[1],opacity:0},{opacity:1,offset:.12},{transform:'none',opacity:1}],at+g[2],n<2?620:560,BACK)})}}}
+var L0=W/2-722*K,T0_=cy-672*K,KX=L0+728.5*K,KY=T0_+680.7*K,DG=Math.hypot(W,H),MEET=900;
+function lean(p,s,r,l){return'translate('+p[0].toFixed(1)+'px,'+p[1].toFixed(1)+'px) rotate('+r.toFixed(3)+'rad) scale('+(s*l).toFixed(3)+','+s.toFixed(3)+')'}
+function sprite(size,bg,to,more){return el('left:'+-size/2+'px;top:'+-size/2+'px;width:'+size+'px;height:'+size+'px;will-change:transform,opacity;background:'+bg+';'+(more||''),to)}
+function at(x,y,s,r){return'translate('+x.toFixed(1)+'px,'+y.toFixed(1)+'px) scale('+s.toFixed(3)+')'+(r?' rotate('+r+'deg)':'')}
+/* room: a glow behind everything that swells, and rays that open when the lights meet */
+var room=sprite(240,'radial-gradient(closest-side,rgba(214,38,122,.95),rgba(150,20,98,.6) 38%,rgba(90,10,70,.25) 68%,rgba(43,5,36,0))',E);
+move(room,[{transform:at(KX,KY,1.2),opacity:.35},{transform:at(KX,KY,2.6),opacity:.75,offset:.36},{transform:at(KX,KY,5.4),opacity:1,offset:.46},{transform:at(KX,KY,5),opacity:.92}],0,2400,'linear');
+var rays='conic-gradient(from 8deg';for(var i=0,a=0;a<360;i++){var g=9+(i*37%17),w=3+(i*53%7);rays+=',rgba(255,170,205,0) '+a+'deg,rgba(255,170,205,0) '+(a+g)+'deg,rgba(255,190,215,.5) '+Math.min(360,a+g+w/2)+'deg,rgba(255,170,205,0) '+Math.min(360,a+g+w)+'deg';a+=g+w}
+var ray=sprite(300,rays+')',E,'-webkit-mask:radial-gradient(closest-side,#000 5%,rgba(0,0,0,.5) 45%,transparent);mask:radial-gradient(closest-side,#000 5%,rgba(0,0,0,.5) 45%,transparent);');
+move(ray,[{transform:at(KX,KY,.3,-25),opacity:0},{transform:at(KX,KY,DG/300*1.5,0),opacity:.95,offset:.25},{transform:at(KX,KY,DG/300*1.7,18),opacity:.4}],MEET-20,1500,OUT);
+/* the logo: vector, one paint from white to rose */
+var LG='<linearGradient id="lg" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="300" y2="1120"><stop offset="0" stop-color="#fff"/><stop offset=".45" stop-color="#FFDDE7"/><stop offset="1" stop-color="#FF9CBE"/></linearGradient><linearGradient id="ln" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="520"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#FFB4CC"/></linearGradient>';
+E.insertAdjacentHTML('beforeend','<svg width="0" height="0" style="position:absolute"><defs>'+LG+'</defs></svg>');
+var a=lockup(E,'url(#lg)',cy),L=a.L;
+a.pen(0,1,0,90,680);a.pen(5,0,1,440,300);a.pen(1,0,1,540,160);a.pen(2,0,1,590,180);a.pen(3,0,1,200,620);a.pen(4,0,1,300,600);
+function tie(at0,ms){[[[0],'scale(.1) rotate(60deg)',0],[[1],'scale(.1) rotate(-60deg)',30],[[2,3],'scale(.05) rotate(-50deg)',50],[[4,5],'scale(.05) rotate(50deg)',80],[[6],'scale(0)',0]].forEach(function(g){var d=g[0].map(function(i){return LOGO.bow[i]}).join(''),b=box(d),o=el('left:'+b.x*K+'px;top:'+b.y*K+'px;width:'+b.w*K+'px;height:'+b.h*K+'px;transform-origin:'+(728.5-b.x)*K+'px '+(680.7-b.y)*K+'px',L);o.innerHTML=svg(d,b,'url(#lg)');move(o,[{transform:g[1],opacity:0},{opacity:1,offset:.1},{transform:'none',opacity:1}],at0+g[2],ms,BACK)})}
+tie(MEET-10,460);a.pop(6,MEET+120,460);a.pop(7,MEET+200,460);
+var b2=lockup(E,'url(#ln)',cy);[0,5,2,3,4].forEach(function(i,n){b2.rise(i,MEET+60+n*45,460)});b2.rise(1,MEET+330,420);[8,10,6,14,7,9,13,12,11,15,16].forEach(function(i,n){b2.rise(i,MEET+260+n*16,380)});
+/* a shine crosses the finished logo: strips of a white copy, each holding it still */
+var all=LOGO.mark.concat(LOGO.bow).join(''),bb=box(all),sx=L0+bb.x*K,sw=bb.w*K,sh=bb.h*K;
+[[0,10,.45],[10,26,.95],[36,10,.45]].forEach(function(s){var o=el('left:'+sx+'px;top:'+(T0_+bb.y*K)+'px;width:'+s[1]+'px;height:'+sh+'px;overflow:hidden;opacity:'+s[2],E),n=el('left:0;top:0;width:'+sw+'px;height:'+sh+'px',o);n.innerHTML=svg(all,bb,'#fff');var A=-60+s[0],Z=sw+20+s[0];move(o,[{transform:'translateX('+A+'px)'},{transform:'translateX('+Z+'px)'}],MEET+480,560,'linear');move(n,[{transform:'translateX('+-A+'px)'},{transform:'translateX('+-Z+'px)'}],MEET+480,560,'linear')});
+/* the two lights: each circles the logo on a tilted ring, nearer and farther, then dives into the knot */
+var N=34,STEP=6,FR=40;[[0,'#FFD0E2','#FF3F92'],[Math.PI,'#FFF0DC','#FF8A5C']].forEach(function(c,ci){
+  var pts=[];for(var i=0;i<=FR;i++){var t=i/FR,e=t<.5?t:t,th=c[0]+(-.6+t*t*.35*0+t*2.35*Math.PI*1.0),r=Math.pow(1-t,.75)*(W*.95)+0,tilt=ci?.5:-.5,x=Math.cos(th)*r,z=Math.sin(th),y=z*r*.62;pts.push([KX+x*Math.cos(tilt)-y*Math.sin(tilt),KY+x*Math.sin(tilt)+y*Math.cos(tilt)*1.25,(1+z*.55)*(.55+.45*(1-t))])}
+  var turn=0;pts.forEach(function(p,i){var q=pts[Math.min(FR,i+1)],o=pts[Math.max(0,i-1)],a=Math.atan2(q[1]-o[1],q[0]-o[0]);if(i){while(a-turn>Math.PI)a-=2*Math.PI;while(a-turn<-Math.PI)a+=2*Math.PI}turn=p[3]=a;p[4]=Math.min(3,1+Math.hypot(q[0]-o[0],q[1]-o[1])/26)});
+  for(var n=N-1;n>=0;n--){var f=1-n/N,s=sprite(n?46:120,n?'radial-gradient(closest-side,'+(n<8?'#fff':c[1])+' 0,'+c[1]+' 22%,'+c[2]+'88 45%,'+c[2]+'00)':'radial-gradient(closest-side,#fff 0,#fff 14%,'+c[1]+'cc 24%,'+c[2]+'66 48%,'+c[2]+'00)',E);
+    move(s,pts.map(function(p,i){return{transform:n?lean(p,p[2]*(.12+.88*f),p[3],p[4]):at(p[0],p[1],p[2]),opacity:i===0||i===FR?0:(n?.15+.75*f*f:1),offset:i/FR}}),n*STEP-150,MEET+110,'linear')}});
+/* they meet: flash, two rings, a burst of the logo's own stars, some of them past the eye */
+[[0,'rgba(255,255,255,0) 84%,rgba(255,240,246,1) 91%,rgba(255,120,175,.5) 95%,rgba(255,120,175,0) 100%',620,3.4],[90,'rgba(255,255,255,0) 92%,rgba(255,200,220,.85) 96%,rgba(255,120,175,0) 100%',800,4.6]].forEach(function(r){var o=sprite(240,'radial-gradient(closest-side,'+r[1]+')',E);move(o,[{transform:at(KX,KY,.05),opacity:0},{opacity:1,offset:.03},{opacity:.9,offset:.4},{transform:at(KX,KY,r[3]),opacity:0}],MEET+r[0]-10,r[2],OUT)});
+var sb=box(LOGO.mark[6]);for(var i=0;i<54;i++){var th=i*2.39996+.4,d=(.16+.84*((i*61%47)/47))*DG*.62,sz=i%9===0?58:i%3===0?26:14,o=el('left:'+-sz/2+'px;top:'+-sz/2+'px;width:'+sz+'px;height:'+sz*sb.h/sb.w+'px;will-change:transform,opacity',E),q=(i*29%13)/13;
+  o.innerHTML=svg(LOGO.mark[6],sb,['#fff','#FFC4DA','#FF7DB0','#FFE3C8'][i%4]);
+  move(o,[{transform:at(KX,KY,.1,0),opacity:0},{opacity:1,offset:.03},{transform:at(KX+Math.cos(th)*d*.86,KY+Math.sin(th)*d*.86,1,120),opacity:1,offset:.45},{transform:at(KX+Math.cos(th)*d,KY+Math.sin(th)*d+14,0,200),opacity:.9}],MEET-5+q*60,900+q*700,'cubic-bezier(.08,.8,.25,1)')}
+var fl=sprite(200,'radial-gradient(closest-side,#fff,rgba(255,214,230,.75) 26%,rgba(255,110,170,.28) 58%,rgba(255,90,160,0))',E);
+move(fl,[{transform:at(KX,KY,.1),opacity:0},{transform:at(KX,KY,4.2),opacity:1,offset:.22},{transform:at(KX,KY,1.2),opacity:0}],MEET-70,480,'linear');
+var DONE=MEET+1150,due=performance.now()+(still?600:DONE/RATE),timer=0,ready=false,opened=false,done=false,app=null;
+function shown(){if(window.RemaiShell)requestAnimationFrame(function(){requestAnimationFrame(function(){RemaiShell.ready()})})} // the Android app shows this page's colour before the web page is up
+function day(){D.querySelector('meta[name=theme-color]').content='#F6D5D6';if(window.RemaiShell&&RemaiShell.day)RemaiShell.day()} // the phone's own bar: light on the dark page, dark in the store
 function open(){if(!opened){opened=true;if(app)app.onOpen()}}
-function gone(){if(!R.entrance)return;clearTimeout(light);day();T.classList.remove('in');E.remove();R.entrance=null;if(app)app.onGone()}
+function gone(){if(!R.entrance)return;T.classList.remove('in');E.remove();R.entrance=null;if(app)app.onGone()}
+/* The light of the knot grows over the page, and the store is behind it. */
 function enter(){if(done)return;done=true;
-  if(still){open();E.style.transition='opacity .4s';E.style.opacity=0;setTimeout(gone,400);return}
-  var how={duration:520,easing:'cubic-bezier(.7,0,.14,1)',fill:'both'};one.style.display='none';E.style.background='none';
-  foot.animate([{transform:'none'},{transform:'translateY(100%)'}],how);head.animate([{transform:'none'},{transform:'translateY(-100%)'}],how).onfinish=gone;
-  setTimeout(open,120);setTimeout(gone,1100)}
+  if(still){day();open();E.style.transition='opacity .4s';E.style.opacity=0;setTimeout(gone,400);return}
+  var o=sprite(200,'radial-gradient(closest-side,#FFF1EF 45%,rgba(255,228,234,.92) 62%,rgba(255,190,212,.4) 82%,rgba(255,190,212,0))',E);
+  o.animate([{transform:at(KX,KY,.02)},{transform:at(KX,KY,DG/200*2.4)}],{duration:340,easing:'cubic-bezier(.6,0,.8,.4)',fill:'both'});
+  setTimeout(day,260);setTimeout(open,200);E.animate([{opacity:1},{opacity:0}],{delay:330,duration:380,easing:'ease-out',fill:'both'}).onfinish=gone;setTimeout(gone,1300)}
 function play(){clearTimeout(timer);if(ready)timer=setTimeout(enter,Math.max(0,due-performance.now()))}
 /* A tap: the rest goes by three times as fast. */
 var hurried=false;E.addEventListener('click',function(){if(hurried||still||!E.getAnimations)return;hurried=true;E.getAnimations({subtree:true}).forEach(function(a){a.updatePlaybackRate(3)});var now=performance.now();due=now+Math.max(0,due-now)/3;play()});

@@ -8,6 +8,5 @@ swap('packages/core/src/logo.ts', /export const SMALL[^\n]*/, `export const SMAL
 swap('apps/buyer/public/index.html', /var LOGO=[^\n]*/, `var LOGO=${J({ mark, name: L.name, bow: L.bow })};`);
 const round = (d) => d.replace(/-?\d+\.\d+/g, (x) => String(Math.round(x)));
 swap('demo/index.html', /<svg class="logo"[\s\S]*?<\/svg>/, `<svg class="logo" viewBox="-60 -30 1560 1700" role="img" aria-label="ريماي" fill="#2A0B17" fill-rule="evenodd"><path d="${mark.concat(L.bow).join('')}"/><path transform="translate(-30 1080)" d="${round(L.name.join(''))}"/></svg>`);
-// Android: colour, x, y, outline.
-fs.writeFileSync(root + 'shell/app/src/buyer/assets/first.txt', `#F6A9BA 0 0 ${mark.slice(0, 6).join('')}\n`); // the page the entrance starts on
+// Android, the owners' app: colour, x, y, outline.
 fs.writeFileSync(root + 'shell/app/src/owner/assets/first.txt', `#2A0B17 0 0 ${mark.concat(L.bow).join('')}\n#2A0B17 -30 1080 ${L.name.join('')}\n`);
