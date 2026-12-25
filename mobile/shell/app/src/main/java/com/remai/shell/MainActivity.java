@@ -7,6 +7,7 @@ import android.content.ClipData;
 import android.content.Intent;
 import android.content.Context;
 import android.graphics.Canvas;
+import android.graphics.LinearGradient;
 import android.graphics.Color;
 import android.graphics.Paint;
 import android.graphics.Path;
@@ -93,11 +94,11 @@ public class MainActivity extends Activity {
         root.postDelayed(this::reveal, 9000); // whatever happens, never leave the picture over the app
     }
 
-    /** The logo from first.txt, exactly where the web entrance draws it (place() in the buyer's index.html). Each line: colour, x, y, outline. */
+    /** The logo from first.txt, exactly where the web entrance draws it (place() in the buyer's index.html). Each line: paint, x, y, outline. A paint is one colour, or x1,y1,x2,y2 and the stops of a gradient. */
     private class First extends View {
         private final List<Path> paths = new ArrayList<>();
-        private final List<Integer> colours = new ArrayList<>();
-        private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG), page = new Paint(Paint.DITHER_FLAG);
+        private final List<Paint> paints = new ArrayList<>();
+        private final Paint page = new Paint(Paint.DITHER_FLAG);
         First(Context c) {
             super(c);
             try (BufferedReader in = new BufferedReader(new InputStreamReader(getAssets().open("first.txt"), StandardCharsets.UTF_8))) {
@@ -106,9 +107,19 @@ public class MainActivity extends Activity {
                     Path path = PathParser.createPathFromPathData(p[3]);
                     path.setFillType(Path.FillType.EVEN_ODD);
                     path.offset(Float.parseFloat(p[1]), Float.parseFloat(p[2]));
-                    paths.add(path); colours.add(Color.parseColor(p[0]));
+                    paths.add(path); paints.add(paint(p[0]));
                 }
             } catch (IOException | RuntimeException e) { /* the page alone will do */ }
+        }
+        private Paint paint(String s) {
+            Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
+            if (s.startsWith("#")) { paint.setColor(Color.parseColor(s)); return paint; }
+            String[] v = s.split(",");
+            int n = v.length - 4;
+            int[] colours = new int[n]; float[] at = new float[n];
+            for (int i = 0; i < n; i++) { String[] stop = v[i + 4].split("="); at[i] = Float.parseFloat(stop[0]); colours[i] = Color.parseColor(stop[1]); }
+            paint.setShader(new LinearGradient(Float.parseFloat(v[0]), Float.parseFloat(v[1]), Float.parseFloat(v[2]), Float.parseFloat(v[3]), colours, at, Shader.TileMode.CLAMP));
+            return paint;
         }
         @Override protected void onSizeChanged(int w, int h, int a, int b) {
             if (w > 0) page.setShader(new RadialGradient(w * .42f, h * .34f, h * .72f, new int[]{0xFFF8DCDB, 0xFFF2C6CA, 0xFFE8B1B9}, new float[]{0, .6f, 1}, Shader.TileMode.CLAMP));
@@ -117,7 +128,7 @@ public class MainActivity extends Activity {
             float w = getWidth(), h = getHeight(), k = Math.min(w * .9f, h * .62f) / 1560;
             c.drawRect(0, 0, w, h, page);
             c.translate(w / 2 - 722 * k, h * .42f - 672 * k); c.scale(k, k);
-            for (int i = 0; i < paths.size(); i++) { paint.setColor(colours.get(i)); c.drawPath(paths.get(i), paint); }
+            for (int i = 0; i < paths.size(); i++) c.drawPath(paths.get(i), paints.get(i));
         }
     }
     private void reveal() {
