@@ -13,5 +13,3 @@
   Cache-Control: public, max-age=31536000, immutable
 /entrance.js
   Cache-Control: public, max-age=31536000, immutable
-/entrance/*
-  Cache-Control: public, max-age=31536000, immutable

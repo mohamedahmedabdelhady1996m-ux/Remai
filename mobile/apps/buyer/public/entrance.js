@@ -114,7 +114,7 @@ function letters(){var k=o.k*d,x0=Math.floor(cv.width/2+(-60-722)*k),y0=Math.flo
   x.setTransform(k,0,0,k,cv.width/2-x0-722*k,o.y*d-y0-672*k);o.logo.mark.forEach(function(p){x.fill(new Path2D(p))});x.translate(-30,1080);o.logo.name.forEach(function(p){x.fill(new Path2D(p),'evenodd')});
   gl.activeTexture(gl.TEXTURE1);if(ink)gl.deleteTexture(ink);ink=tex(w,h,c,gl.NEAREST);rect=[x0,y0,w,h];
   x0=Math.floor(cv.width/2-240*k);y0=Math.floor(o.y*d-110*k);w=h=Math.ceil(480*k)+2;c=typeof OffscreenCanvas!=='undefined'?new OffscreenCanvas(w,h):Object.assign(document.createElement('canvas'),{width:w,height:h});x=c.getContext('2d');
-  x.setTransform(k,0,0,k,cv.width/2-x0-722*k,o.y*d-y0-672*k);o.logo.bow.forEach(function(p){var g=x.createLinearGradient(p[1][0],p[1][1],p[1][2],p[1][3]);p[2].forEach(function(s){g.addColorStop(s[0],s[1])});x.fillStyle=g;x.fill(new Path2D(p[0]))});
+  x.setTransform(k,0,0,k,cv.width/2-x0-722*k,o.y*d-y0-672*k);x.fillStyle='#2A0B17';o.logo.bow.forEach(function(p){x.fill(new Path2D(p),'evenodd')});
   gl.activeTexture(gl.TEXTURE2);if(bow)gl.deleteTexture(bow);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true);bow=tex(w,h,c,gl.LINEAR);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);bowr=[x0,y0,w,h]}
 function fit(){cv.width=Math.round(W*d);cv.height=Math.round(H*d);letters();
   sw=Math.max(8,Math.round(cv.width/8));sh_=Math.max(8,Math.round(cv.height/8));fb.forEach(function(f){gl.deleteFramebuffer(f.f);gl.deleteTexture(f.t)});gl.activeTexture(gl.TEXTURE0);

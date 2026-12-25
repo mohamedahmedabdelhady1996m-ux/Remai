@@ -12,7 +12,6 @@ import android.graphics.Color;
 import android.graphics.Paint;
 import android.graphics.Path;
 import android.graphics.RadialGradient;
-import android.graphics.RectF;
 import android.graphics.Shader;
 import android.net.Uri;
 import android.os.Build;
@@ -55,7 +54,7 @@ public class MainActivity extends Activity {
     private static final String HOST = "appassets.androidplatform.net", ORIGIN = "https://" + HOST;
     private static final int PICK = 1;
     private static final boolean SHOP = BuildConfig.HOME.equals("/shop/");
-    private static final int PAGE = SHOP ? 0xFF6E0F36 : 0xFFF6D5D6;
+    private static final int PAGE = SHOP ? 0xFF6B0F3A : 0xFFF6D5D6;
     private static final Map<String, String> TYPES = new HashMap<>();
     static {
         String[] t = {"html", "text/html", "js", "text/javascript", "css", "text/css", "json", "application/json", "webmanifest", "application/manifest+json", "webp", "image/webp", "png", "image/png",
@@ -96,7 +95,7 @@ public class MainActivity extends Activity {
         root.postDelayed(this::reveal, 9000); // whatever happens, never leave the picture over the app
     }
 
-    /** What first.txt holds, exactly where the web page draws it: the logo for the owners' app, and for the shop the first letter of the entrance, as large as the screen (`page` in the buyer's index.html). Each line: paint, x, y, outline. A paint is one colour, or x1,y1,x2,y2 and the stops of a gradient. */
+    /** What first.txt holds, exactly where the web page draws it: the logo for the owners' app, and for the shop the first page of the entrance, before the bow is tied (`one` in the buyer's index.html). Each line: paint, x, y, outline. A paint is one colour, or x1,y1,x2,y2 and the stops of a gradient. */
     private class First extends View {
         private final List<Path> paths = new ArrayList<>();
         private final List<Paint> paints = new ArrayList<>();
@@ -129,11 +128,7 @@ public class MainActivity extends Activity {
         @Override protected void onDraw(Canvas c) {
             float w = getWidth(), h = getHeight(), k = Math.min(w * .9f, h * .62f) / 1560;
             c.drawRect(0, 0, w, h, page);
-            if (SHOP) {
-                if (paths.isEmpty()) return;
-                RectF b = new RectF(); paths.get(0).computeBounds(b, true); b.inset(-3, -3);
-                float wide = Math.min(w, h) * 1.02f;
-                c.translate((w - wide) / 2, h * .05f); c.scale(wide / b.width(), h * .9f / b.height()); c.translate(-b.left, -b.top);
+            if (SHOP) { k = 1.06f * h / 844; c.translate(w * .47f - 728.5f * k, h * .46f - 680.7f * k); c.scale(k, k);
             } else { c.translate(w / 2 - 722 * k, h * .42f - 672 * k); c.scale(k, k); }
             for (int i = 0; i < paths.size(); i++) c.drawPath(paths.get(i), paints.get(i));
         }
