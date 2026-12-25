@@ -23,7 +23,7 @@ export async function dropPhotos(paths: string[]) {
 /** Shrinks to a page-size and a list-size copy before upload: a 5 MB photo becomes about 0.2 MB. */
 export async function uploadPhoto(a: { uri: string; width: number }): Promise<string> {
   const id = Crypto.randomUUID();
-  for (const [name, width, compress] of [[`${id}.jpg`, 1200, 0.8], [`${id}_s.jpg`, 480, 0.72]] as const) {
+  for (const [name, width, compress] of [[`${id}.jpg`, 1440, 0.85], [`${id}_s.jpg`, 600, 0.8]] as const) {
     const ctx = ImageManipulator.manipulate(a.uri);
     if (!a.width || a.width > width) ctx.resize({ width });
     const file = await (await ctx.renderAsync()).saveAsync({ format: SaveFormat.JPEG, compress });

@@ -38,12 +38,14 @@ export function dayTime(iso: string) {
   return `${day(iso)}، ${h % 12 || 12}:${String(d.getMinutes()).padStart(2, '0')} ${h < 12 ? 'ص' : 'م'}`;
 }
 
+/** Phones keep the sample photographs: raise it when they change. */
+const SAMPLES = 7;
 /** Photos are stored as "<id>.jpg" plus a small "<id>_s.jpg" used in lists. */
 export function photo(path: string, small = false) {
   if (/^(https?|file|blob|data|content):/.test(path)) return path;
   const file = small ? path.replace(/(\.\w+)$/, '_s$1') : path;
-  if (file.startsWith('sample/')) return `${SAMPLE_PHOTOS}/${file.slice(7)}`;
-  return DEMO ? localStorage.getItem(DEMO_PHOTO + file) ?? `/photos/${file}` : `${SUPABASE_URL}/storage/v1/object/public/${PHOTO_BUCKET}/${file}`;
+  if (file.startsWith('sample/')) return `${SAMPLE_PHOTOS}/${file.slice(7)}?v=${SAMPLES}`;
+  return DEMO ? localStorage.getItem(DEMO_PHOTO + file) ?? `/photos/${file}?v=${SAMPLES}` : `${SUPABASE_URL}/storage/v1/object/public/${PHOTO_BUCKET}/${file}`;
 }
 
 /** Egyptian mobile to the form wa.me expects. */
