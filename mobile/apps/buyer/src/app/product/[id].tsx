@@ -10,7 +10,7 @@ import { flyToBag } from '../../components/fly';
 import { LikeButton, Price, ProductCard, inStock, saving } from '../../components/product-card';
 import { useCardWidth } from '../../components/product-grid';
 import { useBag, useBagCount } from '../../lib/bag';
-import { useCatalog, useCategories, useProduct, useProducts, useSettings } from '../../lib/data';
+import { useCatalog, useCategories, useProduct, useProducts } from '../../lib/data';
 import { Backdrop } from '../../components/backdrop';
 import { useWide } from '../../lib/wide';
 import { ambient } from '../../lib/ambient';
@@ -32,7 +32,6 @@ export default function ProductScreen() {
 function Details({ p }: { p: Product }) {
   const win = useWindowDimensions(), desk = useWide(), { wide } = desk, w = wide ? desk.w : Math.min(win.width, 560);
   const { top, bottom } = useSafeAreaInsets();
-  const settings = useSettings().data;
   const add = useBag((s) => s.add);
   const n = useBagCount();
   const variants = p.product_variants.filter((v) => v.active).sort((a, b) => a.sort - b.sort);
@@ -150,10 +149,6 @@ function Details({ p }: { p: Product }) {
           ) : null}
           {p.description ? <Txt style={{ fontSize: 16, lineHeight: 30 }}>{p.description}</Txt> : null}
           {extras.length && !sold ? <CompleteLook p={p} extras={extras} color={color} /> : null}
-          <View style={{ borderTopWidth: 1, borderBottomWidth: 1, borderColor: c.line, paddingVertical: 18, gap: 2 }}>
-            <Txt v="strong">ادفعي لما تستلمي</Txt>
-            <Txt color={c.muted}>بنكلمك نأكّد قبل الشحن، ومعاكي {settings?.return_days ?? 14} يوم للاسترجاع.</Txt>
-          </View>
           {others.length ? (
             <View style={{ gap: 12 }}>
               <Txt v="title">من نفس القسم</Txt>

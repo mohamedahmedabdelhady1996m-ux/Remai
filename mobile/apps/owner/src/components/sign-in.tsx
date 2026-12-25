@@ -38,7 +38,7 @@ export function SignIn() {
           <Field key={first ? 'new' : 'now'} label={first ? 'كلمة سر جديدة' : 'كلمة السر'} value={pass} onChangeText={setPass} secureTextEntry autoComplete={first ? 'new-password' : 'current-password'} hint={first ? '8 حروف أو أرقام على الأقل.' : undefined} onSubmitEditing={first ? undefined : go} />
           {first ? <Field label="اكتبها تاني" value={again} onChangeText={setAgain} secureTextEntry autoComplete="new-password" onSubmitEditing={go} /> : null}
           <Button title={first ? 'احفظها وادخل' : 'ادخل'} busy={busy} disabled={!ok} onPress={go} />
-          <Button kind="plain" title={first ? 'عندي كلمة سر' : 'أول مرة، أو نسيت كلمة السر؟'} disabled={busy} onPress={turn} />
+          <Button kind="plain" title={first ? 'عندي كلمة سر' : 'معاك كود دخول؟'} disabled={busy} onPress={turn} />
         </View>
       </ScrollView>
     </KeyboardAvoidingView></Room>

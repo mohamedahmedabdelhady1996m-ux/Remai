@@ -15,7 +15,7 @@ export default function Team() {
   const [pass, setPass] = useState('');
   const give = (m: string, r: Role) => run(async () => setCode({ email: m, code: await call<string>('create_staff_code', { p_email: m, p_role: r }) }), 'الكود جاهز');
   const fresh = async (m: string, r: Role) => { if (await confirm({ title: `كود جديد لـ ${m}؟`, text: 'بيعمل بيه كلمة سر جديدة لو نسي القديمة.', yes: 'اعمل الكود' })) give(m, r); };
-  const message = code ? `كود الدخول لإدارة ريماي: ${code.code}\nافتح تطبيق الإدارة، ودوس "أول مرة، أو نسيت كلمة السر؟"، واكتب إيميلك ${code.email} والكود، واختار كلمة سر ليك انت بس.\nالكود شغال 7 أيام ومرة واحدة.` : '';
+  const message = code ? `كود الدخول لإدارة ريماي: ${code.code}\nافتح تطبيق الإدارة، ودوس "معاك كود دخول؟"، واكتب إيميلك ${code.email} والكود، واختار كلمة سر ليك انت بس.\nالكود شغال 7 أيام ومرة واحدة.` : '';
   const remove = async (m: string) => { if (await confirm({ title: `تشيل ${m} من الفريق؟`, text: 'مش هيقدر يفتح تطبيق الإدارة تاني.', yes: 'شيله', danger: true })) run(() => call('set_staff', { p_email: m, p_role: null }), 'اتشال من الفريق'); };
   return (
     <View style={{ flex: 1 }}>

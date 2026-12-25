@@ -84,7 +84,7 @@ export default function Home() {
       {failed ? <View style={{ paddingTop: top + 90 }}><Failed error={failed.error} retry={() => failed.refetch()} /></View> : !looks ? <View style={{ paddingTop: top + 140 }}><Loading /></View> : (
         <ScrollView {...hands} onScroll={(e) => { y.current = e.nativeEvent.contentOffset.y; }} scrollEventThrottle={16} showsVerticalScrollIndicator={false} accessibilityElementsHidden={over} importantForAccessibility={over ? 'no-hide-descendants' : 'auto'} aria-hidden={over}
           contentContainerStyle={{ paddingTop: wide ? top + 40 : top + 74, paddingBottom: wide ? 70 : 110 + bottom, gap: wide ? 84 : 46 }}>
-          {under || !over ? <Under note={note} doors={doors} all={catalog.data} shelves={shelves} offers={offers} fresh={fresh} days={settings?.return_days} whatsapp={settings?.whatsapp} /> : null}
+          {under || !over ? <Under note={note} doors={doors} all={catalog.data} shelves={shelves} offers={offers} fresh={fresh} whatsapp={settings?.whatsapp} /> : null}
         </ScrollView>
       )}
 
@@ -126,7 +126,7 @@ export default function Home() {
 
 const NONE: Product[] = [];
 /** The page under the last sheet. Kept apart so that turning a look never works it out again. */
-const Under = memo(function Under({ note, doors, all, shelves, offers, fresh, days, whatsapp }: { note: string; doors: ReturnType<typeof useDepartments>; all?: Product[]; shelves?: Shelf[]; offers: Product[]; fresh: Product[]; days?: number; whatsapp?: string }) {
+const Under = memo(function Under({ note, doors, all, shelves, offers, fresh, whatsapp }: { note: string; doors: ReturnType<typeof useDepartments>; all?: Product[]; shelves?: Shelf[]; offers: Product[]; fresh: Product[]; whatsapp?: string }) {
   const cw = useCardWidth(), { wide, pad, gap } = useWide();
   return (
     <>
@@ -139,7 +139,6 @@ const Under = memo(function Under({ note, doors, all, shelves, offers, fresh, da
               <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: wide ? gap : 10, paddingHorizontal: pad }}>{offers.map((p) => <ProductCard key={p.id} p={p} width={Math.round(cw * (wide ? 0.9 : 1.2))} />)}</ScrollView>
             </View>
           ) : null}
-          <Promises days={days} />
           {fresh.length ? (
             <View style={{ gap: 16 }}>
               <Head title="وصل جديد" />
@@ -178,16 +177,6 @@ function Doors({ list, all, of }: { list: ReturnType<typeof useDepartments>; all
           </Press>
         );
       })}
-    </View>
-  );
-}
-
-function Promises({ days }: { days?: number }) {
-  const { wide, pad } = useWide();
-  const list = [['ادفعي لما تستلمي', 'مش هتدفعي أي حاجة قبل ما الطلب يوصل لحد عندك.'], ['بنكلمك قبل ما نشحن', 'بنأكّد معاكي المقاس واللون والعنوان بالتليفون.'], ...(days ? [[`معاكي ${days} يوم`, 'لو القطعة ما عجبتكيش، اطلبي استرجاعها من التطبيق نفسه.']] : [])];
-  return (
-    <View style={[{ backgroundColor: c.box, paddingVertical: 44, paddingHorizontal: 24, gap: 26 }, wide && { flexDirection: 'row', gap: 60, paddingVertical: 72, paddingHorizontal: pad }]}>
-      {list.map(([a, b]) => <View key={a} style={[{ gap: 2 }, wide && { flex: 1 }]}><Txt v="title" color={c.accent}>{a}</Txt><Txt color={c.muted}>{b}</Txt></View>)}
     </View>
   );
 }

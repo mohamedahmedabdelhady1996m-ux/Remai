@@ -31,7 +31,7 @@ export default function Account() {
         </Card>
         <Card style={{ gap: 0, paddingVertical: 6 }}>
           <Row icon={Heart} title="المفضلة" onPress={() => router.push('/liked')} />
-          <Row icon={ReceiptText} title="الشحن والاستبدال والخصوصية" onPress={() => router.push('/policies')} />
+          <Row icon={ReceiptText} title="الشحن والدفع والخصوصية" onPress={() => router.push('/policies')} />
           {wa ? <Row icon={MessageCircle} title="كلّمينا على واتساب" onPress={() => Linking.openURL(waLink(wa)).catch(notifyError)} /> : null}
           {known ? <Row icon={UserRound} title="مسح الحساب" onPress={() => router.push('/delete-account')} /> : null}
           {known ? <Row icon={LogOut} title="تسجيل الخروج" onPress={out} /> : null}
