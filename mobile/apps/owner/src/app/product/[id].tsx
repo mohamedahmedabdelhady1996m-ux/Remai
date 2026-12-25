@@ -6,6 +6,7 @@ import { Camera, ImagePlus, Trash2, X } from '@remai/core/src/icons';
 import { Bar, Button, Card, Chip, ChipRow, DEPARTMENTS, Failed, Field, IconButton, Loading, PRODUCT_FIELDS, Page, Photo, Sheet, Toggle, Txt, ask, c, call, confirm, money, notify, notifyError, supabase, toNumber, type Category, type Product } from '@remai/core';
 import { useAction, useCategories, useIsOwner } from '../../lib/data';
 import { dropPhotos, pickPhotos, uploadPhoto } from '../../lib/photos';
+import { kit, useKit } from '../../lib/kit';
 import { canStage, cutOut, warmStudio } from '../../lib/studio';
 import { ShotSheet, paint, paintHung, seen, type Shot } from '../../components/shot';
 
@@ -51,6 +52,8 @@ function Form({ p, cost, cats, owner }: { p?: Product; cost: number | null; cats
   const [active, setActive] = useState(p?.active ?? true);
   const [featured, setFeatured] = useState(p?.featured ?? false);
   const [vs, setVs] = useState<V[]>(() => (p?.product_variants ?? []).filter((v) => v.active).sort((a, b) => a.sort - b.sort).map((v) => ({ key: v.id, size: v.size, color: v.color, stock: String(v.stock), was: v.stock })));
+  const tool = useKit();
+  const coming = canStage && tool.on === 'loading' && tool.part > 0 && tool.part < 1;
   const [source, setSource] = useState(false);
   const [tried, setTried] = useState(false);
   const set = (k: keyof typeof f) => (v: string) => setF((x) => ({ ...x, [k]: v }));
@@ -75,13 +78,17 @@ function Form({ p, cost, cats, owner }: { p?: Product; cost: number | null; cats
     try {
       const added: Shot[] = (await pickPhotos(from, 8 - images.length)).map((a) => ({ key: `s${seq++}`, uri: a.uri, width: a.width, busy: true, plain: true, tone: 0, stand: 'obj' }));
       setImages((l) => [...l, ...added]);
+      // The first time, the finder is still on its way: the photos hang on the store's wall meanwhile, and can be saved like that.
+      const here = !canStage || await Promise.race([kit().then(() => true, () => true), new Promise<boolean>((ok) => setTimeout(() => ok(false), 1500))]);
+      if (!here) for (const { key, uri } of added) patch(key, { view: await paintHung(uri), plain: false, busy: false });
       for (const { key, uri } of added) { // one after the other: each takes a few seconds of the phone's full attention
         try {
           if (!canStage) { patch(key, { view: await paintHung(uri), plain: false, busy: false }); continue; }
           const cut = await cutOut(uri, cat || dep !== DEPARTMENTS[0].key ? dep === 'clothing' : null);
-          patch(key, { cut, tone: cut.tone, stand: cut.stand, busy: false, view: cut.sure ? await paint(cut) : await paintHung(uri, cut.tone), plain: false });
+          const view = cut.sure ? await paint(cut) : await paintHung(uri, cut.tone);
+          setImages((l) => l.map((x) => (typeof x !== 'string' && x.key === key ? { ...x, cut, tone: cut.tone, stand: cut.stand, busy: false, view, plain: !!x.view && x.plain } : x))); // the original, if it was asked for meanwhile, stays
         } catch { // nothing was found in it, or the phone was short of memory
-          try { patch(key, { view: await paintHung(uri), plain: false, busy: false }); } catch { patch(key, { busy: false }); }
+          try { if (here) patch(key, { view: await paintHung(uri), plain: false, busy: false }); } catch { patch(key, { busy: false }); }
         }
       }
     } catch (x) {
@@ -132,6 +139,11 @@ function Form({ p, cost, cats, owner }: { p?: Product; cost: number | null; cats
           </Pressable>
         ) : null}
       </View>
+      {coming && shots.length ? <Card style={{ gap: 10 }}>
+        <Txt v="strong">بننزّل أداة الخلفيات لأول مرة: {Math.floor(tool.part * 100)}%</Txt>
+        <View style={{ height: 6, borderRadius: 3, backgroundColor: c.line, overflow: 'hidden' }}><View style={{ height: 6, borderRadius: 3, width: `${Math.round(tool.part * 100)}%`, backgroundColor: c.accent }} /></View>
+        <Txt v="small">بتنزل مرة واحدة بس (43 ميجا). سيب الأبلكيشن مفتوح، ولما تخلص القطعة هتقف لوحدها في أوضة المتجر. لو مستعجل، احفظ دلوقتي والصورة هتفضل على خلفية المتجر البسيطة.</Txt>
+      </Card> : null}
       {shots.length ? <Txt v="small">الخلفية بتتعمل لوحدها. دوس على الصورة لو عايز تغيّر لونها أو ترجّع الأصلية.</Txt> : images.length > 1 ? <Txt v="small">دوس على صورة علشان تبقى الرئيسية.</Txt> : null}
       <Card style={{ gap: 14 }}>
         <Field label="اسم المنتج" value={f.name} onChangeText={set('name')} maxLength={120} error={e('name')} />

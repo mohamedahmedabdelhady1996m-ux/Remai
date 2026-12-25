@@ -4,6 +4,8 @@ import { Stack, router } from 'expo-router';
 import { AppRoot, Button, DEMO, Empty, Failed, Loading, c, notify, queryClient, shellReady, supabase } from '@remai/core';
 import { SignIn } from '../components/sign-in';
 import { useRole } from '../lib/data';
+import { kitAhead } from '../lib/kit';
+import { canStage } from '../lib/studio';
 
 export default function Layout() { return <AppRoot><Gate /></AppRoot>; }
 
@@ -23,6 +25,10 @@ function Gate() {
   useEffect(() => { if (DEMO && session === null) supabase.auth.signInWithPassword({ email: 'owner@remai.example', password: 'demo' }); }, [session]);
   useEffect(() => { // on the web, pages load on demand: fetch the daily ones early
     if (Platform.OS === 'web' && inside) Promise.all([import('./(tabs)/orders'), import('./order/[id]'), import('./(tabs)/products'), import('./(tabs)/accounts')]).catch(() => {});
+  }, [inside]);
+  useEffect(() => { // the finder behind the photo backgrounds, once the app has settled
+    if (!inside || DEMO || !canStage) return;
+    const t = setTimeout(kitAhead, 6000); return () => clearTimeout(t);
   }, [inside]);
   const known = session === null ? !DEMO : !!error || role !== undefined;
   useEffect(() => { if (known) { const t = setTimeout(shellReady, 350); return () => clearTimeout(t); } }, [known]);

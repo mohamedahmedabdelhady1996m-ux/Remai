@@ -1,5 +1,6 @@
 /* The store's studio. A photo taken anywhere comes in, and the piece leaves standing in Remai's own room: the same slanting light as the sample photos,
    on a wall whose colour is chosen to suit it. All of it happens on this device, so nothing is paid for and the photo is sent nowhere. */
+import { kit } from './kit';
 export type Stand = 'full' | 'bust' | 'obj';
 export type Cut = { w: number; h: number; rgb: Uint8ClampedArray; a: Float32Array; box: [number, number, number, number]; stand: Stand; tone: number; sure: boolean; edge: [boolean, boolean] };
 /** Finding the piece takes about 700 MB for a few seconds. On a phone with 2 GB Android would close the app, so there the photo is used as it is. */
@@ -42,16 +43,18 @@ let worker: Worker | null = null, seq = 0, closing: ReturnType<typeof setTimeout
 const waiting = new Map<number, { ok: (d: { mask: Uint8ClampedArray; sure: number }) => void; no: (e: Error) => void }>();
 /** The finder holds hundreds of megabytes, which Android would take back by closing the app: it is let go as soon as the photos are done. */
 function rest(ms: number) { clearTimeout(closing); closing = setTimeout(() => { if (!waiting.size) { worker?.terminate(); worker = null; } }, ms); }
-function studio() {
+async function studio() {
+  const k = await kit(); // may take minutes the first time
   if (worker) return worker;
-  const at = `${HERE}worker.js`; // a plain file beside the app, not a part of its bundle
+  const at = `${HERE}worker.js?2`; // a plain file beside the app, not a part of its bundle
   worker = new Worker(at, { type: 'module' });
   worker.onmessage = ({ data }) => { const w = waiting.get(data.id); if (!w) return; waiting.delete(data.id); if (!waiting.size) rest(4000); if (data.error) w.no(new Error(data.error)); else w.ok(data); };
   worker.onerror = () => { for (const w of waiting.values()) w.no(new Error('CUT')); waiting.clear(); worker = null; };
+  worker.postMessage({ id: 0, kit: k });
   return worker;
 }
 /** Called when the owner opens a product: the studio is ready by the time a photo is picked. */
-export const warmStudio = () => { studio().postMessage({ id: 0 }); rest(45000); };
+export const warmStudio = () => { studio().then(() => rest(45000)).catch(() => {}); };
 
 /** Finds the piece in a photo. */
 export async function cutOut(uri: string, clothes: boolean | null): Promise<Cut> {
@@ -59,8 +62,8 @@ export async function cutOut(uri: string, clothes: boolean | null): Promise<Cut>
   const k = Math.min(1, 1600 / Math.max(bmp.width, bmp.height)), w = Math.round(bmp.width * k), h = Math.round(bmp.height * k);
   const [big, b] = sheet(w, h); b.imageSmoothingQuality = 'high'; b.drawImage(bmp, 0, 0, w, h); bmp.close();
   const [, s] = sheet(SIDE, SIDE); s.imageSmoothingQuality = 'high'; s.drawImage(big, 0, 0, SIDE, SIDE);
-  const id = ++seq, pixels = s.getImageData(0, 0, SIDE, SIDE).data;
-  const { mask } = await new Promise<{ mask: Uint8ClampedArray; sure: number }>((ok, no) => { clearTimeout(closing); waiting.set(id, { ok, no }); studio().postMessage({ id, pixels }, [pixels.buffer]); });
+  const it = await studio(), id = ++seq, pixels = s.getImageData(0, 0, SIDE, SIDE).data;
+  const { mask } = await new Promise<{ mask: Uint8ClampedArray; sure: number }>((ok, no) => { clearTimeout(closing); waiting.set(id, { ok, no }); it.postMessage({ id, pixels }, [pixels.buffer]); });
   return measure(b.getImageData(0, 0, w, h).data, w, h, mask, clothes);
 }
 

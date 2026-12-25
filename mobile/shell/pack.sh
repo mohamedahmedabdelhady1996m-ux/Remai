@@ -9,5 +9,6 @@ for x in buyer:shop owner:owner; do
   rm -rf "$to"; mkdir -p "$to"
   cp -r "demo/dist/${x##*:}" "$to/"
   cp -r demo/dist/photos "$to/"
+  rm -rf "$to/${x##*:}"/cut/kit-* # 43 MB: the app fetches it once from the owners' site (apps/owner/src/lib/kit.web.ts)
   rm -f "$to/${x##*:}"/_headers "$to/${x##*:}"/_redirects
 done
