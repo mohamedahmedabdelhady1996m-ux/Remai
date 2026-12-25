@@ -13,7 +13,7 @@
 <meta property="og:title" content="ريماي"><meta property="og:description" content="لبس وإكسسوارات وجمال لكل ستّ وبنت"><meta property="og:image" content="/icon-512.png">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/icon-180.png">
-<link rel="preload" href="/fonts/ElMessiri-400Regular.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/fonts/400Regular.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/fonts/ElMessiri-500Medium.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/fonts/500Medium.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/entrance/0.webp?v=15" as="image"><link rel="preload" href="/fonts/ElMessiri-400Regular.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/fonts/400Regular.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/fonts/ElMessiri-500Medium.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/fonts/500Medium.woff2" as="font" type="font/woff2" crossorigin>
 <style>@font-face{font-family:ElMessiri_400Regular;src:url(/fonts/ElMessiri-400Regular.woff2) format('woff2');font-display:swap}@font-face{font-family:ElMessiri_500Medium;src:url(/fonts/ElMessiri-500Medium.woff2) format('woff2');font-display:swap}@font-face{font-family:Alexandria_400Regular;src:url(/fonts/400Regular.woff2) format('woff2');font-display:swap}@font-face{font-family:Alexandria_500Medium;src:url(/fonts/500Medium.woff2) format('woff2');font-display:swap}@font-face{font-family:Alexandria_700Bold;src:url(/fonts/700Bold.woff2) format('woff2');font-display:swap}[data-mark]{transition:opacity .5s}html.in [data-mark]{opacity:0!important}html,body{height:100%;margin:0;background:#FBF3F1}body{overflow:hidden}#root{display:flex;height:100%;flex:1}::view-transition-group(piece){animation-duration:.44s;animation-timing-function:cubic-bezier(.2,.8,.2,1);overflow:clip}::view-transition-old(piece),::view-transition-new(piece){height:100%;object-fit:cover;object-position:top}::view-transition-old(root),::view-transition-new(root){animation-duration:.26s}[role=link],[role=button]{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}@media(prefers-reduced-motion:no-preference){[data-near]{animation:near 9s cubic-bezier(.2,.6,.3,1) both}@keyframes near{from{transform:scale(1.12)}to{transform:none}}[data-photo] img{transition:transform 1.1s cubic-bezier(.16,1,.3,1)}@media(hover:hover){[role=link]:hover [data-photo] img{transform:scale(1.045)}}@supports(animation-timeline:view()){[data-drift]{animation:drift linear both;animation-timeline:view()}[data-rise]{animation:rise linear both;animation-timeline:view();animation-range:entry 0% entry 90%}@keyframes drift{from{transform:translateY(-6%)}to{transform:translateY(6%)}}@keyframes rise{from{clip-path:inset(26% 10% 0 10% round 4px);transform:translateY(34px)}to{clip-path:inset(0 round 4px);transform:none}}}}</style>
 </head>
 <body>
@@ -36,68 +36,68 @@ function scene(box,o){var it=null,off=false,left=false;
   return{go:function(){it.go()},leave:function(){left=true;if(it)it.leave()},stop:function(){off=true;if(it)it.stop()}}}
 var R=window.remai={scene:scene,still:still,base:'/',entrance:null};
 var home=location.pathname.replace(/\/$/,'')===R.base.replace(/\/$/,'');if(!home)return;
-var RATE=1;try{if(localStorage.getItem('remai-came'))RATE=1.3;else localStorage.setItem('remai-came','1')}catch(e){} // once she knows it, it goes by faster
-/* A title sequence. The monogram is written stroke by stroke on a page of deep berry and the bow is tied last; then arches rise one inside the other,
-   and the last of them is the store. Only transforms and opacity move, so the phone's compositor plays it by itself: a slow phone that is still busy
-   starting the app shows it as smoothly as a fast one. */
-var T=D.documentElement,W=innerWidth,H=innerHeight,P=place(W,H),K=P[0],PAGE=['#5A0F31','#A8285F','#E0708F','#FFE9E4'],TONE='#6B1A3E',INK='#FFE9E4',NS='http://www.w3.org/2000/svg';
-var OUT='cubic-bezier(.16,.84,.3,1)',PEN='cubic-bezier(.55,.05,.25,1)',BACK='cubic-bezier(.3,1.5,.5,1)';
+var RATE=1;try{if(localStorage.getItem('remai-came'))RATE=1.6;else localStorage.setItem('remai-came','1')}catch(e){} // once she knows it, it goes by faster
+/* The name, one letter at a time: each fills the screen and is a window onto a look. Then the whole logo is written on a page of its own, which slides away
+   with a trail of the letters' colours, and the store comes in behind it. Only transforms and opacity move, so the phone's compositor plays it by itself: a slow
+   phone that is still busy starting the app shows it as smoothly as a fast one. To change the looks, replace public/entrance/0..4.webp (portrait, about 40 KB each) and raise V. */
+var T=D.documentElement,W=innerWidth,H=innerHeight,P=place(W,H),K=P[0],PAGE='#FFCBD4',INK='#3A0A20',NS='http://www.w3.org/2000/svg';
+var OUT='cubic-bezier(.16,.84,.3,1)',PEN='cubic-bezier(.55,.05,.25,1)',BACK='cubic-bezier(.3,1.5,.5,1)',SNAP='cubic-bezier(.7,0,.12,1)';
+/* The outlines in LOGO.name that make the letter, the colour of its page, how much of the width it takes, where the page comes from, where its photo drifts from. */
+var LETTERS=[[[0],'#6E0F36',1.02,'0,-100%','0,14%'],[[5],'#F0562B',1,'100%,0','-14%,0'],[[2],'#0C5A5E',1.05,'0,100%','0,-14%'],[[3],'#F6A9BC',1.02,'-100%,0','14%,0'],[[4,1],'#1F0A14',.86,'0,-100%','0,14%']];
+var BEAT=360,LAST=LETTERS.length*BEAT+60,DONE=LAST+1500;
 function el(css,to){var e=D.createElement('div');e.style.cssText='position:absolute;'+css;to.appendChild(e);return e}
-var E=D.createElement('div');E.setAttribute('aria-label','ريماي');E.style.cssText='position:fixed;inset:0;z-index:50;overflow:hidden;direction:ltr;background:'+PAGE[0];D.body.appendChild(E);T.classList.add('in');D.querySelector('meta[name=theme-color]').content=PAGE[0];
-/* An arch-shaped way through a page of one colour: a curved piece as sharp as the screen, and plain colour round it. It grows from below the screen until the page is gone. */
-var FOOT=H*1.15,RAD=Math.floor(W*.9),X0=Math.floor(W/2)-RAD,TOP=-Math.floor(.2*W),REST=.15*H/(FOOT-TOP)*.98,arches=PAGE.map(function(c){
-  var f=el('inset:0;visibility:hidden;transform-origin:'+(X0+RAD)+'px '+FOOT+'px;transform:scale('+REST+')',E),r=RAD,w=2*r,far=Math.ceil(Math.max(W,H)/REST),side='top:'+(TOP+r)+'px;width:'+far+'px;height:'+far+'px;background:'+c;
-  el('left:'+(X0-20)+'px;top:'+(TOP-20)+'px;width:'+(w+40)+'px;height:'+(r+60)+'px',f).innerHTML='<svg width="100%" height="100%" viewBox="-20 -20 '+(w+40)+' '+(r+60)+'" style="display:block"><path fill="'+c+'" d="M-30 -30H'+(w+30)+'V'+(r+50)+'H'+w+'V'+r+'A'+r+' '+r+' 0 0 0 0 '+r+'V'+(r+50)+'H-30Z"/></svg>';
-  el('left:'+(X0-far)+'px;top:'+(TOP-far-10)+'px;width:'+(2*far+w)+'px;height:'+far+'px;background:'+c,f);
-  el('left:'+(X0-far-10)+'px;top:'+(TOP-20)+'px;width:'+far+'px;height:'+(r+60)+'px;background:'+c,f);el('left:'+(X0+w+10)+'px;top:'+(TOP-20)+'px;width:'+far+'px;height:'+(r+60)+'px;background:'+c,f);
-  el('left:'+(X0-far)+'px;'+side,f);el('left:'+(X0+w)+'px;'+side,f);
-  return f});
-arches.reverse().forEach(function(f){E.appendChild(f)});arches.reverse(); // the first page lies on top
-var S=el('inset:0;overflow:hidden',E);
-function move(e,frames,at,ms,ease){if(!still)e.animate(frames,{delay:at/RATE,duration:ms/RATE,easing:ease||OUT,fill:'both'})}
+var E=D.createElement('div');E.setAttribute('aria-label','ريماي');E.style.cssText='position:fixed;inset:0;z-index:50;overflow:hidden;direction:ltr;background:'+(still?PAGE:LETTERS[0][1]);D.body.appendChild(E);T.classList.add('in');D.querySelector('meta[name=theme-color]').content=LETTERS[0][1];
+function move(e,frames,at,ms,ease){if(!still)return e.animate(frames,{delay:at/RATE,duration:ms/RATE,easing:ease||OUT,fill:'both'})}
 function box(d){var s=D.createElementNS(NS,'svg'),p=D.createElementNS(NS,'path');s.style.cssText='position:absolute;width:0;height:0';p.setAttribute('d',d);s.appendChild(p);E.appendChild(s);var b=p.getBBox();s.remove();return{x:b.x-3,y:b.y-3,w:b.width+6,h:b.height+6}}
 function svg(d,b,fill){return'<svg width="100%" height="100%" viewBox="'+[b.x,b.y,b.w,b.h].join(' ')+'" style="display:block;position:absolute;inset:0"><path fill="'+fill+'" fill-rule="evenodd" d="'+d+'"/></svg>'}
-/* The same monogram, larger than the page, tone on tone. The Android app shows it in the place where it starts while this page loads. */
-var big=K*2.55,G=el('left:0;top:0;width:'+1520*big+'px;height:'+1120*big+'px;transform:translate('+(W/2-790*big)+'px,'+(H*.5-560*big)+'px)',S);
-G.innerHTML='<svg width="100%" height="100%" viewBox="0 0 1520 1120" style="display:block" fill="'+TONE+'" fill-rule="evenodd">'+LOGO.mark.map(function(p){return'<path d="'+p+'"/>'}).join('')+'</svg>';
-move(G,[{transform:'translate('+(W/2-790*big+W*.14)+'px,'+(H*.5-560*big)+'px)'},{transform:'translate('+(W/2-790*big)+'px,'+(H*.5-560*big)+'px)'}],0,3400,'cubic-bezier(.1,.6,.3,1)');
-var L=el('left:'+(W/2-722*K)+'px;top:'+(P[1]-672*K)+'px;width:0;height:0',S);
-function spot(b,x,y,more){return el('left:'+(b.x+x)*K+'px;top:'+(b.y+y)*K+'px;width:'+b.w*K+'px;height:'+b.h*K+'px;'+(more||''),L)}
-/* One stroke, uncovered along the way the pen goes (dx, dy). The cover and the stroke move against each other, so the stroke itself stands still. The covers are upright: a slanted one costs a weak phone many times more. */
-function pen(i,dx,dy,at,ms){var d=LOGO.mark[i],b=box(d),x=dx*b.w*K,y=dy*b.h*K,o=spot(b,0,0,'overflow:hidden'),n=el('inset:0',o);n.innerHTML=svg(d,b,INK);
-  move(o,[{transform:'translate('+-x+'px,'+-y+'px)'},{transform:'none'}],at,ms,PEN);move(n,[{transform:'translate('+x+'px,'+y+'px)'},{transform:'none'}],at,ms,PEN)}
-/* A letter of the name comes up from behind its line. */
-function rise(i,at,ms){var d=LOGO.name[i],b=box(d),o=spot(b,-30,1080,'overflow:hidden'),n=el('inset:0',o);n.innerHTML=svg(d,b,INK);move(n,[{transform:'translateY(104%)'},{transform:'none'}],at,ms)}
-function grow(d,b,x,y,fill,from,at,ms,ease,ox,oy){var o=spot(b,x,y,'transform-origin:'+(ox-b.x)*K+'px '+(oy-b.y)*K+'px');o.innerHTML=typeof d==='string'?svg(d,b,fill):d.svg;move(o,[{transform:from,opacity:0},{opacity:1,offset:.12},{transform:'none',opacity:1}],at,ms,ease);return o}
-pen(0,1,0,0,800);pen(5,0,1,330,400);pen(1,0,1,540,200);pen(2,0,1,600,260);pen(3,0,1,260,820);pen(4,0,1,420,760);
-[0,5,2,3,4].forEach(function(n,i){rise(n,640+i*70,760)});
-[1].forEach(function(n){var b=box(LOGO.name[n]);grow(LOGO.name[n],b,-30,1080,INK,'scale(0)',1180,420,BACK,b.x+b.w/2,b.y+b.h/2)});
-[8,10,6,14,7,9,13,12,11].forEach(function(n,i){rise(n,1040+i*26,560)});
-[[15,1],[16,0]].forEach(function(n){var b=box(LOGO.name[n[0]]);grow(LOGO.name[n[0]],b,-30,1080,INK,'scaleX(0)',1080,700,OUT,b.x+n[1]*b.w,b.y)});
-var stars=[6,7].map(function(n,i){var b=box(LOGO.mark[n]);return grow(LOGO.mark[n],b,0,0,INK,'scale(0) rotate(-90deg)',1080+i*130,620,BACK,b.x+b.w/2,b.y+b.h/2)});
-/* The bow: the tails fall, the loops open, the knot is pulled tight. */
-[[[0],'scale(.3) rotate(38deg)',1240],[[1],'scale(.3) rotate(-38deg)',1290],[[2,3,4,5],'scale(0) rotate(-30deg)',1380],[[6,7,8,9],'scale(0) rotate(30deg)',1440],[[10,11],'scale(0)',1330]].forEach(function(g,n){
-  var b=g[0].map(function(i){return box(LOGO.bow[i][0])}).reduce(function(a,c){var x=Math.min(a.x,c.x),y=Math.min(a.y,c.y);return{x:x,y:y,w:Math.max(a.x+a.w,c.x+c.w)-x,h:Math.max(a.y+a.h,c.y+c.h)-y}});
-  var art='<svg width="100%" height="100%" viewBox="'+[b.x,b.y,b.w,b.h].join(' ')+'" style="display:block"><defs>'+g[0].map(function(i){var q=LOGO.bow[i];return'<linearGradient id="eb'+i+'" gradientUnits="userSpaceOnUse" x1="'+q[1][0]+'" y1="'+q[1][1]+'" x2="'+q[1][2]+'" y2="'+q[1][3]+'">'+q[2].map(function(s){return'<stop offset="'+s[0]+'" stop-color="'+s[1]+'"/>'}).join('')+'</linearGradient>'}).join('')+'</defs>'+g[0].map(function(i){return'<path fill="url(#eb'+i+')" d="'+LOGO.bow[i][0]+'"/>'}).join('')+'</svg>';
-  grow({svg:art},b,0,0,0,g[1],g[2],n<2?620:560,BACK,728.5,680.7)});
-var TIED=2150/RATE,born=performance.now(),ready=false,opened=false,done=false,app=null;
+var looks=still?[]:LETTERS.map(function(l,n){var i=new Image();i.src=R.base+'entrance/'+n+'.webp'+V;i.alt='';i.style.cssText='position:absolute;inset:0;width:100%;height:100%;object-fit:cover';return i});
+/* One page of colour with the letter cut out of it. The Android app draws the first one by itself while this page loads (MainActivity, First). */
+function page(n){var l=LETTERS[n],S=el('inset:0;overflow:hidden;background:'+PAGE,E),d=l[0].map(function(i){return LOGO.name[i]}).join(''),b=box(d),w=Math.min(W,H)*l[2],sx=w/b.w,sy=H*.9/b.h,look=el('inset:0',S);look.appendChild(looks[n]);
+  el('inset:0',S).innerHTML='<svg width="100%" height="100%" viewBox="0 0 '+W+' '+H+'" style="display:block"><defs><mask id="el'+n+'"><rect width="'+W+'" height="'+H+'" fill="#fff"/><path fill="#000" transform="translate('+((W-w)/2-b.x*sx)+' '+(H*.05-b.y*sy)+') scale('+sx+' '+sy+')" d="'+d+'"/></mask></defs><rect width="'+W+'" height="'+H+'" fill="'+l[1]+'" mask="url(#el'+n+')"/></svg>';
+  return{S:S,look:look}}
+var pages=still?[]:[page(0)],all=null;if(pages[0])pages[0].look.style.opacity=0;
+/* The page with the logo on it. Below it hang the colours of the letters. */
+function sign(){var BAND=Math.ceil(H*.11);all=el('inset:0',E);var pg=el('inset:0;background:'+PAGE,all);
+  [0,1,2,4].forEach(function(n,i){el('left:0;right:0;top:'+(H+i*BAND-1)+'px;height:'+(BAND+1)+'px;background:'+LETTERS[n][1],all)});all.end=H+4*BAND;
+  var L=el('left:'+(W/2-722*K)+'px;top:'+(P[1]-672*K)+'px;width:0;height:0',pg);
+  function spot(b,x,y,more){return el('left:'+(b.x+x)*K+'px;top:'+(b.y+y)*K+'px;width:'+b.w*K+'px;height:'+b.h*K+'px;'+(more||''),L)}
+  /* One stroke, uncovered along the way the pen goes (dx, dy). The cover and the stroke move against each other, so the stroke itself stands still. The covers are upright: a slanted one costs a weak phone many times more. */
+  function pen(i,dx,dy,at){var d=LOGO.mark[i],b=box(d),x=dx*(b.w*K+2),y=dy*(b.h*K+2),o=spot(b,0,0,'overflow:hidden'),n=el('inset:0',o);n.innerHTML=svg(d,b,INK);
+    move(o,[{transform:'translate('+-x+'px,'+-y+'px)'},{transform:'none'}],at,420,PEN);move(n,[{transform:'translate('+x+'px,'+y+'px)'},{transform:'none'}],at,420,PEN)}
+  /* A letter of the name comes up from behind its line. */
+  function rise(i,at,ms){var d=LOGO.name[i],b=box(d),o=spot(b,-30,1080,'overflow:hidden'),n=el('inset:0',o);n.innerHTML=svg(d,b,INK);move(n,[{transform:'translateY(104%)'},{transform:'none'}],at,ms)}
+  function star(i,at){var b=box(LOGO.mark[i]),o=spot(b,0,0);o.innerHTML=svg(LOGO.mark[i],b,INK);move(o,[{transform:'scale(0) rotate(-90deg)'},{transform:'none'}],at,480,BACK)}
+  move(all,[{transform:'translateY('+H+'px)'},{transform:'none'}],LAST-130,380,SNAP);
+  [0,5,1,2,3,4].forEach(function(i,n){pen(i,i?0:1,i?1:0,LAST+60+n*60)});
+  [0,5,2,3,4].forEach(function(i,n){rise(i,LAST+120+n*50,480)});rise(1,LAST+380,480);
+  [8,10,6,14,7,9,13,12,11,15,16].forEach(function(i,n){rise(i,LAST+260+n*18,420)});
+  star(6,LAST+520);star(7,LAST+600);
+  /* The bow: the tails fall, the loops open, the knot is pulled tight. */
+  [[[0],'scale(.3) rotate(38deg)',0],[[1],'scale(.3) rotate(-38deg)',50],[[2,3,4,5],'scale(0) rotate(-30deg)',140],[[6,7,8,9],'scale(0) rotate(30deg)',200],[[10,11],'scale(0)',90]].forEach(function(g,n){
+    var b=g[0].map(function(i){return box(LOGO.bow[i][0])}).reduce(function(a,c){var x=Math.min(a.x,c.x),y=Math.min(a.y,c.y);return{x:x,y:y,w:Math.max(a.x+a.w,c.x+c.w)-x,h:Math.max(a.y+a.h,c.y+c.h)-y}}),o=spot(b,0,0,'transform-origin:'+(728.5-b.x)*K+'px '+(680.7-b.y)*K+'px');
+    o.innerHTML='<svg width="100%" height="100%" viewBox="'+[b.x,b.y,b.w,b.h].join(' ')+'" style="display:block"><defs>'+g[0].map(function(i){var q=LOGO.bow[i];return'<linearGradient id="eb'+i+'" gradientUnits="userSpaceOnUse" x1="'+q[1][0]+'" y1="'+q[1][1]+'" x2="'+q[1][2]+'" y2="'+q[1][3]+'">'+q[2].map(function(s){return'<stop offset="'+s[0]+'" stop-color="'+s[1]+'"/>'}).join('')+'</linearGradient>'}).join('')+'</defs>'+g[0].map(function(i){return'<path fill="url(#eb'+i+')" d="'+LOGO.bow[i][0]+'"/>'}).join('')+'</svg>';
+    move(o,[{transform:g[1],opacity:0},{opacity:1,offset:.12},{transform:'none',opacity:1}],LAST+560+g[2],n<2?620:560,BACK)})}
+var due=0,timer=0,light=0,ready=false,opened=false,done=false,app=null;
 function shown(){if(window.RemaiShell)requestAnimationFrame(function(){requestAnimationFrame(function(){RemaiShell.ready()})})} // the Android app shows this same page before the web page is up
-function day(){D.querySelector('meta[name=theme-color]').content='#F6D5D6';if(window.RemaiShell&&RemaiShell.day)RemaiShell.day()} // the phone's own bar: light on the berry page, dark in the store
+function day(){D.querySelector('meta[name=theme-color]').content='#F6D5D6';if(window.RemaiShell&&RemaiShell.day)RemaiShell.day()} // the phone's own bar: light on the first page, dark from the logo on
+/* The first page stands until its photos are here, but not for long: a page whose photo is late shows its letter in plain rose. */
+function start(){if(due||done)return;
+  for(var n=1;n<looks.length;n++)pages.push(page(n));sign();
+  pages.forEach(function(p,n){var at=n*BEAT-130,l=LETTERS[n];if(n)move(p.S,[{transform:'translate('+l[3]+')'},{transform:'none'}],at,300,SNAP);else p.look.animate([{opacity:0},{opacity:1}],{duration:140,fill:'both'});
+    move(p.look.firstChild,[{transform:'translate('+l[4]+') scale(1.3)'},{transform:'scale(1.02)'}],n?at:0,720)});
+  due=performance.now()+(still?600:DONE/RATE);light=setTimeout(day,still?0:LAST/RATE);play()}
 function open(){if(!opened){opened=true;if(app)app.onOpen()}}
-function gone(){day();T.classList.remove('in');E.remove();R.entrance=null;if(app)app.onGone()}
-/* The way in: each arch is a lighter rose than the one before, and the store stands in the last. */
+function gone(){clearTimeout(light);day();T.classList.remove('in');E.remove();R.entrance=null;if(app)app.onGone()}
 function enter(){if(done)return;done=true;
   if(still){open();E.style.transition='opacity .4s';E.style.opacity=0;setTimeout(gone,400);return}
-  var ms=1050/RATE,gap=105/RATE,last;
-  setTimeout(day,ms*.75);
-  arches.forEach(function(f){f.style.visibility='visible'});E.style.background='none';
-  arches.forEach(function(f,i){last=f.animate([{transform:'scale('+REST+')'},{transform:'scale(1)'}],{delay:(i+(i>2?.8:0))*gap,duration:ms,easing:'cubic-bezier(.62,.02,.22,1)',fill:'both'})});
-  // The letters are the colour of the last page: they stand still while the arches pass behind them, and are lost in its light.
-  G.animate([{opacity:1},{opacity:0}],{duration:ms*.3,fill:'both'});L.animate([{opacity:1},{opacity:0}],{delay:ms*.5+gap*2,duration:ms*.09,fill:'both'});
-  setTimeout(open,ms*.35);last.onfinish=gone;setTimeout(function(){if(R.entrance)gone()},ms+gap*5+600)}
-function play(){if(ready)setTimeout(enter,Math.max(0,still?600:born+TIED-performance.now()))}
-E.addEventListener('click',function(){if(ready)enter()});
-R.entrance={go:function(a){if(ready)return;app=a;ready=true;play()}};shown();
+  var ms=820/Math.sqrt(RATE);pages.forEach(function(p){p.S.style.display='none'});E.style.background='none';
+  all.animate([{transform:'none'},{transform:'translateY('+-all.end+'px)'}],{duration:ms,easing:'cubic-bezier(.7,0,.16,1)',fill:'both'}).onfinish=gone;
+  setTimeout(open,ms*.3);setTimeout(function(){if(R.entrance)gone()},ms+600)}
+function play(){clearTimeout(timer);if(ready&&due)timer=setTimeout(enter,Math.max(0,due-performance.now()))}
+/* A tap: the rest goes by three times as fast. */
+var hurried=false;E.addEventListener('click',function(){if(!due||hurried||still||!E.getAnimations)return;hurried=true;E.getAnimations({subtree:true}).forEach(function(a){a.updatePlaybackRate(3)});var now=performance.now();due=now+(due-now)/3;play()});
+shown();if(still)start();else{var wait=setTimeout(start,900);Promise.all(looks.map(function(i){return i.decode().catch(function(){})})).then(function(){clearTimeout(wait);start()})}
+R.entrance={go:function(a){if(ready)return;app=a;ready=true;play()}};
 })();
 </script>
 </body>
