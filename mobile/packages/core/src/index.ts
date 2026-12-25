@@ -10,3 +10,4 @@ export * from './install-hint';
 export * from './motion';
 export { shellReady } from './shell';
 export * from './mark';
+export * from './copy';

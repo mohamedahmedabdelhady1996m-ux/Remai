@@ -17,7 +17,12 @@ export type Zone = { id: number; name: string; fee: number; active: boolean };
 export type Settings = {
   is_open: boolean; announcement: string; whatsapp: string; return_days: number;
   free_shipping_over: number | null; low_stock_at: number; shipping_reviewed: boolean;
+  instapay: string; instapay_name: string; vodafone_cash: string;
 };
+export type PayMethod = 'cash' | 'instapay' | 'vodafone';
+export const PAY_NAME: Record<PayMethod, string> = { cash: 'كاش عند الاستلام', instapay: 'إنستا باي', vodafone: 'فودافون كاش' };
+/** The ways to pay the store has set up. */
+export const payWays = (s: Settings): PayMethod[] => ['cash', ...(s.instapay ? ['instapay' as const] : []), ...(s.vodafone_cash ? ['vodafone' as const] : [])];
 export type OrderStatus = 'new' | 'confirmed' | 'shipped' | 'delivered' | 'cancelled' | 'returned';
 export type OrderItem = {
   id: number; product_id: string | null; variant_id: string | null; name: string; size: string; color: string;
@@ -31,7 +36,9 @@ export type Order = {
   id: number; status: OrderStatus; customer_name: string; phone: string; zone_id: number; zone_name: string;
   address: string; note: string; subtotal: number; discount: number; shipping_fee: number; total: number;
   coupon_code: string | null; created_at: string; confirmed_at: string | null; shipped_at: string | null;
-  delivered_at: string | null; closed_at: string | null; cash_received_at: string | null;
+  delivered_at: string | null; closed_at: string | null;
+  /** How the customer chose to pay, and when the money reached the owner: from the courier, or by transfer. */
+  pay_method: PayMethod; cash_received_at: string | null;
   shop_order_items: OrderItem[]; shop_returns: ReturnRow[];
 };
 

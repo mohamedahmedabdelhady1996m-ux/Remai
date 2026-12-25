@@ -3,8 +3,9 @@ import { Linking, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useQueryClient } from '@tanstack/react-query';
 import { MessageCircle } from '@remai/core/src/icons';
-import { Bar, Button, Card, Chip, Failed, Line, Loading, Page, Photo, RETURN_NAME, RibbonProgress, Sheet, Stepper, Tag, Txt, c, call, confirm, dayTime, money, notify, notifyError, num, waLink, type OrderItem } from '@remai/core';
+import { Bar, Button, Card, Chip, Failed, Line, Loading, PAY_NAME, Page, Photo, RETURN_NAME, RibbonProgress, Sheet, Stepper, Tag, Txt, c, call, confirm, dayTime, money, notify, notifyError, num, waLink, type OrderItem } from '@remai/core';
 import { Room } from '../../components/room';
+import { Transfer } from '../../components/transfer';
 import { Wrap } from '../../components/wrap';
 import { useWide } from '../../lib/wide';
 import { useOrder, useSettings } from '../../lib/data';
@@ -23,14 +24,15 @@ export default function OrderScreen() {
   const [wrapped, setWrapped] = useState(fresh === '1');
   const [leaving, setLeaving] = useState(false);
   const o = q.data;
+  const owed = !!o && !!settings && o.pay_method !== 'cash' && !!o.pay_method && !o.cash_received_at && ['new', 'confirmed', 'shipped'].includes(o.status);
   const gift = wrapped ? (
     <Wrap leaving={leaving} onGone={() => { setWrapped(false); router.setParams({ fresh: undefined }); }}>
       <View style={{ flex: 1, paddingHorizontal: 28, paddingBottom: 34, justifyContent: 'flex-end', gap: wide ? 20 : 30 }}>
         <View style={{ gap: 6 }}>
           <Txt v="hero" style={{ textAlign: 'center' }}>طلبك بقى عندنا</Txt>
-          <Txt color={c.ink} style={{ textAlign: 'center', fontSize: 16, lineHeight: 28 }}>{`رقم الطلب ${id}. هنكلمك${o ? ` على ${o.phone}` : ''} نأكّد معاكي قبل الشحن.`}</Txt>
+          <Txt color={c.ink} style={{ textAlign: 'center', fontSize: 16, lineHeight: 28 }}>{owed ? `رقم الطلب ${id}. فاضل تحوّلي ${money(o.total)} ${PAY_NAME[o.pay_method]}، والرقم في الصفحة الجاية.` : `رقم الطلب ${id}. هنكلمك${o ? ` على ${o.phone}` : ''} نأكّد معاكي قبل الشحن.`}</Txt>
         </View>
-        <Button title="تابعي طلبك" disabled={leaving} style={wide ? { alignSelf: 'center', width: 340 } : null} onPress={() => setLeaving(true)} />
+        <Button title={owed ? 'كمّلي الدفع' : 'تابعي طلبك'} disabled={leaving} style={wide ? { alignSelf: 'center', width: 340 } : null} onPress={() => setLeaving(true)} />
       </View>
     </Wrap>
   ) : null;
@@ -59,6 +61,7 @@ export default function OrderScreen() {
           </View>
           <RibbonProgress status={o.status} />
         </Card>
+        {owed ? <Transfer order={o} settings={settings} /> : null}
         <Card>
           {o.shop_order_items.map((i) => {
             const back = o.shop_returns.filter((r) => r.item_id === i.id);
@@ -79,11 +82,11 @@ export default function OrderScreen() {
           <Line label="القطع" value={num(o.subtotal)} />
           {o.discount ? <Line label={`خصم ${o.coupon_code ?? ''}`} value={num(-o.discount)} color={c.green} /> : null}
           <Line label="الشحن" value={o.shipping_fee ? num(o.shipping_fee) : 'مجاني'} />
-          <Line strong label="الإجمالي عند الاستلام" value={money(o.total)} />
+          <Line strong label={o.pay_method && o.pay_method !== 'cash' ? (o.cash_received_at ? 'الإجمالي، والتحويل وصلنا' : `الإجمالي، ${PAY_NAME[o.pay_method]}`) : 'الإجمالي عند الاستلام'} value={money(o.total)} />
         </Card>
         <Card><Txt v="strong">{o.customer_name}</Txt><Txt>{o.zone_name}، {o.address}</Txt><Txt>{o.phone}</Txt></Card>
         {settings?.whatsapp ? <Button kind="outline" icon={MessageCircle} title="كلّمينا على واتساب" onPress={() => Linking.openURL(waLink(settings.whatsapp, `بخصوص طلب ${o.id}`)).catch(notifyError)} /> : null}
-        {o.status === 'new' ? <Button kind="danger" title="الغي الطلب" busy={busy} onPress={cancel} /> : null}
+        {o.status === 'new' && !o.cash_received_at ? <Button kind="danger" title="الغي الطلب" busy={busy} onPress={cancel} /> : null}
       </Page>
       <Sheet open={!!item} onClose={() => setItem(null)} title="طلب استرجاع">
         <Txt>{item?.name}</Txt>

@@ -5,7 +5,7 @@ import { DEMO_PHOTO } from './config';
 
 type Row = Record<string, any>;
 type DB = Record<string, Row[]>;
-const KEY = 'remai-demo-11';
+const KEY = 'remai-demo-12';
 const H = 3_600_000;
 const ago = (h: number) => new Date(Date.now() - h * H).toISOString();
 const round = (n: number) => Math.round(n * 100) / 100;
@@ -45,7 +45,7 @@ const PRODUCTS: P[] = [
   ['بونشو كروشيه', 'بلوزات وتيشرتات', 480, null, 210, ['c-poncho', 'c-poncho-2'], ['أوف وايت'], [], [6], false, 'شغل كروشيه بشراشيب، مقاس واحد.'],
   ['كعب مشجّر', 'كعب', 820, 950, 390, ['c-floral'], ['أزرق'], ['37', '38', '39'], [1, 3, 2], false, 'قماش مشجّر بكعب 10 سم.'],
 ];
-const PEOPLE: [string, number][] = [['سارة محمود', 1], ['نورهان علي', 4], ['آية حسن', 2], ['منة إبراهيم', 8], ['هدير سمير', 1], ['ياسمين خالد', 3], ['دينا مصطفى', 12], ['رنا أشرف', 1], ['مي طارق', 10], ['إسراء جمال', 2], ['فاطمة سعيد', 4], ['شيماء عادل', 1], ['ندى وليد', 13], ['مريم أحمد', 2]];
+const PEOPLE: [string, number][] = [['سارة محمود', 1], ['نورهان علي', 2], ['آية حسن', 2], ['منة إبراهيم', 2], ['هدير سمير', 1], ['ياسمين خالد', 1], ['دينا مصطفى', 2], ['رنا أشرف', 1], ['مي طارق', 2], ['إسراء جمال', 2], ['فاطمة سعيد', 2], ['شيماء عادل', 1], ['ندى وليد', 1], ['مريم أحمد', 2]];
 const STEPS = ['new', 'confirmed', 'shipped', 'delivered'];
 // hours ago, step, [product, quantity][], cash already handed over
 const ORDERS: [number, string, [number, number][], boolean][] = [
@@ -67,13 +67,13 @@ function seed(): DB {
   const orders: Row[] = [], items: Row[] = [];
   ORDERS.forEach(([h, status, wanted, cash], i) => {
     const [name, zone] = PEOPLE[i], id = 2001 + i, step = STEPS.indexOf(status);
-    const subtotal = wanted.reduce((n, [k, qty]) => n + products[k].price * qty, 0), fee = subtotal >= 2000 ? 0 : zone <= 3 ? 50 : zone <= 15 ? 65 : 85;
-    orders.push({ id, user_id: `demo-${i}`, request_id: String(id), status, customer_name: name, phone: `0100000${1000 + i}`, zone_id: zone, zone_name: ZONES[zone - 1], address: 'شارع التحرير، عمارة 12، الدور الرابع', note: i === 13 ? 'ياريت بعد الساعة 5' : '', subtotal, discount: 0, shipping_fee: fee, total: subtotal + fee, coupon_code: null, created_at: ago(h), confirmed_at: step > 0 ? ago(h * 0.9) : null, shipped_at: step > 1 ? ago(h * 0.7) : null, delivered_at: step > 2 ? ago(h * 0.4) : null, closed_at: null, cash_received_at: cash ? ago(h * 0.3) : null });
+    const subtotal = wanted.reduce((n, [k, qty]) => n + products[k].price * qty, 0), fee = subtotal >= 2000 ? 0 : zone === 1 ? 100 : 70, pay = ['cash', 'instapay', 'cash', 'vodafone'][i % 4];
+    orders.push({ id, user_id: `demo-${i}`, request_id: String(id), status, customer_name: name, phone: `0100000${1000 + i}`, zone_id: zone, zone_name: ZONES[zone - 1], address: 'شارع التحرير، عمارة 12، الدور الرابع', note: i === 13 ? 'ياريت بعد الساعة 5' : '', subtotal, discount: 0, shipping_fee: fee, total: subtotal + fee, coupon_code: null, created_at: ago(h), confirmed_at: step > 0 ? ago(h * 0.9) : null, shipped_at: step > 1 ? ago(h * 0.7) : null, delivered_at: step > 2 ? ago(h * 0.4) : null, closed_at: null, pay_method: pay, cash_received_at: cash ? ago(h * 0.3) : pay !== 'cash' && step > 0 ? ago(h * 0.95) : null });
     wanted.forEach(([k, qty]) => { const p = products[k], v = variants.find((x) => x.product_id === p.id)!; items.push({ id: items.length + 1, order_id: id, product_id: p.id, variant_id: v.id, name: p.name, size: v.size, color: v.color, image: p.images[0], unit_price: p.price, qty, unit_cost: costs[k].cost }); });
   });
   return {
-    store_settings: [{ id: true, is_open: true, announcement: '', whatsapp: '01000000000', return_days: 14, free_shipping_over: 2000, low_stock_at: 2, shipping_reviewed: true }],
-    shipping_zones: ZONES.map((name, i) => ({ id: i + 1, name, fee: i < 3 ? 50 : i < 15 ? 65 : 85, active: true })),
+    store_settings: [{ id: true, is_open: true, announcement: '', whatsapp: '01000000000', return_days: 14, free_shipping_over: 2000, low_stock_at: 2, shipping_reviewed: true, instapay: '01000000000', instapay_name: 'Remai Store', vodafone_cash: '01000000000' }],
+    shipping_zones: ZONES.map((name, i) => ({ id: i + 1, name, fee: i === 0 ? 100 : i === 1 ? 70 : 0, active: i < 2 })),
     product_categories: cats, store_products: products, product_variants: variants, product_costs: costs, shop_orders: orders, shop_order_items: items,
     coupons: [{ code: 'REMAI10', kind: 'percent', value: 10, min_subtotal: 500, ends_at: null, max_uses: null, used: 7, active: true, created_at: ago(300) }],
     shop_returns: [{ id: 1, order_id: 2006, item_id: items.find((x) => x.order_id === 2006)!.id, user_id: 'demo-5', qty: 1, reason: 'المقاس مش مناسب', status: 'pending', refund_amount: 890, restocked: false, created_at: ago(9), resolved_at: null }],
@@ -130,7 +130,7 @@ const RPC: Record<string, (d: DB, a: Row, uid: string) => unknown> = {
   place_order: (d, a, uid) => {
     const same = d.shop_orders.find((o) => o.user_id === uid && o.request_id === a.p_request_id);
     if (same) return same.id;
-    const zone = d.shipping_zones.find((x) => x.id === a.p_zone_id);
+    const zone = d.shipping_zones.find((x) => x.id === a.p_zone_id && x.active);
     if (!zone) throw fail('BAD_ZONE');
     const id = nextId(d.shop_orders);
     let subtotal = 0;
@@ -142,12 +142,14 @@ const RPC: Record<string, (d: DB, a: Row, uid: string) => unknown> = {
       d.shop_order_items.push({ id: nextId(d.shop_order_items), order_id: id, product_id: p.id, variant_id: v.id, name: p.name, size: v.size, color: v.color, image: p.images[0] ?? '', unit_price: p.price, qty: l.qty, unit_cost: d.product_costs.find((x) => x.product_id === p.id)?.cost ?? 0 });
     }
     const discount = a.p_coupon ? discountOf(d, a.p_coupon, subtotal) : 0, over = d.store_settings[0].free_shipping_over, fee = over && subtotal - discount >= over ? 0 : zone.fee;
-    d.shop_orders.push({ id, user_id: uid, request_id: a.p_request_id, status: 'new', customer_name: a.p_name.trim(), phone: a.p_phone, zone_id: zone.id, zone_name: zone.name, address: a.p_address, note: a.p_note ?? '', subtotal, discount, shipping_fee: fee, total: round(subtotal - discount + fee), coupon_code: a.p_coupon || null, created_at: ago(0), confirmed_at: null, shipped_at: null, delivered_at: null, closed_at: null, cash_received_at: null });
+    d.shop_orders.push({ id, user_id: uid, request_id: a.p_request_id, status: 'new', customer_name: a.p_name.trim(), phone: a.p_phone, zone_id: zone.id, zone_name: zone.name, address: a.p_address, note: a.p_note ?? '', subtotal, discount, shipping_fee: fee, total: round(subtotal - discount + fee), coupon_code: a.p_coupon || null, created_at: ago(0), confirmed_at: null, shipped_at: null, delivered_at: null, closed_at: null, pay_method: a.p_pay ?? 'cash', cash_received_at: null });
     d.customer_profiles = [...d.customer_profiles.filter((x) => x.user_id !== uid), { user_id: uid, name: a.p_name, phone: a.p_phone, zone_id: zone.id, address: a.p_address }];
     return id;
   },
+  place_order_paying: (d, a, uid) => RPC.place_order(d, a, uid),
   cancel_my_order: (d, a) => {
     if (order(d, a.p_order).status !== 'new') throw fail('TOO_LATE');
+    if (order(d, a.p_order).cash_received_at) throw fail('PAID_ORDER');
     RPC.set_order_status(d, { ...a, p_status: 'cancelled' }, '');
   },
   request_return: (d, a, uid) => {
@@ -159,10 +161,11 @@ const RPC: Record<string, (d: DB, a: Row, uid: string) => unknown> = {
   set_order_status: (d, a) => {
     const o = order(d, a.p_order), at = STEPS.indexOf(a.p_status), ended = at < 0;
     if (ended) d.shop_order_items.filter((i) => i.order_id === o.id).forEach((i) => stockBack(d, i.variant_id, i.qty));
+    if (ended && o.cash_received_at) d.cash_entries.push({ id: nextId(d.cash_entries), kind: 'withdrawal', category: 'رد فلوس طلب', amount: o.total, note: `طلب ${o.id}`, at: ago(0), created_by: 'demo-owner' });
     Object.assign(o, { status: a.p_status }, ended ? { closed_at: ago(0) } : { confirmed_at: at > 0 ? o.confirmed_at ?? ago(0) : null, shipped_at: at > 1 ? o.shipped_at ?? ago(0) : null, delivered_at: at > 2 ? o.delivered_at ?? ago(0) : null });
   },
   receive_cash: (d, a) => {
-    const paid = d.shop_orders.filter((o) => a.p_orders.includes(o.id) && o.status === 'delivered' && !o.cash_received_at);
+    const paid = d.shop_orders.filter((o) => a.p_orders.includes(o.id) && !o.cash_received_at && (o.status === 'delivered' || (o.pay_method !== 'cash' && STEPS.includes(o.status))));
     paid.forEach((o) => { o.cash_received_at = ago(0); });
     return sum(paid, (o) => o.total);
   },
@@ -189,6 +192,9 @@ const RPC: Record<string, (d: DB, a: Row, uid: string) => unknown> = {
   delete_sample_products: (d) => removeProducts(d, d.store_products.filter((p) => p.sample).map((p) => p.id)),
   list_staff: () => [{ user_id: 'demo-owner', email: 'owner@remai.example', role: 'owner' }],
   set_staff: () => { throw fail('NO_SUCH_USER'); },
+  create_staff_code: () => 'ABCDE-23456',
+  redeem_staff_code: () => undefined,
+  create_my_login: () => undefined,
   finance_report: (d, a) => books(d, new Date(a.p_from).toISOString(), new Date(a.p_to).toISOString()),
   open_period: (d) => openPeriod(d),
   close_accounts: (d, a) => {

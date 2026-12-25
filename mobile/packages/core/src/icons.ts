@@ -1,16 +1,20 @@
 // Only the icons in use: importing the whole set adds about 4 MB to the app.
 export type { LucideIcon } from 'lucide-react-native';
+export { default as Banknote } from 'lucide-react-native/icons/banknote';
 export { default as Camera } from 'lucide-react-native/icons/camera';
 export { default as ChevronDown } from 'lucide-react-native/icons/chevron-down';
 export { default as ChevronLeft } from 'lucide-react-native/icons/chevron-left';
 export { default as ChevronRight } from 'lucide-react-native/icons/chevron-right';
 export { default as ClipboardList } from 'lucide-react-native/icons/clipboard-list';
+export { default as Copy } from 'lucide-react-native/icons/copy';
 export { default as Ellipsis } from 'lucide-react-native/icons/ellipsis';
 export { default as Gem } from 'lucide-react-native/icons/gem';
 export { default as Handbag } from 'lucide-react-native/icons/handbag';
 export { default as Heart } from 'lucide-react-native/icons/heart';
 export { default as House } from 'lucide-react-native/icons/house';
 export { default as ImagePlus } from 'lucide-react-native/icons/image-plus';
+export { default as KeyRound } from 'lucide-react-native/icons/key-round';
+export { default as Landmark } from 'lucide-react-native/icons/landmark';
 export { default as Layers } from 'lucide-react-native/icons/layers';
 export { default as LogOut } from 'lucide-react-native/icons/log-out';
 export { default as MessageCircle } from 'lucide-react-native/icons/message-circle';
@@ -24,6 +28,7 @@ export { default as Share } from 'lucide-react-native/icons/share';
 export { default as Share2 } from 'lucide-react-native/icons/share-2';
 export { default as Shirt } from 'lucide-react-native/icons/shirt';
 export { default as ShoppingBag } from 'lucide-react-native/icons/shopping-bag';
+export { default as Smartphone } from 'lucide-react-native/icons/smartphone';
 export { default as SprayCan } from 'lucide-react-native/icons/spray-can';
 export { default as Square } from 'lucide-react-native/icons/square';
 export { default as SquareCheck } from 'lucide-react-native/icons/square-check';

@@ -1,7 +1,7 @@
 import { Linking, Share, View } from 'react-native';
 import { useLocalSearchParams } from 'expo-router';
-import { MessageCircle, Phone, Share2 } from '@remai/core/src/icons';
-import { Bar, Button, Card, Failed, IconButton, Line, Loading, Page, Photo, RETURN_NAME, RibbonProgress, STATUS_NAME, Tag, Txt, c, call, confirm, dayTime, money, notifyError, num, waLink, type Order, type OrderStatus } from '@remai/core';
+import { Banknote, MessageCircle, Phone, Share2 } from '@remai/core/src/icons';
+import { Bar, Button, Card, Failed, IconButton, Line, Loading, PAY_NAME, Page, Photo, RETURN_NAME, RibbonProgress, STATUS_NAME, Tag, Txt, c, call, confirm, dayTime, money, notifyError, num, waLink, type Order, type OrderStatus } from '@remai/core';
 import { useAction, useIsOwner, useOrder } from '../../lib/data';
 
 const NEXT: Partial<Record<OrderStatus, { to: OrderStatus; title: string; done: string }>> = {
@@ -12,7 +12,7 @@ const NEXT: Partial<Record<OrderStatus, { to: OrderStatus; title: string; done: 
 const BACK: Partial<Record<OrderStatus, OrderStatus>> = { confirmed: 'new', shipped: 'confirmed', delivered: 'shipped' };
 
 const label = (o: Order) => [`طلب ${o.id}`, o.customer_name, o.phone, `${o.zone_name}، ${o.address}`, '',
-  ...o.shop_order_items.map((i) => `${i.qty} × ${i.name}${[i.color, i.size].filter(Boolean).map((x) => ` ${x}`).join('')}`), '', `المطلوب تحصيله: ${money(o.total)}`, o.note ? `ملاحظة: ${o.note}` : ''].join('\n').trim();
+  ...o.shop_order_items.map((i) => `${i.qty} × ${i.name}${[i.color, i.size].filter(Boolean).map((x) => ` ${x}`).join('')}`), '', o.cash_received_at ? 'مدفوع بالكامل، ماتحصّلش حاجة' : `المطلوب تحصيله: ${money(o.total)}`, o.note ? `ملاحظة: ${o.note}` : ''].join('\n').trim();
 
 export default function OrderScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -21,12 +21,15 @@ export default function OrderScreen() {
   const { busy, run } = useAction();
   const o = q.data;
   if (!o) return <View style={{ flex: 1 }}><Bar back title={`طلب ${id}`} />{q.isError ? <Failed error={q.error} retry={() => q.refetch()} /> : <Loading />}</View>;
-  const next = NEXT[o.status];
+  const next = NEXT[o.status], transfer = !!o.pay_method && o.pay_method !== 'cash', paid = !!o.cash_received_at;
   const move = (to: OrderStatus, done: string) => run(() => call('set_order_status', { p_order: o.id, p_status: to }), done);
   const stop = async () => {
     const door = o.status === 'shipped';
-    if (await confirm({ title: door ? 'العميلة رفضت الاستلام؟' : 'تلغي الطلب؟', text: 'القطع هترجع للمخزون ومش هتقدر ترجّع الطلب.', yes: door ? 'سجّله مرتجع' : 'الغي الطلب', danger: true }))
+    if (await confirm({ title: door ? 'العميلة رفضت الاستلام؟' : 'تلغي الطلب؟', text: paid ? `القطع هترجع للمخزون. العميلة دافعة ${money(o.total)}: رجّعهم لها، وهيتسجلوا خارجين من الخزنة.` : 'القطع هترجع للمخزون ومش هتقدر ترجّع الطلب.', yes: door ? 'سجّله مرتجع' : 'الغي الطلب', danger: true }))
       move(door ? 'returned' : 'cancelled', door ? 'الطلب رجع والمخزون اتعدّل' : 'الطلب اتلغى والمخزون اتعدّل');
+  };
+  const arrived = async () => {
+    if (await confirm({ title: `${money(o.total)} وصلوا ${PAY_NAME[o.pay_method]}؟`, text: 'اتأكد من الرصيد الأول. المبلغ هيتسجل في الخزنة.', yes: 'أيوه، وصلوا' })) run(() => call('receive_cash', { p_orders: [o.id] }), 'التحويل اتسجل في الخزنة');
   };
   const undo = async () => {
     const to = BACK[o.status]!;
@@ -40,7 +43,7 @@ export default function OrderScreen() {
         <Card>
           <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
             <Txt color={c.muted}>{dayTime(o.created_at)}</Txt>
-            {o.status === 'delivered' ? <Tag title={o.cash_received_at ? 'فلوسه وصلت' : 'فلوسه مع المندوب'} tone={o.cash_received_at ? 'green' : 'gold'} /> : null}
+            {paid ? <Tag title="فلوسه وصلت" tone="green" /> : o.status === 'delivered' && !transfer ? <Tag title="فلوسه مع المندوب" /> : null}
           </View>
           {o.status === 'cancelled' || o.status === 'returned' ? <Txt v="heading" color={c.rose}>{STATUS_NAME[o.status]}</Txt> : <RibbonProgress status={o.status} />}
         </Card>
@@ -69,10 +72,16 @@ export default function OrderScreen() {
         <Card>
           <Line label="القطع" value={num(o.subtotal)} />
           {o.discount ? <Line label={`خصم ${o.coupon_code ?? ''}`} value={num(-o.discount)} /> : null}
-          <Line label="الشحن" value={num(o.shipping_fee)} /><Line strong label="المطلوب تحصيله" value={money(o.total)} />
+          <Line label="الشحن" value={num(o.shipping_fee)} /><Line strong label={paid ? 'مدفوع' : 'المطلوب تحصيله'} value={money(o.total)} />
+          {o.pay_method ? <Line label="طريقة الدفع" value={PAY_NAME[o.pay_method]} /> : null}
         </Card>
+        {transfer && !paid && next ? <Card style={{ backgroundColor: c.goldTint }}>
+          <Txt v="heading">{`مستنيين تحويل ${PAY_NAME[o.pay_method]}`}</Txt>
+          <Txt>{owner ? 'لما المبلغ يظهر في رصيدك سجّله هنا، والعميلة هتشوف إنه وصل.' : 'صاحبة المتجر هي اللي بتأكّد إن التحويل وصل.'}</Txt>
+          {owner ? <Button kind="outline" icon={Banknote} title="التحويل وصل" disabled={busy} onPress={arrived} /> : null}
+        </Card> : null}
         {next ? <Button kind="danger" title={o.status === 'shipped' ? 'رفضت الاستلام' : 'الغي الطلب'} disabled={busy} onPress={stop} /> : null}
-        {BACK[o.status] && !o.cash_received_at ? <Button kind="plain" title="رجّعه خطوة" disabled={busy} onPress={undo} /> : null}
+        {BACK[o.status] && (!paid || transfer) ? <Button kind="plain" title="رجّعه خطوة" disabled={busy} onPress={undo} /> : null}
       </Page>
     </View>
   );

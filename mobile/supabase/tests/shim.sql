@@ -6,7 +6,10 @@ do $$ begin
 end $$;
 grant anon, authenticated to authenticator;
 create schema auth; create schema storage;
-create table auth.users (id uuid primary key default gen_random_uuid(), email text unique, password text, is_anonymous bool default false, email_confirmed_at timestamptz);
+create schema extensions; create extension pgcrypto schema extensions;
+create table auth.users (id uuid primary key default gen_random_uuid(), email text unique, encrypted_password text, is_anonymous bool not null default false, is_sso_user bool not null default false, email_confirmed_at timestamptz, raw_app_meta_data jsonb, updated_at timestamptz);
+create table auth.identities (id uuid primary key default gen_random_uuid(), provider_id text not null, user_id uuid not null references auth.users(id) on delete cascade, identity_data jsonb not null, provider text not null, last_sign_in_at timestamptz, created_at timestamptz, updated_at timestamptz, unique (provider_id, provider));
+create table auth.sessions (id uuid primary key default gen_random_uuid(), user_id uuid not null references auth.users(id) on delete cascade);
 create function auth.uid() returns uuid language sql stable as $$ select nullif(coalesce(current_setting('request.jwt.claim.sub', true), current_setting('request.jwt.claims', true)::jsonb->>'sub'), '')::uuid $$;
 create table storage.buckets (id text primary key, name text, public bool, file_size_limit bigint, allowed_mime_types text[]);
 create table storage.objects (id uuid primary key default gen_random_uuid(), bucket_id text, name text);

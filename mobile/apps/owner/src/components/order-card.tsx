@@ -1,6 +1,6 @@
 import { View } from 'react-native';
 import { router } from 'expo-router';
-import { Press, STATUS_NAME, Tag, Txt, c, dayTime, money, type Order, type OrderStatus } from '@remai/core';
+import { PAY_NAME, Press, STATUS_NAME, Tag, Txt, c, dayTime, money, type Order, type OrderStatus } from '@remai/core';
 import { Thumbs } from './thumbs';
 
 export const TONE: Record<OrderStatus, 'gold' | 'green' | 'rose' | 'plain'> = { new: 'rose', confirmed: 'gold', shipped: 'gold', delivered: 'green', cancelled: 'plain', returned: 'plain' };
@@ -17,6 +17,7 @@ export function OrderCard({ o }: { o: Order }) {
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
           <Txt v="small" numberOfLines={1} style={{ flex: 1 }}>{o.zone_name}، {dayTime(o.created_at)}</Txt><Tag title={STATUS_NAME[o.status]} tone={TONE[o.status]} />
         </View>
+        {o.pay_method && o.pay_method !== 'cash' && ['new', 'confirmed', 'shipped'].includes(o.status) ? <Tag title={o.cash_received_at ? 'مدفوع' : `مستني ${PAY_NAME[o.pay_method]}`} tone={o.cash_received_at ? 'green' : 'plain'} /> : null}
       </View>
     </Press>
   );

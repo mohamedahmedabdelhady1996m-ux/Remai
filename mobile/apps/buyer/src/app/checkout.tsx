@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
-import { Pressable, View } from 'react-native';
+import { Pressable, View, type ViewStyle } from 'react-native';
 import { Redirect, router } from 'expo-router';
 import { useQueryClient } from '@tanstack/react-query';
 import * as Crypto from 'expo-crypto';
-import { ChevronDown } from '@remai/core/src/icons';
-import { Bar, Button, Card, Field, Line, Loading, Page, Photo, Sheet, Txt, c, font, call, errorText, latinDigits, money, notify, notifyError, num, supabase, type Zone } from '@remai/core';
+import { Banknote, ChevronDown, Landmark, Smartphone, type LucideIcon } from '@remai/core/src/icons';
+import { Bar, Button, Card, Field, Line, Loading, PAY_NAME, Page, Photo, Sheet, Txt, c, font, call, errorText, latinDigits, money, notify, notifyError, num, payWays, supabase, type PayMethod, type Zone } from '@remai/core';
 import { Room } from '../components/room';
 import { useBag } from '../lib/bag';
 import { readBag, totals } from '../lib/checkout';
@@ -18,6 +18,7 @@ export default function Checkout() {
   const settings = useSettings();
   const [form, setForm] = useState({ name: '', phone: '', address: '', note: '' });
   const [zoneId, setZoneId] = useState<number>();
+  const [pay, setPay] = useState<PayMethod>('cash');
   const [pickZone, setPickZone] = useState(false);
   const [code, setCode] = useState(coupon);
   const [discount, setDiscount] = useState(0);
@@ -48,7 +49,8 @@ export default function Checkout() {
   if (!lines.length && !placed.current) return <Redirect href="/bag" />;
   if (!products.data || !zones.data || !settings.data) return <Room><Bar back title="إتمام الطلب" /><Loading /></Room>;
 
-  const zone = zones.data.find((z) => z.id === zoneId);
+  const zone = zones.data.find((z) => z.id === zoneId), few = zones.data.length <= 3;
+  const ways = payWays(settings.data), way = ways.includes(pay) ? pay : 'cash';
   const t = totals(bag.subtotal, discount, zone, settings.data);
   const phone = latinDigits(form.phone).replace(/\D/g, '');
   const bad = {
@@ -65,7 +67,8 @@ export default function Checkout() {
     setBusy(true);
     try {
       await ensureUser();
-      const id = await call<number>('place_order', {
+      const id = await call<number>(way === 'cash' ? 'place_order' : 'place_order_paying', {
+        ...(way === 'cash' ? null : { p_pay: way }),
         p_request_id: requestId.current, p_items: lines.map((l) => ({ variant_id: l.variantId, qty: l.qty })),
         p_name: form.name, p_phone: phone, p_zone_id: zoneId, p_address: form.address, p_note: form.note,
         p_coupon: coupon, p_expected_total: t.total,
@@ -88,7 +91,7 @@ export default function Checkout() {
     <Room>
       <Bar back title="إتمام الطلب" />
       <Page footer={<>
-        <Line strong label={zone ? 'هتدفعي عند الاستلام' : 'الإجمالي قبل الشحن'} value={money(t.total)} />
+        <Line strong label={!zone ? 'الإجمالي قبل الشحن' : way === 'cash' ? 'هتدفعي عند الاستلام' : `هتحوّلي ${PAY_NAME[way]}`} value={money(t.total)} />
         <Button title="أكّدي الطلب" style={{ borderRadius: 28 }} busy={busy} disabled={!bag.ok || !settings.data.is_open} onPress={submit} />
         {!settings.data.is_open ? <Txt v="small" color={c.rose}>المتجر مقفول مؤقتاً ومش بيستقبل طلبات.</Txt> : null}
         {!bag.ok ? <Txt v="small" color={c.rose}>فيه قطع محتاجة تعديل في السلة.</Txt> : null}
@@ -102,7 +105,7 @@ export default function Checkout() {
             ))}
             {bag.rows.length > 4 ? <View style={{ width: 72, height: 96, borderRadius: 4, borderWidth: 1, borderColor: c.line, alignItems: 'center', justifyContent: 'center' }}><Txt v="strong">{bag.rows.length - 4}+</Txt></View> : null}
           </View>
-          <Txt color={c.muted}>مش هتدفعي حاجة دلوقتي. هنكلمك نأكّد، وتدفعي للمندوب لما تستلمي.</Txt>
+          <Txt color={c.muted}>{ways.length > 1 ? 'اكتبي عنوانك، واختاري تدفعي إزاي. هنكلمك نأكّد قبل الشحن.' : 'مش هتدفعي حاجة دلوقتي. هنكلمك نأكّد، وتدفعي للمندوب لما تستلمي.'}</Txt>
         </View>
         <Card style={{ gap: 14 }}>
           <Txt v="heading">نوصّلك فين؟</Txt>
@@ -110,15 +113,23 @@ export default function Checkout() {
           <Field label="رقم الموبايل" value={form.phone} onChangeText={set('phone')} keyboardType="phone-pad" autoComplete="tel" maxLength={16} error={tried ? bad.phone : null} hint="المندوب هيكلمك عليه." />
           <View style={{ gap: 6 }}>
             <Txt v="small" color={c.ink}>المحافظة</Txt>
+            {few ? <View style={{ flexDirection: 'row', gap: 10 }}>{zones.data.map((z) => (
+              <Pick key={z.id} on={z.id === zoneId} bad={tried && !!bad.zone} onPress={() => setZoneId(z.id)} title={z.name} text={t.free || z.fee === 0 ? 'شحن مجاني' : `شحن ${money(z.fee)}`} style={{ flex: 1 }} />
+            ))}</View> :
             <Pressable accessibilityRole="button" accessibilityLabel={`المحافظة: ${zone?.name ?? 'لسه ما اختارتيش'}`} onPress={() => setPickZone(true)}
               style={{ flexDirection: 'row', alignItems: 'center', minHeight: 50, borderWidth: 1, borderColor: tried && bad.zone ? c.rose : c.line, borderRadius: 4, paddingHorizontal: 14 }}>
               <Txt style={{ flex: 1, fontSize: 16 }} color={zone ? c.ink : c.muted}>{zone?.name ?? 'اختاري المحافظة'}</Txt><ChevronDown size={20} color={c.muted} />
-            </Pressable>
+            </Pressable>}
+            {few ? <Txt v="small">{`بنوصّل ${zones.data.map((z) => z.name).join(' و')} بس حالياً.`}</Txt> : null}
             {tried && bad.zone ? <Txt v="small" color={c.rose}>{bad.zone}</Txt> : null}
           </View>
           <Field label="العنوان بالتفصيل" value={form.address} onChangeText={set('address')} multiline maxLength={400} error={tried ? bad.address : null} />
           <Field label="ملاحظة للمتجر (اختياري)" value={form.note} onChangeText={set('note')} maxLength={300} />
         </Card>
+        {ways.length > 1 ? <Card>
+          <Txt v="heading">تدفعي إزاي؟</Txt>
+          {ways.map((w) => <Pick key={w} icon={WAY[w].icon} on={w === way} onPress={() => setPay(w)} title={PAY_NAME[w]} text={WAY[w].text} />)}
+        </Card> : null}
         <Card>
           <Txt v="heading">كود الخصم</Txt>
           {coupon ? (
@@ -143,6 +154,23 @@ export default function Checkout() {
       </Page>
       <ZoneSheet open={pickZone} zones={zones.data} free={t.free} onClose={() => setPickZone(false)} onPick={(id) => { setZoneId(id); setPickZone(false); }} />
     </Room>
+  );
+}
+
+const WAY: Record<PayMethod, { icon: LucideIcon; text: string }> = {
+  cash: { icon: Banknote, text: 'تدفعي للمندوب لما تستلمي.' },
+  instapay: { icon: Landmark, text: 'رقم التحويل هيظهرلك أول ما تأكّدي الطلب.' },
+  vodafone: { icon: Smartphone, text: 'رقم المحفظة هيظهرلك أول ما تأكّدي الطلب.' },
+};
+
+/** One of a few answers, all in sight. */
+function Pick({ icon: I, title, text, on, bad, onPress, style }: { icon?: LucideIcon; title: string; text: string; on: boolean; bad?: boolean; onPress: () => void; style?: ViewStyle }) {
+  return (
+    <Pressable accessibilityRole="radio" accessibilityState={{ checked: on }} accessibilityLabel={`${title}، ${text}`} onPress={onPress}
+      style={[{ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 64, paddingHorizontal: 14, paddingVertical: 10, borderRadius: 12, borderWidth: on ? 2 : 1, margin: on ? 0 : 1, borderColor: on ? c.accent : bad ? c.rose : c.line, backgroundColor: on ? c.roseTint : 'transparent' }, style]}>
+      {I ? <I size={24} color={on ? c.accent : c.muted} strokeWidth={1.7} /> : null}
+      <View style={{ flex: 1 }}><Txt v="strong">{title}</Txt><Txt v="small">{text}</Txt></View>
+    </Pressable>
   );
 }
 

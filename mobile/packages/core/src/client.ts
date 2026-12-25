@@ -17,6 +17,24 @@ export const supabase = createClient(SUPABASE_URL, SUPABASE_KEY, {
   ...(preview ? { global: { fetch: preview.demoFetch } } : null),
 });
 
+let guest: typeof supabase | null = null;
+/** Calls a database function as a passing guest, without signing this app in or out. */
+export async function callAsGuest<T = void>(fn: string, args: Record<string, unknown>): Promise<T> {
+  if (!guest) {
+    const g = createClient(SUPABASE_URL, SUPABASE_KEY, {
+      auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false, storageKey: 'passing-guest' },
+      ...(preview ? { global: { fetch: preview.demoFetch } } : null),
+    });
+    const { error } = await g.auth.signInAnonymously();
+    if (error) throw error;
+    guest = g;
+  }
+  const { data, error } = await guest.rpc(fn, args);
+  if (error) throw error;
+  guest = null;
+  return data as T;
+}
+
 export const queryClient = new QueryClient({
   defaultOptions: { queries: { staleTime: 30_000, retry: 1 } },
 });
