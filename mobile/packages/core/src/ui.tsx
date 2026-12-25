@@ -6,11 +6,12 @@ import {
 import { Image, type ImageProps } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { ChevronRight, X, type LucideIcon } from './icons';
+import { ChevronLeft, ChevronRight, X, type LucideIcon } from './icons';
 import { router } from 'expo-router';
 import { create } from 'zustand';
 import { c, font } from './theme';
 import { errorText, photo } from './format';
+import { EN, setLang, tr } from './lang';
 
 // ------------------------------------------------------------------ text
 const T = StyleSheet.create({
@@ -22,14 +23,16 @@ const T = StyleSheet.create({
   small: { fontFamily: font.body, fontSize: 13, lineHeight: 20, color: c.muted },
   number: { fontFamily: font.title, fontSize: 26, lineHeight: 36, color: c.ink },
 });
-const RLM = '\u200f'; // makes lines that start with a Latin size or code still read right to left
+const RLM = EN ? '' : '\u200f'; // makes lines that start with a Latin size or code still read right to left
+// In English a customer's Arabic name or address still starts where the rest of the page does.
+const LTR = EN ? ({ textAlign: 'left', writingDirection: 'ltr' } as const) : null;
 export function Txt({ v = 'body', color, style, children, ...p }: TextProps & { v?: keyof typeof T; color?: string }) {
-  return <Text {...p} style={[T[v], color ? { color } : null, style]}>{p.selectable ? null : RLM}{children}</Text>;
+  return <Text {...p} style={[T[v], LTR, color ? { color } : null, style]}>{p.selectable ? null : RLM}{children}</Text>;
 }
 
 /** Web previews need the direction on the element; phones take it from the app. */
 export function Rtl({ children, style }: { children: ReactNode; style?: StyleProp<ViewStyle> }) {
-  const web = Platform.OS === 'web' ? ({ dir: 'rtl', lang: 'ar' } as object) : null;
+  const web = Platform.OS === 'web' ? ({ dir: EN ? 'ltr' : 'rtl', lang: EN ? 'en' : 'ar' } as object) : null;
   return <View {...web} style={[{ flex: 1 }, style]}>{children}</View>;
 }
 
@@ -66,6 +69,10 @@ export function Chip({ title, on, onPress, disabled }: { title: string; on?: boo
     </Pressable>
   );
 }
+/** The two languages, each in its own name. */
+export function LangChips() {
+  return <View style={{ flexDirection: 'row', gap: 8 }}><Chip title="العربية" on={!EN} onPress={() => EN && setLang('ar')} /><Chip title="English" on={EN} onPress={() => EN || setLang('en')} /></View>;
+}
 export function ChipRow({ children }: { children: ReactNode }) {
   return <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ flexGrow: 0 }} contentContainerStyle={{ gap: 8, paddingHorizontal: 16 }}>{children}</ScrollView>;
 }
@@ -97,11 +104,12 @@ export function Stepper({ value, min = 1, max = 20, onChange }: { value: number;
       <Text style={{ fontFamily: font.bold, fontSize: 20, lineHeight: 26, color: c.ink }}>{t}</Text>
     </Pressable>
   );
+  const more = b('+', tr('زوّد', 'More'), value + 1, value >= max), less = b('−', tr('قلّل', 'Fewer'), value - 1, value <= min);
   return (
     <View style={s.stepper}>
-      {b('+', 'زوّد', value + 1, value >= max)}
+      {EN ? less : more}
       <Txt v="strong" style={{ minWidth: 26, textAlign: 'center' }}>{value}</Txt>
-      {b('−', 'قلّل', value - 1, value <= min)}
+      {EN ? more : less}
     </View>
   );
 }
@@ -124,13 +132,17 @@ export function Tag({ title, tone = 'gold' }: { title: string; tone?: 'gold' | '
 }
 /** The store's bar is light; the owner's stays dark. */
 export const bar = { light: false };
+/** The arrow that goes back points to where the line starts. */
+export const Back = EN ? ChevronLeft : ChevronRight;
+/** The arrow at the end of a row that leads somewhere. */
+export const Onward = EN ? ChevronRight : ChevronLeft;
 /** Top bar: page name, back when there is somewhere to go back to, optional action. */
 export function Bar({ title, back, right }: { title?: ReactNode; back?: boolean; right?: ReactNode }) {
   const { top } = useSafeAreaInsets();
   return (
     <View style={{ backgroundColor: bar.light ? c.page : c.tissue, paddingTop: top }}>
       <View style={[s.bar, s.column]}>
-        {back ? <IconButton icon={ChevronRight} label="رجوع" color={c.ink} size={26} onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} /> : null}
+        {back ? <IconButton icon={Back} label={tr('رجوع', 'Back')} color={c.ink} size={26} onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} /> : null}
         <View style={{ flex: 1, paddingHorizontal: back ? 0 : 8 }}>
           {typeof title === 'string' ? <Text accessibilityRole="header" numberOfLines={1} style={{ fontFamily: font.title, fontSize: bar.light ? 26 : 19, lineHeight: 42, color: c.ink }}>{title}</Text> : title}
         </View>
@@ -161,10 +173,10 @@ export function Empty({ icon: Icon, title, text, action, onAction }: { icon?: Lu
 }
 export function Loading() { return <View style={{ padding: 48 }}><ActivityIndicator color={c.gold} size="large" /></View>; }
 export function Failed({ error, retry }: { error: unknown; retry: () => void }) {
-  return <Empty title="الصفحة ماحمّلتش" text={errorText(error)} action="جرّب تاني" onAction={retry} />;
+  return <Empty title={tr('الصفحة ماحمّلتش', 'This page didn’t load')} text={errorText(error)} action={tr('جرّب تاني', 'Try again')} onAction={retry} />;
 }
 export function Photo({ path, small, style, ...p }: Omit<ImageProps, 'source'> & { path?: string | null; small?: boolean }) {
-  if (!path) return <View style={[{ backgroundColor: c.line, alignItems: 'center', justifyContent: 'center' }, style as ViewStyle]}><Text style={{ fontFamily: font.title, color: c.gold, fontSize: 18 }}>ريماي</Text></View>;
+  if (!path) return <View style={[{ backgroundColor: c.line, alignItems: 'center', justifyContent: 'center' }, style as ViewStyle]}><Text style={{ fontFamily: font.title, color: c.gold, fontSize: 18 }}>{tr('ريماي', 'Remai')}</Text></View>;
   return <Image source={{ uri: photo(path, small) }} contentFit="cover" transition={150} cachePolicy="disk" {...p} style={[{ backgroundColor: c.line }, style]} />;
 }
 
@@ -175,11 +187,11 @@ export function Sheet({ open, onClose, title, children, footer }: { open: boolea
     <Modal visible={open} transparent animationType="slide" onRequestClose={onClose}>
       <Rtl>
         <KeyboardAvoidingView style={{ flex: 1, justifyContent: 'flex-end' }} behavior="padding" enabled={Platform.OS !== 'web'}>
-          <Pressable accessibilityLabel="قفل" onPress={onClose} style={[StyleSheet.absoluteFill, { backgroundColor: 'rgba(42,11,23,0.42)' }]} />
+          <Pressable accessibilityLabel={tr('قفل', 'Close')} onPress={onClose} style={[StyleSheet.absoluteFill, { backgroundColor: 'rgba(42,11,23,0.42)' }]} />
           <View accessibilityViewIsModal style={[s.sheet, s.column, { paddingBottom: 20 + bottom }]}>
             <View style={{ flexDirection: 'row', alignItems: 'center' }}>
               <Txt v="heading" style={{ flex: 1 }}>{title}</Txt>
-              <IconButton icon={X} label="قفل النافذة" onPress={onClose} />
+              <IconButton icon={X} label={tr('قفل النافذة', 'Close')} onPress={onClose} />
             </View>
             <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ gap: 14 }}>{children}</ScrollView>
             {footer}
@@ -214,7 +226,7 @@ export function Host() {
       <Sheet open={!!q} onClose={() => end(false)} title={shown?.title ?? ''}>
         {shown?.text ? <Txt color={c.muted}>{shown.text}</Txt> : null}
         <Button title={shown?.yes ?? ''} kind={shown?.danger ? 'danger' : 'primary'} onPress={() => end(true)} />
-        <Button title="رجوع" kind="plain" onPress={() => end(false)} />
+        <Button title={tr('رجوع', 'Go back')} kind="plain" onPress={() => end(false)} />
       </Sheet>
       {note ? (
         <View pointerEvents="none" style={[s.note, { top: 64 + top, backgroundColor: note.bad ? c.rose : c.ink }]} accessibilityLiveRegion="polite">

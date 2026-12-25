@@ -1,7 +1,7 @@
 import { useInfiniteQuery, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { ORDER_FIELDS, PRODUCT_FIELDS, ask, call, latinDigits, normalizeAr, notify, notifyError, supabase, useSession,
-  type Category, type Order, type OrderStatus, type Product, type ReturnRow, type Settings, type Zone } from '@remai/core';
+  type Category, type Order, type OrderStatus, type Product, type ReturnRow, type Settings, type Zone, arabicFor, localize } from '@remai/core';
 
 export type Role = 'owner' | 'staff';
 /** undefined while checking, null when this account has no access. */
@@ -64,8 +64,8 @@ export function useProducts(search: string, show: 'all' | 'hidden') {
     queryFn: ({ pageParam }) => {
       let q = supabase.from('store_products').select(PRODUCT_FIELDS);
       if (show === 'hidden') q = q.eq('active', false);
-      for (const w of normalizeAr(search).replace(/[%_\\,()]/g, ' ').split(/\s+/).filter(Boolean)) q = q.like('search', `%${w}%`);
-      return ask<Product[]>(q.order('created_at', { ascending: false }).order('id').range(pageParam, pageParam + PAGE - 1));
+      for (const w of normalizeAr(search).replace(/[%_\\,()]/g, ' ').split(/\s+/).filter(Boolean)) q = /^[a-z]/.test(w) ? q.or([w, ...arabicFor(w)].map((x) => `search.like.%${x}%`).join(',')) : q.like('search', `%${w}%`);
+      return ask<Product[]>(q.order('created_at', { ascending: false }).order('id').range(pageParam, pageParam + PAGE - 1)).then((l) => l.map(localize));
     },
     getNextPageParam: (last, all) => (last.length === PAGE ? all.length * PAGE : undefined),
   });

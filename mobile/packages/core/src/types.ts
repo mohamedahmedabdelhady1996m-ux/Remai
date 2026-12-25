@@ -1,9 +1,11 @@
+import { tr } from './lang';
+
 export type Department = 'clothing' | 'accessories' | 'shoes_bags' | 'beauty';
 export const DEPARTMENTS: { key: Department; name: string }[] = [
-  { key: 'clothing', name: 'ملابس' },
-  { key: 'accessories', name: 'إكسسوارات' },
-  { key: 'shoes_bags', name: 'أحذية وشنط' },
-  { key: 'beauty', name: 'جمال وعطور' },
+  { key: 'clothing', name: tr('ملابس', 'Clothing') },
+  { key: 'accessories', name: tr('إكسسوارات', 'Accessories') },
+  { key: 'shoes_bags', name: tr('أحذية وشنط', 'Shoes and bags') },
+  { key: 'beauty', name: tr('جمال وعطور', 'Beauty') },
 ];
 
 export type Category = { id: number; department: Department; name: string; sort: number; active: boolean };
@@ -20,7 +22,7 @@ export type Settings = {
   instapay: string; instapay_name: string; vodafone_cash: string;
 };
 export type PayMethod = 'cash' | 'instapay' | 'vodafone';
-export const PAY_NAME: Record<PayMethod, string> = { cash: 'كاش عند الاستلام', instapay: 'إنستا باي', vodafone: 'فودافون كاش' };
+export const PAY_NAME: Record<PayMethod, string> = { cash: tr('كاش عند الاستلام', 'Cash on delivery'), instapay: tr('إنستا باي', 'InstaPay'), vodafone: tr('فودافون كاش', 'Vodafone Cash') };
 /** The ways to pay the store has set up. */
 export const payWays = (s: Settings): PayMethod[] => ['cash', ...(s.instapay ? ['instapay' as const] : []), ...(s.vodafone_cash ? ['vodafone' as const] : [])];
 export type OrderStatus = 'new' | 'confirmed' | 'shipped' | 'delivered' | 'cancelled' | 'returned';
@@ -47,6 +49,6 @@ export const PRODUCT_FIELDS =
 export const ORDER_FIELDS = '*,shop_order_items(*),shop_returns(*)';
 
 export const STATUS_NAME: Record<OrderStatus, string> = {
-  new: 'جديد', confirmed: 'بيتجهّز', shipped: 'مع المندوب', delivered: 'اتسلّم', cancelled: 'ملغي', returned: 'مرتجع من الباب',
+  new: tr('جديد', 'New'), confirmed: tr('بيتجهّز', 'Being prepared'), shipped: tr('مع المندوب', 'With the courier'), delivered: tr('اتسلّم', 'Delivered'), cancelled: tr('ملغي', 'Cancelled'), returned: tr('مرتجع من الباب', 'Sent back at the door'),
 };
-export const RETURN_NAME = { pending: 'مستني مراجعة', approved: 'مقبول', rejected: 'مرفوض' } as const;
+export const RETURN_NAME = { pending: tr('مستني مراجعة', 'under review'), approved: tr('مقبول', 'accepted'), rejected: tr('مرفوض', 'declined') };

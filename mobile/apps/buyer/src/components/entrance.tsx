@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 import { StyleSheet, View, useWindowDimensions } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
-import { Mark } from '@remai/core';
+import { Mark, tr } from '@remai/core';
 import Animated, { Easing, interpolate, runOnJS, useAnimatedStyle, useReducedMotion, useSharedValue, withDelay, withTiming } from '@remai/core/src/anim';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -26,7 +26,7 @@ export function Entrance({ onOpen, onGone }: { onOpen: () => void; onGone: () =>
   const logo = useAnimatedStyle(() => ({ opacity: interpolate(open.value, [0, 0.9, 1], [1, 1, 0]), transform: [{ translateY: interpolate(open.value, [0, 1], [0, top + 43 - h * 0.43]) }, { scale: interpolate(open.value, [0, 1], [1, 84 / (w * 0.8)]) }] }));
   const half = { position: 'absolute', top: 0, bottom: 0, width: w / 2 + 1 } as const;
   return (
-    <View style={[StyleSheet.absoluteFill, { zIndex: 50 }]} accessibilityLabel="ريماي">
+    <View style={[StyleSheet.absoluteFill, { zIndex: 50 }]} accessibilityLabel={tr('ريماي', 'Remai')}>
       <Animated.View style={[half, { left: 0 }, left]}><LinearGradient colors={FOLDS} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={{ flex: 1 }} /></Animated.View>
       <Animated.View style={[half, { right: 0 }, right]}><LinearGradient colors={FOLDS} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={{ flex: 1 }} /></Animated.View>
       <Animated.View style={[StyleSheet.absoluteFill, { backgroundColor: '#F2C6CA' }, dark]} />

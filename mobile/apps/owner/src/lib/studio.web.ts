@@ -1,3 +1,4 @@
+import { tr } from '@remai/core';
 /* The store's studio. A photo taken anywhere comes in, and the piece leaves standing in Remai's own room: the same slanting light as the sample photos,
    on a wall whose colour is chosen to suit it. All of it happens on this device, so nothing is paid for and the photo is sent nowhere. */
 import { kit } from './kit';
@@ -8,14 +9,14 @@ export const canStage = typeof navigator === 'undefined' || ((navigator as { dev
 
 /** The walls: reflectance in linear light, and the colour of the button that picks it. */
 export const TONES = [
-  { name: 'وردي', dot: '#EDBFC3', lin: [0.847, 0.521, 0.546] },
-  { name: 'بودرة', dot: '#F3DAD2', lin: [0.896, 0.701, 0.644] },
-  { name: 'خوخي', dot: '#F0CBB4', lin: [0.871, 0.597, 0.456] },
-  { name: 'زبدي', dot: '#F2E0B6', lin: [0.888, 0.745, 0.468] },
-  { name: 'نعناعي', dot: '#CDE2D4', lin: [0.61, 0.761, 0.658] },
-  { name: 'سماوي', dot: '#C8DBEC', lin: [0.578, 0.708, 0.839] },
-  { name: 'لافندر', dot: '#DBC9E5', lin: [0.708, 0.584, 0.784] },
-  { name: 'نبيتي', dot: '#8E3B50', lin: [0.27, 0.044, 0.08] },
+  { name: tr('وردي', 'pink'), dot: '#EDBFC3', lin: [0.847, 0.521, 0.546] },
+  { name: tr('بودرة', 'powder'), dot: '#F3DAD2', lin: [0.896, 0.701, 0.644] },
+  { name: tr('خوخي', 'peach'), dot: '#F0CBB4', lin: [0.871, 0.597, 0.456] },
+  { name: tr('زبدي', 'butter'), dot: '#F2E0B6', lin: [0.888, 0.745, 0.468] },
+  { name: tr('نعناعي', 'mint'), dot: '#CDE2D4', lin: [0.61, 0.761, 0.658] },
+  { name: tr('سماوي', 'sky blue'), dot: '#C8DBEC', lin: [0.578, 0.708, 0.839] },
+  { name: tr('لافندر', 'lavender'), dot: '#DBC9E5', lin: [0.708, 0.584, 0.784] },
+  { name: tr('نبيتي', 'burgundy'), dot: '#8E3B50', lin: [0.27, 0.044, 0.08] },
 ] as const;
 const HERE = `${typeof location === 'undefined' ? '' : location.origin}${process.env.EXPO_BASE_URL ?? ''}/cut/`;
 const SIDE = 768, W = 1200, H = 1600;

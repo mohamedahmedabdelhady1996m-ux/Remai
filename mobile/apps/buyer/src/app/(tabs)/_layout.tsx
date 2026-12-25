@@ -1,7 +1,7 @@
 import { Tabs } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { House, Package, Search, ShoppingBag, UserRound, type LucideIcon } from '@remai/core/src/icons';
-import { Pop, c, font } from '@remai/core';
+import { Pop, c, font, tr } from '@remai/core';
 import { useBagCount } from '../../lib/bag';
 import { useWide } from '../../lib/wide';
 import { useCurtain } from '../../lib/curtain';
@@ -18,11 +18,11 @@ export default function TabsLayout() {
       tabBarLabelStyle: { fontFamily: font.body, fontSize: 11, lineHeight: 17 },
       tabBarBadgeStyle: { backgroundColor: c.accent, color: c.onButton, fontFamily: font.bold, fontSize: 11 },
     }; }}>
-      <Tabs.Screen name="index" options={{ title: 'الرئيسية', tabBarIcon: icon(House) }} />
-      <Tabs.Screen name="shop" options={{ title: 'المتجر', tabBarIcon: icon(Search) }} />
-      <Tabs.Screen name="bag" options={{ title: 'السلة', tabBarIcon: icon(ShoppingBag), tabBarBadge: n || undefined }} />
-      <Tabs.Screen name="orders" options={{ title: 'طلباتي', tabBarIcon: icon(Package) }} />
-      <Tabs.Screen name="account" options={{ title: 'حسابي', tabBarIcon: icon(UserRound) }} />
+      <Tabs.Screen name="index" options={{ title: tr('الرئيسية', 'Home'), tabBarIcon: icon(House) }} />
+      <Tabs.Screen name="shop" options={{ title: tr('المتجر', 'Shop'), tabBarIcon: icon(Search) }} />
+      <Tabs.Screen name="bag" options={{ title: tr('السلة', 'Bag'), tabBarIcon: icon(ShoppingBag), tabBarBadge: n || undefined }} />
+      <Tabs.Screen name="orders" options={{ title: tr('طلباتي', 'Orders'), tabBarIcon: icon(Package) }} />
+      <Tabs.Screen name="account" options={{ title: tr('حسابي', 'Account'), tabBarIcon: icon(UserRound) }} />
     </Tabs>
   );
 }

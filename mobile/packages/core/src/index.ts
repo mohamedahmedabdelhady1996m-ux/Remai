@@ -1,5 +1,7 @@
 export * from './theme';
 export * from './config';
+export * from './lang';
+export * from './words';
 export * from './client';
 export * from './types';
 export * from './format';

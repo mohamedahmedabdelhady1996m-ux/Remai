@@ -1,5 +1,5 @@
 import { keepPreviousData, queryOptions, useInfiniteQuery, useQuery } from '@tanstack/react-query';
-import { DEPARTMENTS, ORDER_FIELDS, PRODUCT_FIELDS, SUPABASE_URL, DEMO, ask, queryClient, supabase, useSession,
+import { DEPARTMENTS, ORDER_FIELDS, PRODUCT_FIELDS, SUPABASE_URL, DEMO, EN, ask, english, localize, localizeOrder, say, queryClient, supabase, useSession,
   type Category, type Department, type Order, type Product, type Settings, type Zone } from '@remai/core';
 
 import { understand } from './understand';
@@ -7,12 +7,16 @@ import { understand } from './understand';
 const SLOW = 10 * 60_000; // setup data that rarely changes
 const PAGE = 20;
 
-const settingsQuery = queryOptions({ queryKey: ['settings'], staleTime: 60_000, queryFn: () => ask<Settings>(supabase.from('store_settings').select('*').single()) });
+/** Everything the owners typed is put in the customer's language as it arrives, so the pages only ever show it. */
+const products = async (q: Parameters<typeof ask>[0]) => (await ask<Product[]>(q)).map(localize);
+const named = async <T extends { name: string }>(q: Parameters<typeof ask>[0]) => (await ask<T[]>(q)).map((x) => ({ ...x, name: say(x.name) }));
+
+const settingsQuery = queryOptions({ queryKey: ['settings'], staleTime: 60_000, queryFn: async () => { const s = await ask<Settings>(supabase.from('store_settings').select('*').single()), x = english(s.announcement); return { ...s, announcement: (EN && x.name) || x.ar }; } });
 export const useSettings = () => useQuery(settingsQuery);
-export const useZones = () => useQuery({ queryKey: ['zones'], staleTime: SLOW, queryFn: () => ask<Zone[]>(supabase.from('shipping_zones').select('*').eq('active', true).order('id')) });
+export const useZones = () => useQuery({ queryKey: ['zones'], staleTime: SLOW, queryFn: () => named<Zone>(supabase.from('shipping_zones').select('*').eq('active', true).order('id')) });
 /** Only the categories with something on sale, each with its newest product. An empty one is never shown to a customer. */
 export type Shelf = Category & { store_products: Pick<Product, 'images' | 'created_at'>[] };
-const categoriesQuery = queryOptions({ queryKey: ['categories'], staleTime: 60_000, queryFn: () => ask<Shelf[]>(
+const categoriesQuery = queryOptions({ queryKey: ['categories'], staleTime: 60_000, queryFn: () => named<Shelf>(
   supabase.from('product_categories').select('*,store_products!inner(images,created_at)').eq('active', true).eq('store_products.active', true).order('sort')
     .order('created_at', { referencedTable: 'store_products', ascending: false }).limit(1, { referencedTable: 'store_products' })) });
 export const useCategories = () => useQuery(categoriesQuery);
@@ -45,15 +49,15 @@ export function useProducts(given: Filter, enabled = true) {
       if (f.offers) q = q.not('compare_at_price', 'is', null);
       for (const w of a.words) q = w.length > 1 ? q.or(w.map((x) => `search.like.%${x}%`).join(',')) : q.like('search', `%${w[0]}%`);
       q = f.sort === 'low' || f.sort === 'high' ? q.order('price', { ascending: f.sort === 'low' }) : q.order('created_at', { ascending: false });
-      return ask<Product[]>(q.order('id').range(pageParam, pageParam + PAGE - 1));
+      return products(q.order('id').range(pageParam, pageParam + PAGE - 1));
     },
     getNextPageParam: (last, all) => (last.length === PAGE ? all.length * PAGE : undefined),
   });
 }
-const featuredQuery = queryOptions({ queryKey: ['featured'], queryFn: () => ask<Product[]>(supabase.from('store_products').select(PRODUCT_FIELDS).eq('active', true).eq('featured', true).order('created_at', { ascending: false }).limit(8)) });
+const featuredQuery = queryOptions({ queryKey: ['featured'], queryFn: () => products(supabase.from('store_products').select(PRODUCT_FIELDS).eq('active', true).eq('featured', true).order('created_at', { ascending: false }).limit(8)) });
 export const useFeatured = () => useQuery(featuredQuery);
 /** The newest pieces, to complete looks from. */
-const catalogQuery = queryOptions({ queryKey: ['catalog'], staleTime: 60_000, queryFn: () => ask<Product[]>(supabase.from('store_products').select(PRODUCT_FIELDS).eq('active', true).order('created_at', { ascending: false }).limit(60)) });
+const catalogQuery = queryOptions({ queryKey: ['catalog'], staleTime: 60_000, queryFn: () => products(supabase.from('store_products').select(PRODUCT_FIELDS).eq('active', true).order('created_at', { ascending: false }).limit(60)) });
 export const useCatalog = () => useQuery(catalogQuery);
 /** A product she has just seen in a list opens at once; its price and stock are checked again behind it. */
 const seen = (id: string) => {
@@ -61,21 +65,27 @@ const seen = (id: string) => {
     const p = (Array.isArray(d) ? d : d?.pages.flat())?.find((x) => x.id === id); if (p) return p;
   }
 };
-export const useProduct = (id: string) => useQuery({ queryKey: ['product', id], placeholderData: () => seen(id), queryFn: () => ask<Product>(supabase.from('store_products').select(PRODUCT_FIELDS).eq('id', id).single()) });
+export const useProduct = (id: string) => useQuery({ queryKey: ['product', id], placeholderData: () => seen(id), queryFn: async () => localize(await ask<Product>(supabase.from('store_products').select(PRODUCT_FIELDS).eq('id', id).single())) });
 /** Live price and stock for a list of products (the bag, favourites). */
 export function useProductsById(ids: string[], key: string) {
   const list = [...new Set(ids)].sort();
   return useQuery({ queryKey: [key, list], enabled: list.length > 0, staleTime: 0, placeholderData: keepPreviousData,
-    queryFn: () => ask<Product[]>(supabase.from('store_products').select(PRODUCT_FIELDS).eq('active', true).in('id', list)) });
+    queryFn: () => products(supabase.from('store_products').select(PRODUCT_FIELDS).eq('active', true).in('id', list)) });
 }
 
+/** Orders keep Arabic names. For English they are read again from the products, where they are still on sale. */
+async function orders(q: Parameters<typeof ask>[0]) {
+  const got = await ask<Order[]>(q), ids = EN ? [...new Set(got.flatMap((o) => o.shop_order_items.flatMap((i) => (i.product_id ? [i.product_id] : []))))] : [];
+  const now = ids.length ? await products(supabase.from('store_products').select('id,name,description').in('id', ids)).catch(() => []) : [];
+  return got.map((o) => localizeOrder(o, now));
+}
 export function useOrders() {
   const uid = useSession()?.user.id;
   return useQuery({ queryKey: ['orders', uid], enabled: !!uid, staleTime: 5_000,
-    queryFn: () => ask<Order[]>(supabase.from('shop_orders').select(ORDER_FIELDS).eq('user_id', uid!).order('id', { ascending: false }).limit(50)) });
+    queryFn: () => orders(supabase.from('shop_orders').select(ORDER_FIELDS).eq('user_id', uid!).order('id', { ascending: false }).limit(50)) });
 }
 export const orderQuery = (id: number, uid?: string) => ({ queryKey: ['order', id, uid], staleTime: 5_000,
-  queryFn: () => ask<Order>(supabase.from('shop_orders').select(ORDER_FIELDS).eq('id', id).single()) });
+  queryFn: async () => { const [o] = await orders(supabase.from('shop_orders').select(ORDER_FIELDS).eq('id', id)); if (!o) throw new Error('NOT_FOUND'); return o; } });
 export function useOrder(id: number) {
   const uid = useSession()?.user.id;
   return useQuery({ ...orderQuery(id, uid), enabled: !!uid, refetchInterval: 60_000 });
@@ -94,7 +104,7 @@ export async function ensureUser() {
  * The front of the store is remembered on the device, so that coming back shows it at once; it is checked again in the background.
  * Only public things: products, categories and settings. Never orders or anything about her.
  */
-const FRONT = [settingsQuery, categoriesQuery, featuredQuery, catalogQuery] as { queryKey: readonly unknown[] }[], KEEP = `remai-front-1${DEMO ? '-demo' : ''}${SUPABASE_URL.slice(8, 14)}`, WEEK = 7 * 86_400_000;
+const FRONT = [settingsQuery, categoriesQuery, featuredQuery, catalogQuery] as { queryKey: readonly unknown[] }[], KEEP = `remai-front-2${EN ? '-en' : ''}${DEMO ? '-demo' : ''}${SUPABASE_URL.slice(8, 14)}`, WEEK = 7 * 86_400_000;
 export function openFront() {
   if (typeof localStorage !== 'undefined') try {
     for (const [i, { at, data }] of (JSON.parse(localStorage.getItem(KEEP) ?? '[]') as { at: number; data: unknown }[]).entries()) if (Date.now() - at < WEEK) queryClient.setQueryData(FRONT[i].queryKey, data, { updatedAt: at });

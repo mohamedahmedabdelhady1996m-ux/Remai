@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Platform, View } from 'react-native';
 import { Share, X } from './icons';
+import { tr } from './lang';
 import { c } from './theme';
 import { IconButton, Txt } from './ui';
 
@@ -16,8 +17,8 @@ export function InstallHint() {
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: c.paper, borderRadius: 16, padding: 14 }}>
       <Share size={22} color={c.goldInk} />
-      <View style={{ flex: 1 }}><Txt v="strong">ثبّت ريماي على الآيفون</Txt><Txt v="small">من زر المشاركة في Safari اختار "إضافة إلى الشاشة الرئيسية".</Txt></View>
-      <IconButton icon={X} label="اخفي" size={18} color={c.muted} onPress={() => { localStorage.setItem(KEY, '1'); setShow(false); }} />
+      <View style={{ flex: 1 }}><Txt v="strong">{tr('ثبّت ريماي على الآيفون', 'Keep Remai on your iPhone')}</Txt><Txt v="small">{tr('من زر المشاركة في Safari اختار "إضافة إلى الشاشة الرئيسية".', 'In Safari, tap Share and choose “Add to Home Screen”.')}</Txt></View>
+      <IconButton icon={X} label={tr('اخفي', 'Hide')} size={18} color={c.muted} onPress={() => { localStorage.setItem(KEY, '1'); setShow(false); }} />
     </View>
   );
 }

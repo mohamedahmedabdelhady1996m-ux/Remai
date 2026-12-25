@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { router, useLocalSearchParams } from 'expo-router';
-import { Bar, Button, Card, Field, Page, call, notify, notifyError, queryClient, supabase } from '@remai/core';
+import { Bar, Button, Card, Field, Page, call, notify, notifyError, queryClient, supabase, tr } from '@remai/core';
 import { Room } from '../components/room';
 import { ensureUser } from '../lib/data';
 
@@ -23,20 +23,20 @@ export default function SignIn() {
       const r = await supabase.auth.signInWithPassword({ email: mail, password: pass });
       if (r.error) throw r.error;
       queryClient.invalidateQueries();
-      notify('أهلاً بيكي');
+      notify(tr('أهلاً بيكي', 'Welcome'));
       router.dismissTo('/account');
     } catch (e) { notifyError(e); } finally { setBusy(false); }
   };
 
   return (
     <Room>
-      <Bar back title={isNew ? 'حساب جديد' : 'تسجيل الدخول'} />
+      <Bar back title={isNew ? tr('حساب جديد', 'New account') : tr('تسجيل الدخول', 'Sign in')} />
       <Page>
           <Card style={{ gap: 14 }}>
-            <Field label="الإيميل" value={email} onChangeText={setEmail} keyboardType="email-address" autoCapitalize="none" autoComplete="email" autoCorrect={false} />
-            <Field label="كلمة السر" value={pass} onChangeText={setPass} secureTextEntry autoComplete={isNew ? 'new-password' : 'current-password'} hint={isNew ? '8 حروف أو أرقام على الأقل.' : undefined} />
-            <Button title={isNew ? 'اعملي الحساب' : 'ادخلي'} busy={busy} disabled={!ok} onPress={go} />
-            <Button kind="plain" title={isNew ? 'عندي حساب' : 'اعملي حساب جديد'} onPress={() => setNew(!isNew)} />
+            <Field label={tr('الإيميل', 'Email')} value={email} onChangeText={setEmail} keyboardType="email-address" autoCapitalize="none" autoComplete="email" autoCorrect={false} />
+            <Field label={tr('كلمة السر', 'Password')} value={pass} onChangeText={setPass} secureTextEntry autoComplete={isNew ? 'new-password' : 'current-password'} hint={isNew ? tr('8 حروف أو أرقام على الأقل.', 'At least 8 letters or numbers.') : undefined} />
+            <Button title={isNew ? tr('اعملي الحساب', 'Create the account') : tr('ادخلي', 'Sign in')} busy={busy} disabled={!ok} onPress={go} />
+            <Button kind="plain" title={isNew ? tr('عندي حساب', 'I have an account') : tr('اعملي حساب جديد', 'Create a new account')} onPress={() => setNew(!isNew)} />
           </Card>
       </Page>
     </Room>

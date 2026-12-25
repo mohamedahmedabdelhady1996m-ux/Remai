@@ -1,3 +1,4 @@
+import { tr } from '@remai/core';
 import type { Product, Settings, Variant, Zone } from '@remai/core';
 import type { BagLine } from './bag';
 
@@ -8,7 +9,7 @@ export function readBag(lines: BagLine[], products: Product[]): { rows: Row[]; s
   const rows = lines.map((l): Row => {
     const product = products.find((p) => p.id === l.productId);
     const variant = product?.product_variants.find((v) => v.id === l.variantId && v.active);
-    const problem = !product || !variant || variant.stock < 1 ? 'القطعة دي خلصت' : variant.stock < l.qty ? `فاضل ${variant.stock} بس` : undefined;
+    const problem = !product || !variant || variant.stock < 1 ? tr('القطعة دي خلصت', 'This piece is sold out') : variant.stock < l.qty ? tr(`فاضل ${variant.stock} بس`, `Only ${variant.stock} left`) : undefined;
     return { ...l, product, variant, problem };
   });
   const cents = rows.reduce((n, r) => n + (r.problem ? 0 : Math.round(r.product!.price * 100) * r.qty), 0);

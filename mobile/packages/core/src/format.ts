@@ -1,3 +1,5 @@
+import { EN, tr } from './lang';
+import { say } from './words';
 import { DEMO, DEMO_PHOTO, PHOTO_BUCKET, SAMPLE_PHOTOS, SUPABASE_URL } from './config';
 
 const LRM = '\u200e'; // keeps signs and codes readable inside Arabic text
@@ -8,7 +10,7 @@ export function num(n: number) {
   const s = i.replace(/\B(?=(\d{3})+$)/g, ',') + (f ? `.${f}` : '');
   return n < 0 && r > 0 ? `${LRM}-${s}` : s;
 }
-export const money = (n: number) => `${num(n)} ج.م`;
+export const money = (n: number) => (EN ? `EGP ${num(n)}` : `${num(n)} ج.م`);
 export const ltr = (s: string) => `${LRM}${s}${LRM}`;
 
 /** Accepts Arabic or Latin digits, and an Arabic decimal mark. */
@@ -18,24 +20,23 @@ export function toNumber(s: string): number | null {
   const t = latinDigits(s).replace(/[,\s٬]/g, '');
   return /^\d+(\.\d{1,2})?$/.test(t) ? Number(t) : null;
 }
-export const normalizeAr = (s: string) =>
-  s.toLowerCase().replace(/[\u064B-\u0652\u0640]/g, '').replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').trim();
 
-const MONTHS = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
-export const DAYS = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
+const MONTHS = tr(['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'],
+  ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']);
+export const DAYS = EN ? ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'] : ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
 export function day(iso: string) {
   const d = new Date(iso);
   const now = new Date();
   const mid = (x: Date) => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime();
   const diff = Math.round((mid(now) - mid(d)) / 86_400_000);
-  if (diff === 0) return 'النهارده';
-  if (diff === 1) return 'امبارح';
+  if (diff === 0) return tr('النهارده', 'Today');
+  if (diff === 1) return tr('امبارح', 'Yesterday');
   return `${d.getDate()} ${MONTHS[d.getMonth()]}${d.getFullYear() === now.getFullYear() ? '' : ` ${d.getFullYear()}`}`;
 }
 export function dayTime(iso: string) {
   const d = new Date(iso);
   const h = d.getHours();
-  return `${day(iso)}، ${h % 12 || 12}:${String(d.getMinutes()).padStart(2, '0')} ${h < 12 ? 'ص' : 'م'}`;
+  return `${day(iso)}${tr('، ', ', ')}${h % 12 || 12}:${String(d.getMinutes()).padStart(2, '0')} ${h < 12 ? tr('ص', 'am') : tr('م', 'pm')}`;
 }
 
 /** Phones keep the sample photographs: raise it when they change. */
@@ -56,45 +57,45 @@ export const waLink = (phone: string, text = '') => {
 };
 
 const ERRORS: Record<string, string> = {
-  SIGN_IN_REQUIRED: 'سجّلي الدخول الأول وجرّبي تاني.',
-  STORE_CLOSED: 'المتجر مقفول دلوقتي ومش بيستقبل طلبات.',
-  BAD_NAME: 'اكتبي الاسم بالكامل.',
-  BAD_PHONE: 'رقم الموبايل لازم يكون 11 رقم ويبدأ بـ 010 أو 011 أو 012 أو 015.',
-  BAD_ADDRESS: 'اكتبي العنوان بالتفصيل: الشارع ورقم العمارة والدور.',
-  BAD_ZONE: 'اختاري المحافظة.',
-  BAD_CART: 'فيه كمية مش مظبوطة في السلة. راجعيها وجرّبي تاني.',
-  ITEM_GONE: 'فيه قطعة في السلة مابقتش متاحة. راجعي السلة.',
-  TOO_MANY_ORDERS: 'اتعمل طلبات كتير في وقت قصير. جرّبي بعد ساعة أو كلّمينا.',
-  COUPON_INVALID: 'الكود ده مش شغال أو انتهى.',
-  PRICE_CHANGED: 'السعر أو الشحن اتغيّر. حدّثنا الإجمالي، راجعيه وأكّدي تاني.',
-  TOO_LATE: 'الطلب اتحرك خلاص ومش هينفع يتلغي من هنا. كلّمينا.',
-  ORDER_OPEN: 'عندك طلب أو مرتجع لسه مفتوح. الحساب يتمسح بعد ما يخلص.',
-  NOT_DELIVERED: 'المرتجع بيتفتح بعد استلام الطلب.',
-  RETURN_EXPIRED: 'مدة الاستبدال والاسترجاع خلصت.',
-  BAD_QTY: 'الكمية أكبر من المتاح.',
-  NOT_ALLOWED: 'حسابك مالوش صلاحية للخطوة دي.',
-  NOT_FOUND: 'مش لاقيين ده. حدّث الصفحة وجرّب تاني.',
-  BAD_STEP: 'الحالة اتغيرت من جهاز تاني. حدّث الصفحة.',
-  ACCOUNTS_CLOSED: 'ده داخل في حساب اتقفل خلاص، فمش هينفع يتغيّر.',
-  NO_SUCH_USER: 'الإيميل ده مش في الفريق.',
-  BAD_PAY: 'طريقة الدفع دي مش متاحة دلوقتي. اختاري طريقة تانية.',
-  PAID_ORDER: 'الطلب ده فلوسه وصلت، فصاحبة المتجر بس اللي تلغيه وترجّع الفلوس.',
-  BAD_CODE: 'الكود مش صح أو انتهى. راجع الإيميل والكود، أو اطلب كود جديد.',
-  BAD_PASSWORD: 'كلمة السر لازم تكون 8 حروف أو أرقام على الأقل.',
-  BAD_EMAIL: 'الإيميل مش مكتوب صح.',
-  EMAIL_TAKEN: 'الإيميل ده عليه حساب. سجّلي دخول بيه.',
-  same_password: 'دي نفس كلمة السر الحالية. اختار واحدة تانية.',
-  NOT_YOURSELF: 'مش هينفع تغيّر صلاحية حسابك انت.',
-  BAD_VARIANTS: 'ضيف مقاس أو لون واحد على الأقل.',
-  DEMO_PHOTO: 'نسخة التجربة مفيهاش مكان لصور أكتر.',
-  invalid_credentials: 'الإيميل أو كلمة السر مش صح.',
-  email_not_confirmed: 'فعّلي الحساب من الرسالة اللي وصلت على الإيميل الأول.',
-  email_exists: 'الإيميل ده عليه حساب. سجّلي دخول بيه.',
-  user_already_exists: 'الإيميل ده عليه حساب. سجّلي دخول بيه.',
-  weak_password: 'كلمة السر ضعيفة. استخدمي 8 حروف وأرقام على الأقل.',
-  over_email_send_rate_limit: 'اتبعتت رسايل كتير. جرّبي بعد ساعة.',
-  over_request_rate_limit: 'محاولات كتير ورا بعض. استنّي شوية وجرّبي.',
-  '23505': 'موجود قبل كده بنفس الاسم أو الكود.',
+  SIGN_IN_REQUIRED: tr('سجّلي الدخول الأول وجرّبي تاني.', 'Sign in first, then try again.'),
+  STORE_CLOSED: tr('المتجر مقفول دلوقتي ومش بيستقبل طلبات.', 'The store is closed right now and is not taking orders.'),
+  BAD_NAME: tr('اكتبي الاسم بالكامل.', 'Enter your full name.'),
+  BAD_PHONE: tr('رقم الموبايل لازم يكون 11 رقم ويبدأ بـ 010 أو 011 أو 012 أو 015.', 'The mobile number must be 11 digits and start with 010, 011, 012 or 015.'),
+  BAD_ADDRESS: tr('اكتبي العنوان بالتفصيل: الشارع ورقم العمارة والدور.', 'Enter the full address: street, building and floor.'),
+  BAD_ZONE: tr('اختاري المحافظة.', 'Choose your governorate.'),
+  BAD_CART: tr('فيه كمية مش مظبوطة في السلة. راجعيها وجرّبي تاني.', 'A quantity in your bag is not right. Check it and try again.'),
+  ITEM_GONE: tr('فيه قطعة في السلة مابقتش متاحة. راجعي السلة.', 'A piece in your bag is no longer available. Check your bag.'),
+  TOO_MANY_ORDERS: tr('اتعمل طلبات كتير في وقت قصير. جرّبي بعد ساعة أو كلّمينا.', 'Too many orders in a short time. Try again in an hour, or contact us.'),
+  COUPON_INVALID: tr('الكود ده مش شغال أو انتهى.', 'This code is not valid or has expired.'),
+  PRICE_CHANGED: tr('السعر أو الشحن اتغيّر. حدّثنا الإجمالي، راجعيه وأكّدي تاني.', 'A price or the shipping has changed. We updated the total: check it and confirm again.'),
+  TOO_LATE: tr('الطلب اتحرك خلاص ومش هينفع يتلغي من هنا. كلّمينا.', 'This order has already moved on and can’t be cancelled here. Contact us.'),
+  ORDER_OPEN: tr('عندك طلب أو مرتجع لسه مفتوح. الحساب يتمسح بعد ما يخلص.', 'You have an order or a return that is still open. The account can be deleted once it is finished.'),
+  NOT_DELIVERED: tr('المرتجع بيتفتح بعد استلام الطلب.', 'You can ask for a return once the order is delivered.'),
+  RETURN_EXPIRED: tr('مدة الاستبدال والاسترجاع خلصت.', 'The time for returns has passed.'),
+  BAD_QTY: tr('الكمية أكبر من المتاح.', 'That is more than we have.'),
+  NOT_ALLOWED: tr('حسابك مالوش صلاحية للخطوة دي.', 'Your account can’t do this.'),
+  NOT_FOUND: tr('مش لاقيين ده. حدّث الصفحة وجرّب تاني.', 'We couldn’t find this. Refresh the page and try again.'),
+  BAD_STEP: tr('الحالة اتغيرت من جهاز تاني. حدّث الصفحة.', 'This changed on another device. Refresh the page.'),
+  ACCOUNTS_CLOSED: tr('ده داخل في حساب اتقفل خلاص، فمش هينفع يتغيّر.', 'This is part of accounts already closed, so it can’t be changed.'),
+  NO_SUCH_USER: tr('الإيميل ده مش في الفريق.', 'This email is not on the team.'),
+  BAD_PAY: tr('طريقة الدفع دي مش متاحة دلوقتي. اختاري طريقة تانية.', 'This way to pay is not available right now. Choose another.'),
+  PAID_ORDER: tr('الطلب ده فلوسه وصلت، فصاحبة المتجر بس اللي تلغيه وترجّع الفلوس.', 'This order is paid, so only the store owner can cancel it and refund.'),
+  BAD_CODE: tr('الكود مش صح أو انتهى. راجع الإيميل والكود، أو اطلب كود جديد.', 'The code is wrong or has expired.'),
+  BAD_PASSWORD: tr('كلمة السر لازم تكون 8 حروف أو أرقام على الأقل.', 'The password must be at least 8 letters or numbers.'),
+  BAD_EMAIL: tr('الإيميل مش مكتوب صح.', 'This email address is not written correctly.'),
+  EMAIL_TAKEN: tr('الإيميل ده عليه حساب. سجّلي دخول بيه.', 'This email already has an account. Sign in with it.'),
+  same_password: tr('دي نفس كلمة السر الحالية. اختار واحدة تانية.', 'This is already your password. Choose another.'),
+  NOT_YOURSELF: tr('مش هينفع تغيّر صلاحية حسابك انت.', 'You can’t change your own role.'),
+  BAD_VARIANTS: tr('ضيف مقاس أو لون واحد على الأقل.', 'Add at least one size or colour.'),
+  DEMO_PHOTO: tr('نسخة التجربة مفيهاش مكان لصور أكتر.', 'The trial version has no room for more photos.'),
+  invalid_credentials: tr('الإيميل أو كلمة السر مش صح.', 'The email or password is wrong.'),
+  email_not_confirmed: tr('فعّلي الحساب من الرسالة اللي وصلت على الإيميل الأول.', 'Confirm your account from the email we sent you first.'),
+  email_exists: tr('الإيميل ده عليه حساب. سجّلي دخول بيه.', 'This email already has an account. Sign in with it.'),
+  user_already_exists: tr('الإيميل ده عليه حساب. سجّلي دخول بيه.', 'This email already has an account. Sign in with it.'),
+  weak_password: tr('كلمة السر ضعيفة. استخدمي 8 حروف وأرقام على الأقل.', 'This password is weak. Use at least 8 letters and numbers.'),
+  over_email_send_rate_limit: tr('اتبعتت رسايل كتير. جرّبي بعد ساعة.', 'Too many emails were sent. Try again in an hour.'),
+  over_request_rate_limit: tr('محاولات كتير ورا بعض. استنّي شوية وجرّبي.', 'Too many attempts. Wait a little and try again.'),
+  '23505': tr('موجود قبل كده بنفس الاسم أو الكود.', 'This name or code already exists.'),
 };
 export function errorText(e: unknown): string {
   const x = (e ?? {}) as { message?: string; code?: string; details?: string; name?: string };
@@ -102,12 +103,13 @@ export function errorText(e: unknown): string {
   if (m === 'OUT_OF_STOCK') {
     try {
       const d = JSON.parse(x.details ?? '');
-      return d.left > 0 ? `فاضل ${d.left} بس من "${d.name}". قلّلي الكمية.` : `"${d.name}" خلصت بالمقاس ده. شيليها من السلة.`;
-    } catch { return 'فيه قطعة خلصت من المخزون.'; }
+      const name = say(d.name);
+      return d.left > 0 ? tr(`فاضل ${d.left} بس من "${name}". قلّلي الكمية.`, `Only ${d.left} left of “${name}”. Lower the quantity.`) : tr(`"${name}" خلصت بالمقاس ده. شيليها من السلة.`, `“${name}” is sold out in this size. Remove it from your bag.`);
+    } catch { return tr('فيه قطعة خلصت من المخزون.', 'A piece in your bag has sold out.'); }
   }
-  if (m === 'COUPON_MIN') return `الكود ده للطلبات من ${money(Number(x.details))} وأكتر.`;
+  if (m === 'COUPON_MIN') return tr(`الكود ده للطلبات من ${money(Number(x.details))} وأكتر.`, `This code is for orders of ${money(Number(x.details))} or more.`);
   if (ERRORS[m]) return ERRORS[m];
   if (x.code && ERRORS[x.code]) return ERRORS[x.code];
-  if (/fetch|network/i.test(m) || x.name === 'AuthRetryableFetchError') return 'مفيش اتصال بالإنترنت. اتأكد من الشبكة وجرّب تاني.';
-  return 'حصلت مشكلة ومقدرناش نكمّل. جرّب تاني.';
+  if (/fetch|network/i.test(m) || x.name === 'AuthRetryableFetchError') return tr('مفيش اتصال بالإنترنت. اتأكد من الشبكة وجرّب تاني.', 'No internet connection. Check your network and try again.');
+  return tr('حصلت مشكلة ومقدرناش نكمّل. جرّب تاني.', 'Something went wrong and we couldn’t finish. Try again.');
 }

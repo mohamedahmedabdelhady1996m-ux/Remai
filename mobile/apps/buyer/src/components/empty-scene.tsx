@@ -3,7 +3,7 @@ import { View } from 'react-native';
 import { router } from 'expo-router';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Button, Photo, Txt, c, photo } from '@remai/core';
+import { Button, Photo, Txt, c, photo, tr } from '@remai/core';
 import { useWide } from '../lib/wide';
 import { Backdrop } from './backdrop';
 import { ambient } from '../lib/ambient';
@@ -22,7 +22,7 @@ export function EmptyScene({ name, title, text, pick }: { name: string; title: s
       <View style={{ position: 'absolute', top: top, bottom: 0, left: left + w + W * 0.06, right: '6%', justifyContent: 'center', gap: 14 }}>
         <Txt v="hero" accessibilityRole="header" style={{ fontSize: Math.min(84, W * 0.05), lineHeight: Math.min(84, W * 0.05) * 1.36 }}>{title}</Txt>
         <Txt color={c.ink} style={{ fontSize: 20, lineHeight: 36 }}>{text}</Txt>
-        <Button title="اتفرجي على المتجر" onPress={() => router.navigate('/shop')} style={{ marginTop: 26, alignSelf: 'flex-start', minWidth: 300, minHeight: 60, borderRadius: 30 }} />
+        <Button title={tr('اتفرجي على المتجر', 'Browse the shop')} onPress={() => router.navigate('/shop')} style={{ marginTop: 26, alignSelf: 'flex-start', minWidth: 300, minHeight: 60, borderRadius: 30 }} />
       </View>
     </View>
   );
@@ -35,7 +35,7 @@ export function EmptyScene({ name, title, text, pick }: { name: string; title: s
       <View style={{ flex: 1, justifyContent: 'flex-end', padding: 24, gap: 6 }}>
         <Txt v="hero">{title}</Txt>
         <Txt color={c.ink} style={{ fontSize: 16, lineHeight: 28 }}>{text}</Txt>
-        <Button title="اتفرجي على المتجر" onPress={() => router.navigate('/shop')} style={{ marginTop: 14 }} />
+        <Button title={tr('اتفرجي على المتجر', 'Browse the shop')} onPress={() => router.navigate('/shop')} style={{ marginTop: 14 }} />
       </View>
     </View>
   );
