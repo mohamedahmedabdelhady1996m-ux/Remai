@@ -10,9 +10,9 @@ for x in buyer:com.remai.shop owner:com.remai.owner; do
   n="${x%%:*}"; id="${x##*:}"
   adb install -r "$1/remai-$n.apk"
   adb logcat -c
-  adb shell screenrecord --time-limit 14 --bit-rate 8000000 /sdcard/$n.mp4 & rec=$!
+  adb shell screenrecord --time-limit 28 --bit-rate 8000000 /sdcard/$n.mp4 & rec=$!
   sleep 1; adb shell am start -W -n "$id/com.remai.shell.MainActivity" | tee "$out/$n-start.txt"
-  for i in 1 2 3 4 5; do adb exec-out screencap -p > "$out/$n-$i.png"; sleep 3; done
+  for i in 1 2 3 4 5 6 7 8; do adb exec-out screencap -p > "$out/$n-$i.png"; sleep 3; done
   sleep 2; kill $rec 2>/dev/null; wait $rec; adb pull /sdcard/$n.mp4 "$out/$n.mp4"
   adb logcat -d | grep -iE "chromium|AndroidRuntime|remai" | tail -80 > "$out/$n-log.txt"
 done
