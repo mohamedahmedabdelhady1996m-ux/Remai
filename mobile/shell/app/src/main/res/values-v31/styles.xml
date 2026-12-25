@@ -2,11 +2,11 @@
 <resources>
     <!-- Android 12 and later show an icon in a circle first. Ours is empty, so the page of the entrance is the first thing seen. -->
     <style name="Remai" parent="android:Theme.Material.Light.NoActionBar">
-        <item name="android:windowBackground">@color/powder</item>
+        <item name="android:windowBackground">@color/page</item>
         <item name="android:colorAccent">#A63558</item>
         <item name="android:statusBarColor">@android:color/transparent</item>
         <item name="android:navigationBarColor">@android:color/transparent</item>
-        <item name="android:windowSplashScreenBackground">@color/powder</item>
+        <item name="android:windowSplashScreenBackground">@color/page</item>
         <item name="android:windowSplashScreenAnimatedIcon">@drawable/nothing</item>
     </style>
 </resources>

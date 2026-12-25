@@ -49,10 +49,12 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-/** Shows the app that is packed in the APK. The first thing on screen is the page of the entrance with the logo in ink, drawn by Android itself from outlines, so there is no blank moment and no picture. */
+/** Shows the app that is packed in the APK. The first thing on screen is the page of the entrance, drawn by Android itself from outlines, so there is no blank moment and no picture. */
 public class MainActivity extends Activity {
     private static final String HOST = "appassets.androidplatform.net", ORIGIN = "https://" + HOST;
     private static final int PICK = 1;
+    private static final boolean SHOP = BuildConfig.HOME.equals("/shop/");
+    private static final int PAGE = SHOP ? 0xFF5A0F31 : 0xFFF6D5D6;
     private static final Map<String, String> TYPES = new HashMap<>();
     static {
         String[] t = {"html", "text/html", "js", "text/javascript", "css", "text/css", "json", "application/json", "webmanifest", "application/manifest+json", "webp", "image/webp", "png", "image/png",
@@ -72,11 +74,10 @@ public class MainActivity extends Activity {
         super.onCreate(null);
         if (BuildConfig.DEBUG) WebView.setWebContentsDebuggingEnabled(true); // for try-studio.mjs; never in the APKs people get
         WindowCompat.setDecorFitsSystemWindows(getWindow(), false);
-        WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView()).setAppearanceLightStatusBars(true);
-        WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView()).setAppearanceLightNavigationBars(true);
+        bars(!SHOP);
         if (Build.VERSION.SDK_INT >= 29) getWindow().setNavigationBarContrastEnforced(false);
         root = new FrameLayout(this);
-        root.setBackgroundColor(0xFFF6D5D6);
+        root.setBackgroundColor(PAGE);
         setContentView(root);
         room = new First(this);
         open();
@@ -94,7 +95,7 @@ public class MainActivity extends Activity {
         root.postDelayed(this::reveal, 9000); // whatever happens, never leave the picture over the app
     }
 
-    /** The logo from first.txt, exactly where the web entrance draws it (place() in the buyer's index.html). Each line: paint, x, y, outline. A paint is one colour, or x1,y1,x2,y2 and the stops of a gradient. */
+    /** What first.txt holds, exactly where the web page draws it: the logo for the owners' app, and for the shop the large monogram the entrance is written on (`big` in the buyer's index.html). Each line: paint, x, y, outline. A paint is one colour, or x1,y1,x2,y2 and the stops of a gradient. */
     private class First extends View {
         private final List<Path> paths = new ArrayList<>();
         private final List<Paint> paints = new ArrayList<>();
@@ -122,25 +123,30 @@ public class MainActivity extends Activity {
             return paint;
         }
         @Override protected void onSizeChanged(int w, int h, int a, int b) {
-            if (w > 0) page.setShader(new RadialGradient(w * .42f, h * .34f, h * .72f, new int[]{0xFFF8DCDB, 0xFFF2C6CA, 0xFFE8B1B9}, new float[]{0, .6f, 1}, Shader.TileMode.CLAMP));
+            if (SHOP) page.setColor(PAGE); else if (w > 0) page.setShader(new RadialGradient(w * .42f, h * .34f, h * .72f, new int[]{0xFFF8DCDB, 0xFFF2C6CA, 0xFFE8B1B9}, new float[]{0, .6f, 1}, Shader.TileMode.CLAMP));
         }
         @Override protected void onDraw(Canvas c) {
             float w = getWidth(), h = getHeight(), k = Math.min(w * .9f, h * .62f) / 1560;
             c.drawRect(0, 0, w, h, page);
-            c.translate(w / 2 - 722 * k, h * .42f - 672 * k); c.scale(k, k);
+            if (SHOP) { k *= 2.55f; c.translate(w / 2 - 790 * k + w * .14f, h / 2 - 560 * k); } else c.translate(w / 2 - 722 * k, h * .42f - 672 * k);
+            c.scale(k, k);
             for (int i = 0; i < paths.size(); i++) c.drawPath(paths.get(i), paints.get(i));
         }
+    }
+    private void bars(boolean day) {
+        WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView()).setAppearanceLightStatusBars(day);
+        WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView()).setAppearanceLightNavigationBars(day);
     }
     private void reveal() {
         if (room == null) return;
         View r = room; room = null;
-        r.animate().alpha(0).setDuration(BuildConfig.HOME.equals("/shop/") ? 120 : 420).withEndAction(() -> root.removeView(r));
+        r.animate().alpha(0).setDuration(SHOP ? 120 : 420).withEndAction(() -> root.removeView(r));
     }
 
     @SuppressLint({"SetJavaScriptEnabled"})
     private void open() {
         web = new WebView(this);
-        web.setBackgroundColor(0xFFF6D5D6);
+        web.setBackgroundColor(PAGE);
         web.setOverScrollMode(View.OVER_SCROLL_NEVER);
         web.setVerticalScrollBarEnabled(false);
         web.setHorizontalScrollBarEnabled(false);
@@ -162,6 +168,8 @@ public class MainActivity extends Activity {
     private class Bridge {
         @JavascriptInterface public String insets() { return insets; }
         @JavascriptInterface public void ready() { runOnUiThread(MainActivity.this::reveal); }
+        /** The entrance has opened on the light store: the phone's own bars turn dark. */
+        @JavascriptInterface public void day() { runOnUiThread(() -> bars(true)); }
         @JavascriptInterface public void share(String text) {
             runOnUiThread(() -> startActivity(Intent.createChooser(new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text), null)));
         }
