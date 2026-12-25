@@ -102,13 +102,13 @@ export default function Home() {
         </Animated.View>
       ) : look ? (
         <>
-          <Animated.View pointerEvents="none" style={[{ position: 'absolute', left: 0, right: 0, bottom: 0, height: '52%' }, words]}><LinearGradient colors={[tone.clear, tone.deep] as [string, string]} style={{ flex: 1 }} /></Animated.View>
+          <LinearGradient pointerEvents="none" colors={['rgba(252,244,242,0)', 'rgba(252,244,242,0.86)']} style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: 118 + bottom }} />
+          <Animated.View pointerEvents="none" style={[{ position: 'absolute', left: 0, right: 0, bottom: 0, height: '52%' }, words]}><LinearGradient colors={[tone.clear, tone.deep] as [string, string]} locations={[0, 0.66]} style={{ flex: 1 }} /></Animated.View>
           <Animated.View pointerEvents="box-none" style={[{ position: 'absolute', left: 0, right: 0, bottom: 78 + bottom }, words]}><LookWords key={look.p.id} {...look} go={open} onOpen={() => open_(at)} hint={!touched && at === 0} /></Animated.View>
           <View pointerEvents="none" style={{ position: 'absolute', right: 10, top: '36%', gap: 7 }}>{looks!.map((l, i) => <View key={l.p.id} style={{ width: 2, height: i === at ? 26 : 10, borderRadius: 1, backgroundColor: c.ink, opacity: i === at ? 1 : 0.55 }} />)}</View>
         </>
       ) : null}
 
-      {wide || !over ? null : <LinearGradient pointerEvents="none" colors={['rgba(252,244,242,0)', 'rgba(252,244,242,0.86)']} style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: 118 + bottom }} />}
       {wide ? null : <><View pointerEvents="none" style={{ position: 'absolute', top: 0, left: 0, right: 0, height: top + 62, backgroundColor: over ? 'transparent' : c.tissue }}>{over ? <LinearGradient colors={['rgba(252,244,242,0.62)', 'rgba(252,244,242,0)']} style={{ height: top + 110 }} /> : null}</View>
       <View pointerEvents="box-none" style={{ position: 'absolute', top: top + 8, left: 12, right: 12, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
         <IconButton icon={Search} label="دوّري" size={22} color={ink} onPress={() => router.navigate('/shop')} />
